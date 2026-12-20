@@ -70,7 +70,7 @@ def judge_polys(cells, geoms, values, outside=0):
     return vals
 
 
-def build(pref: str, code: str, cache: Path, log, use_portal: bool = True) -> tuple[Muni, dict]:
+def build(pref: str, code: str, cache: Path, log, use_portal: bool = True, osm_pbf: Path | None = None) -> tuple[Muni, dict]:
     s = ksj._session()
     got = {}
 
@@ -262,10 +262,14 @@ def build(pref: str, code: str, cache: Path, log, use_portal: bool = True) -> tu
     cols["station_users"] = np.where(u[near] > 0, u[near], 4294967295).astype(np.uint32)
 
     # 7. 施設（P04 医療機関、P29 学校、P14 福祉施設のうち保育所）
+    fac_pts: dict[str, tuple] = {}
+    c_key = [""]
+
     def facility(c, pred):
         gg, ff = ksj.read(files(c)[0], bbox=bbox)
         keep = np.array([pred({k: ff[k][i] for k in ff}) for i in range(len(gg))], dtype=bool)
         pts_ = shapely.get_coordinates(gg[keep]) if keep.any() else np.zeros((0, 2))
+        fac_pts[c_key[0]] = (pts_[:, 1], pts_[:, 0])
         return _meters(pts_[:, 1], pts_[:, 0], lat0, lon0), int(keep.sum())
 
     def as_int(v):
@@ -285,6 +289,7 @@ def build(pref: str, code: str, cache: Path, log, use_portal: bool = True) -> tu
     stats["facilities"] = {}
     for key, (c, pred) in specs.items():
         try:
+            c_key[0] = key
             (px, py), n = facility(c, pred)
             dmin, cnt = nearest_and_counts(cx, cy, px, py)
             cols[f"{key}_m"] = _clip16(dmin)
@@ -293,6 +298,32 @@ def build(pref: str, code: str, cache: Path, log, use_portal: bool = True) -> tu
             stats["facilities"][key] = n
         except Exception as ex:
             log(f"{key} の読み込みに失敗: {ex!r}")
+
+    # 8. OpenStreetMap（ODbL）: 徒歩分、スーパー・コンビニ、公園
+    if osm_pbf:
+        from . import osm as O
+
+        od = O.load(str(osm_pbf), lat0, lon0)
+        net = O.Network(od)
+        log(f"OSM: ノード {len(od.node_xy):,}、辺 {len(od.edges):,}、スーパー {len(od.supermarkets)}、コンビニ {len(od.convenience)}、公園 {len(od.parks)}")
+        stats["osm"] = {"nodes": len(od.node_xy), "edges": len(od.edges), "supermarkets": len(od.supermarkets),
+                        "convenience": len(od.convenience), "parks": len(od.parks)}
+        sources = {"station": (np.array([x["lat"] for x in stations]), np.array([x["lon"] for x in stations])), **fac_pts}
+        for key, lst in (("super", od.supermarkets), ("conv", od.convenience)):
+            arr = np.array(lst) if lst else np.zeros((0, 2))
+            sources[key] = (arr[:, 0], arr[:, 1])
+            px, py = _meters(arr[:, 0], arr[:, 1], lat0, lon0)
+            _, cnt = nearest_and_counts(cx, cy, px, py)
+            cols[f"{key}_n1k"] = cnt[1000].astype(np.uint16)
+        for key, (la, lo) in sources.items():
+            cols[f"walk_{key}"] = O.walk_minutes(net, centers[:, 0], centers[:, 1], net.distance_from(la, lo))
+        park = np.zeros(len(codes), np.uint8)
+        if od.parks:
+            ptree = STRtree(np.array(od.parks, dtype=object))
+            pi, _ = ptree.query(pts, predicate="within")
+            park[np.unique(pi)] = 1
+        cols["park"] = park
+        stats["walk_station_median"] = float(np.median(cols["walk_station"][cols["walk_station"] != 255]))
 
     # 国土数値情報にない列は「データなし」
     for c in schema.COLUMNS:
@@ -333,13 +364,15 @@ def main(argv=None):
     ap.add_argument("--cache", default="raw/ksj")
     ap.add_argument("--out", required=True)
     ap.add_argument("--report", required=True)
+    ap.add_argument("--osm", default=None, help="切り出し済みの OSM PBF（なければ徒歩分は「データなし」）")
+    ap.add_argument("--osm-date", default="")
     a = ap.parse_args(argv)
-    muni, stats = build(a.pref, a.code, Path(a.cache), print)
+    muni, stats = build(a.pref, a.code, Path(a.cache), print, osm_pbf=Path(a.osm) if a.osm else None)
     from datetime import date
 
     fac = {f"{k}_{s}": {"hospital": "ksj_P04", "clinic": "ksj_P04", "nursery": "ksj_P14"}.get(k, "ksj_P29")
            for k in ("hospital", "clinic", "elem", "junior", "nursery", "kinder") for s in ("m", "n1k", "n3k")}
-    write_release(a.out, [muni], demo=False, force=True, data_dates={"built": date.today().isoformat()},
+    write_release(a.out, [muni], demo=False, force=True, data_dates={"built": date.today().isoformat(), **({"osm": a.osm_date} if a.osm_date else {})},
                   column_sources={"flood_depth": "ksj_A31a_portal", "collapse": "ksj_A31a_portal", "sediment": "ksj_A33", "steep": "ksj_A47",
                                   "disaster_zone": "ksj_A48", "zoning": "ksj_A29", "landuse": "ksj_L03",
                                   "station_users": "ksj_S12", **fac})
