@@ -1,8 +1,8 @@
 {
- "version": "202612201711",
- "created": "2026-12-20T17:11+09:00",
+ "version": "202612201817",
+ "created": "2026-12-20T18:17+09:00",
  "demo": false,
- "base": "v202612201711",
+ "base": "v202612201817",
  "columns": [
   {
    "key": "mesh",
@@ -1163,7 +1163,9 @@
  },
  "data_dates": {
   "built": "2026-12-20",
-  "osm": "2026-12-19"
+  "osm": "2026-12-19",
+  "police": "2026年",
+  "estat_mesh": "令和2年国勢調査"
  },
  "munis": [
   {
@@ -1177,7 +1179,7 @@
     35.6825,
     139.68625
    ],
-   "bytes": 156866,
+   "bytes": 184241,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -1216,10 +1218,10 @@
     "kinder_n1k": 0.0,
     "kinder_n3k": 0.0,
     "crime_1k": 1.0,
-    "crime_rate": 1.0,
-    "pop_1k": 1.0,
-    "kids_pct": 1.0,
-    "elder_pct": 1.0,
+    "crime_rate": 0.9942,
+    "pop_1k": 0.0,
+    "kids_pct": 0.0,
+    "elder_pct": 0.0,
     "mean_age": 1.0,
     "price_m2": 1.0,
     "walk_station": 0.0027,
