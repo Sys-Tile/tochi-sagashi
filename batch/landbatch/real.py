@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import re
+import unicodedata
 from collections import Counter
 from pathlib import Path
 
@@ -110,10 +111,18 @@ def build(pref: str, code: str, cache: Path, log) -> tuple[Muni, dict]:
             depth_g += list(gg); depth_v += [depth_rank("A31a_205")({"A31a_205": v}) for v in ff["A31a_205"]]
         elif any(k.startswith("A31a_3") for k in keys):  # 浸水継続時間（ランクコード）
             k = sorted(k for k in keys if k.startswith("A31a_3"))[-1]
-            dur_g += list(gg); dur_v += [min(int(v), 4) if v not in (None, "") and int(v) > 0 else None for v in ff[k]]
+            # 継続時間ランク（A31a 仕様書）: 1 12h未満 2 12〜24h 3 1〜3日 4 3日〜1週 5以上 1週以上
+            dmap = {1: 1, 2: 2, 3: 2, 4: 3}
+            dur_g += list(gg); dur_v += [dmap.get(int(v), 4) if v not in (None, "") and int(v) > 0 else None for v in ff[k]]
         elif any(k.startswith("A31a_4") or k.startswith("A31a_5") for k in keys):  # 家屋倒壊等氾濫想定区域
-            kind = 2 if ("氾濫流" in str(p)) else 1
-            col_g += list(gg); col_v += [kind] * len(gg)
+            # 危険区域区分（A31a 仕様書）: 1=氾濫流 2=河岸侵食 → schema: 2=氾濫流 1=河岸侵食
+            kk = "A31a_405" if "A31a_405" in ff else None
+            if kk:
+                kinds = [{1: 2, 2: 1}.get(int(v)) if v not in (None, "") else None for v in ff[kk]]
+            else:
+                kinds = [2 if "氾濫流" in unicodedata.normalize("NFC", str(p)) else 1] * len(gg)
+            col_g += list(gg); col_v += kinds
+            diag.setdefault(folder, Counter()).update(f"kind{v}" for v in kinds)
         diag.setdefault(folder, Counter())["features_in_area"] += len(gg)
         diag[folder]["fields:" + ",".join(keys)] += 1
         if "A31a_205" in ff:
