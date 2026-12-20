@@ -1,8 +1,8 @@
 {
- "version": "202612201648",
- "created": "2026-12-20T16:48+09:00",
+ "version": "202612201711",
+ "created": "2026-12-20T17:11+09:00",
  "demo": false,
- "base": "v202612201648",
+ "base": "v202612201711",
  "columns": [
   {
    "key": "mesh",
@@ -1162,7 +1162,8 @@
   "osm": "© OpenStreetMap contributors（ODbL 1.0）"
  },
  "data_dates": {
-  "built": "2026-12-20"
+  "built": "2026-12-20",
+  "osm": "2026-12-19"
  },
  "munis": [
   {
@@ -1176,7 +1177,7 @@
     35.6825,
     139.68625
    ],
-   "bytes": 126824,
+   "bytes": 156866,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -1221,18 +1222,18 @@
     "elder_pct": 1.0,
     "mean_age": 1.0,
     "price_m2": 1.0,
-    "walk_station": 1.0,
-    "walk_hospital": 1.0,
-    "walk_clinic": 1.0,
-    "walk_elem": 1.0,
-    "walk_junior": 1.0,
-    "walk_nursery": 1.0,
-    "walk_kinder": 1.0,
-    "walk_super": 1.0,
-    "walk_conv": 1.0,
-    "super_n1k": 1.0,
-    "conv_n1k": 1.0,
-    "park": 1.0
+    "walk_station": 0.0027,
+    "walk_hospital": 0.0027,
+    "walk_clinic": 0.0025,
+    "walk_elem": 0.0027,
+    "walk_junior": 0.0027,
+    "walk_nursery": 0.0027,
+    "walk_kinder": 0.0027,
+    "walk_super": 0.0027,
+    "walk_conv": 0.0025,
+    "super_n1k": 0.0,
+    "conv_n1k": 0.0,
+    "park": 0.0
    }
   }
  ]
