@@ -83,8 +83,18 @@ class Tiles:
                 if r.status_code == 200 and r.content[:4] == b"\x89PNG":
                     path.write_bytes(r.content)
                     img = Image.open(io.BytesIO(r.content)).convert("RGBA")
-                else:
+                elif r.status_code == 404:
                     path.write_bytes(b"")  # 404 は「タイルなし＝色なし」
+                else:
+                    # 一時的なエラーは保存せず、少し待って1回だけ取り直す（だめなら今回は色なし扱い）
+                    time.sleep(3)
+                    r = self.s.get(f"{BASE}{self.layer}/{Z}/{tx}/{ty}.png", timeout=60)
+                    self.status[f"retry_{r.status_code}"] += 1
+                    if r.status_code == 200 and r.content[:4] == b"\x89PNG":
+                        path.write_bytes(r.content)
+                        img = Image.open(io.BytesIO(r.content)).convert("RGBA")
+                    elif r.status_code == 404:
+                        path.write_bytes(b"")
                 time.sleep(0.2)
             self.mem[key] = np.asarray(img) if img is not None else None
         a = self.mem[key]

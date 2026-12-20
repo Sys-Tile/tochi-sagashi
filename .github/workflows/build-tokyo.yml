@@ -1,0 +1,111 @@
+# 東京都の全区市町村（島しょ部を除く）を判定し、1つの版としてブランチにコミットする
+# 分割して並列に動かし（matrix）、最後にまとめて書き出す
+name: build-tokyo
+on:
+  workflow_dispatch:
+    inputs:
+      only: { description: '市区町村コードを絞る（カンマ区切り、空なら全部）', default: '' }
+      groups: { description: '並列数', default: '4' }
+  push:
+    branches: ['claude/tokyo-all**']
+    paths: ['batch/landbatch/**', '.github/workflows/build-tokyo.yml']
+permissions:
+  contents: write
+concurrency:
+  group: build-tokyo-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  PREF: '13'
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      groups: ${{ steps.list.outputs.groups }}
+      osm_date: ${{ steps.osm.outputs.date }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - run: pip install -r batch/requirements.txt
+      - uses: actions/cache@v4
+        with:
+          path: batch/raw/ksj/N03
+          key: n03-${{ github.run_id }}
+          restore-keys: n03-
+      - name: OSM（Geofabrik 関東）を取得
+        id: osm
+        run: |
+          sudo apt-get install -y -qq osmium-tool >/dev/null
+          mkdir -p osm && cd osm
+          curl -sSfL -o kanto-latest.osm.pbf https://download.geofabrik.de/asia/japan/kanto-latest.osm.pbf
+          echo "date=$(osmium fileinfo -g header.option.osmosis_replication_timestamp kanto-latest.osm.pbf | cut -c1-10)" >> "$GITHUB_OUTPUT"
+          # 東京都（島しょ部を除く）＋周辺5kmだけにして小さくする
+          osmium extract -b 138.85,35.45,140.0,35.95 kanto-latest.osm.pbf -o tokyo.osm.pbf --overwrite
+          rm kanto-latest.osm.pbf && ls -la
+      - uses: actions/upload-artifact@v4
+        with: { name: osm, path: osm/tokyo.osm.pbf, retention-days: 3 }
+      - name: 市区町村を分ける
+        id: list
+        working-directory: batch
+        run: |
+          OUT=$(python -m landbatch.many list --pref $PREF --groups ${{ inputs.groups || '4' }} --only "${{ inputs.only }}")
+          echo "$OUT"
+          echo "groups=$(echo "$OUT" | python3 -c 'import json,sys;print(json.dumps(json.load(sys.stdin)["groups"]))')" >> "$GITHUB_OUTPUT"
+  build:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        codes: ${{ fromJson(needs.plan.outputs.groups) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - run: |
+          pip install -r batch/requirements.txt
+          sudo apt-get install -y -qq osmium-tool >/dev/null
+      - id: key
+        run: echo "k=$(echo '${{ matrix.codes }}' | cut -d, -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: batch/raw
+          key: tokyo-raw-${{ steps.key.outputs.k }}-${{ github.run_id }}
+          restore-keys: |
+            tokyo-raw-${{ steps.key.outputs.k }}-
+            tokyo-raw-
+            ksj-raw-v2-
+      - uses: actions/download-artifact@v4
+        with: { name: osm, path: batch/raw/osm-src }
+      - name: 判定
+        working-directory: batch
+        run: python -m landbatch.many build --pref $PREF --codes "${{ matrix.codes }}" --osm-src raw/osm-src/tokyo.osm.pbf --out parts --reports parts/reports
+      - uses: actions/upload-artifact@v4
+        with:
+          name: parts-${{ steps.key.outputs.k }}
+          path: batch/parts
+          retention-days: 7
+  release:
+    needs: [plan, build]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - run: pip install -r batch/requirements.txt
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'parts-*', path: batch/parts }
+      - name: 1つの版として書き出す
+        working-directory: batch
+        run: |
+          python -m landbatch.many release --parts parts --out ../web/public/data --osm-date "${{ needs.plan.outputs.osm_date }}" --summary ../reports/summary-13.md
+          mkdir -p ../reports && find parts -path '*reports/*.md' -exec cp {} ../reports/ \;
+      - name: 結果をコミット
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A web/public/data reports
+          git commit -m "実データを更新（東京都） [skip ci]" || exit 0
+          git pull --rebase && git push

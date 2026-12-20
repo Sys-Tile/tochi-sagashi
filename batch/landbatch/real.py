@@ -454,6 +454,26 @@ def report(muni: Muni, stats: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
+FACILITY_SOURCES = {f"{k}_{s}": {"hospital": "ksj_P04", "clinic": "ksj_P04", "nursery": "ksj_P14"}.get(k, "ksj_P29")
+                    for k in ("hospital", "clinic", "elem", "junior", "nursery", "kinder") for s in ("m", "n1k", "n3k")}
+COLUMN_SOURCES = {"flood_depth": "ksj_A31a_portal", "collapse": "ksj_A31a_portal", "sediment": "ksj_A33", "steep": "ksj_A47",
+                  "disaster_zone": "ksj_A48", "zoning": "ksj_A29", "landuse": "ksj_L03",
+                  "station_users": "ksj_S12", **FACILITY_SOURCES}
+
+
+def release(out, munis: list[Muni], stats: list[dict], osm_date: str = "", force: bool = True):
+    """判定済みの市区町村をまとめて1つの版として書き出す"""
+    from datetime import date
+
+    dates: dict = {}
+    for st in stats:
+        dates.update(st.get("data_dates", {}))
+    write_release(out, munis, demo=False, force=force,
+                  data_dates={"built": date.today().isoformat(), **({"osm": osm_date} if osm_date else {}),
+                              **dates, "estat_mesh": "令和2年国勢調査"},
+                  column_sources=COLUMN_SOURCES)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--pref", default="13")
@@ -465,15 +485,7 @@ def main(argv=None):
     ap.add_argument("--osm-date", default="")
     a = ap.parse_args(argv)
     muni, stats = build(a.pref, a.code, Path(a.cache), print, osm_pbf=Path(a.osm) if a.osm else None)
-    from datetime import date
-
-    fac = {f"{k}_{s}": {"hospital": "ksj_P04", "clinic": "ksj_P04", "nursery": "ksj_P14"}.get(k, "ksj_P29")
-           for k in ("hospital", "clinic", "elem", "junior", "nursery", "kinder") for s in ("m", "n1k", "n3k")}
-    write_release(a.out, [muni], demo=False, force=True, data_dates={"built": date.today().isoformat(), **({"osm": a.osm_date} if a.osm_date else {}),
-                              **stats.get("data_dates", {}), "estat_mesh": "令和2年国勢調査"},
-                  column_sources={"flood_depth": "ksj_A31a_portal", "collapse": "ksj_A31a_portal", "sediment": "ksj_A33", "steep": "ksj_A47",
-                                  "disaster_zone": "ksj_A48", "zoning": "ksj_A29", "landuse": "ksj_L03",
-                                  "station_users": "ksj_S12", **fac})
+    release(a.out, [muni], [stats], a.osm_date)
     Path(a.report).parent.mkdir(parents=True, exist_ok=True)
     Path(a.report).write_text(report(muni, stats), encoding="utf-8")
     print(report(muni, stats))
