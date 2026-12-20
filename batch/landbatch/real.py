@@ -389,8 +389,8 @@ def build(pref: str, code: str, cache: Path, log, use_portal: bool = True, osm_p
             missing = np.zeros(len(codes), bool)
             for c_, g_, a_ in zip(ci, gj, inter):
                 if np.isnan(cnt[g_]):
-                    if a_ > 0.05 * areas[g_]:
-                        missing[c_] = True
+                    # 警視庁CSVに載っていない町丁目（河川敷や、件数が無い町丁目と思われる）は 0 件として数える。
+                    # 載らない理由は未確認なので、報告に件数を残す
                     continue
                 est[c_] += cnt[g_] * a_ / max(areas[g_], 1)
             # 都外（川崎市など）にかかる円は、都内部分の密度で円全体に引き延ばす。
@@ -398,9 +398,9 @@ def build(pref: str, code: str, cache: Path, log, use_portal: bool = True, osm_p
             covered = np.zeros(len(codes))
             np.add.at(covered, ci, inter)
             frac = covered / (np.pi * 1000**2)
-            stats["crime"]["nodata_by_unmatched"] = int(missing.sum())
             stats["crime"]["nodata_by_cover"] = int((frac < MIN_CRIME_COVER).sum())
             used = sorted(set(gj[(inter > 0.05 * areas[gj]) & np.isnan(cnt[gj])].tolist()))
+            stats["crime"]["cells_touching_unlisted_towns"] = int(len(set(ci[(inter > 0.05 * areas[gj]) & np.isnan(cnt[gj])].tolist())))
             stats["crime"]["unmatched_near"] = [anames[i] for i in used][:20]
             stats["crime"]["csv_near_examples"] = sorted(k for k in crime if any(
                 k.startswith(re.sub(r"[一二三四五六七八九十]+丁目$", "", anames[i])) for i in used))[:20]
