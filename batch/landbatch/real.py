@@ -24,6 +24,8 @@ from .judge import cell_boxes
 from .layers import depth_rank
 
 PREF_NAMES = {"13": "東京都", "20": "長野県"}
+# 河川単位のデータは、川を管理する側の都県のファイルに入っていることがあるため、隣の県も読む
+NEIGHBORS = {"13": ["11", "14", "19"], "20": ["10", "15", "16", "19", "21", "22", "23"]}
 # 国土数値情報 A29 用途地域コード → schema の zoning 値
 A29_ZONING = {1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 7, 21: 8, 8: 9, 9: 10, 10: 11, 11: 12, 12: 13}
 # 国土数値情報 L03-b 土地利用種別 → schema の landuse 値（1河川湖沼 2道路 3鉄道 4海水域）
@@ -72,9 +74,16 @@ def build(pref: str, code: str, cache: Path, log) -> tuple[Muni, dict]:
     s = ksj._session()
     got = {}
 
-    def files(c, **kw):
+    def files(c, prefs=None, **kw):
         if c not in got:
-            zips = ksj.fetch(c, pref, cache, session=s, log=log, **kw)
+            zips = []
+            for pf in prefs or [pref]:
+                try:
+                    zips += ksj.fetch(c, pf, cache, session=s, log=log, **kw)
+                except FileNotFoundError as ex:
+                    if pf == pref:
+                        raise
+                    log(f"{c} {pf}: {ex}")
             got[c] = [f for z in zips for f in ksj.vector_files(ksj.extract(z))]
         return got[c]
 
@@ -102,7 +111,14 @@ def build(pref: str, code: str, cache: Path, log) -> tuple[Muni, dict]:
     depth_g, depth_v, dur_g, dur_v, col_g, col_v = [], [], [], [], [], []
     folders = Counter()
     diag: dict[str, Counter] = {}
-    for p in files("A31a"):
+    seen_files = set()
+    for p in files("A31a", prefs=[pref] + NEIGHBORS.get(pref, [])):
+        # 同じ川・同じ種類のファイルが複数の都県に入っていても1回だけ使う（ファイル名から都県コードを除いて比較）
+        parts = p.name.split("\\")
+        sig = (parts[0] if len(parts) > 1 else p.parent.name, re.sub(r"_\d{2}_", "_", parts[-1]))
+        if sig in seen_files:
+            continue
+        seen_files.add(sig)
         folder = re.split(r"[\\/]", p.name)[0] if "\\" in p.name else p.parent.name
         folders[folder] += 1
         gg, ff = ksj.read(p, bbox=tight)

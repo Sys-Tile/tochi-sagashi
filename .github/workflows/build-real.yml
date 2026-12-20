@@ -25,6 +25,9 @@ jobs:
       - name: 判定
         working-directory: batch
         run: python -m landbatch.real --pref 13 --code ${{ inputs.code || '13112' }} --cache raw/ksj --out ../web/public/data --report ../reports/${{ inputs.code || '13112' }}.md
+      - name: ハザードマップポータルとの照合
+        working-directory: batch
+        run: python -m landbatch.verify_tiles --data ../web/public/data --code ${{ inputs.code || '13112' }} --report ../reports/flood-check-${{ inputs.code || '13112' }}.md
       - name: 結果をコミット
         run: |
           git config user.name "github-actions[bot]"
