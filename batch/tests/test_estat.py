@@ -1,0 +1,32 @@
+from landbatch import estat
+
+
+class R:
+    def __init__(self, text=None, content=None):
+        self.text, self.content = text, content
+
+    def raise_for_status(self):
+        pass
+
+
+class S:
+    def get(self, url, timeout, headers=None):
+        if url.endswith(".html"):
+            return R(text='<a href="ninchikensu.files/R4.csv">R4</a><a href="ninchikensu.files/R5.csv">R5</a>')
+        assert url.endswith("R5.csv")
+        csv = "市区町丁,総合計,凶悪犯計,強盗,粗暴犯計,侵入窃盗計,非侵入窃盗計,知能犯計\n" \
+              "世田谷区池尻１丁目,30,1,1,2,3,10,9\n世田谷区池尻２丁目,5,0,0,0,1,2,2\n"
+        return R(content=csv.encode("cp932"))
+
+
+def test_load_crime(tmp_path):
+    out, year, cols = estat.load_crime(S(), tmp_path, log=lambda *_: None)
+    assert year == 2023
+    assert cols == ["凶悪犯計", "粗暴犯計", "侵入窃盗計", "非侵入窃盗計"]
+    assert out["世田谷区池尻1丁目"] == 16  # 知能犯は含めない
+
+
+def test_match_crime_kanji_chome():
+    from landbatch.estat import match_crime
+    crime = {"世田谷区池尻3丁目": 5, "世田谷区成城": 2, "世田谷区上北沢1丁目": 1}
+    assert match_crime(["世田谷区池尻三丁目", "世田谷区成城", "世田谷区上北沢一丁目", "世田谷区喜多見十丁目"], crime) == [5, 2, 1, None]

@@ -26,6 +26,8 @@ from .layers import depth_rank
 PREF_NAMES = {"13": "東京都", "20": "長野県"}
 # 河川単位のデータは、川を管理する側の都県のファイルに入っていることがあるため、隣の県も読む
 NEIGHBORS = {"13": ["11", "14", "19"], "20": ["10", "15", "16", "19", "21", "22", "23"]}
+MIN_TOWN_POP = 100     # これ未満の町丁目は人口千人あたり件数を出さない
+MIN_CRIME_COVER = 0.75  # 1km円のうち都内（犯罪件数の分かる範囲）がこれ未満ならデータなし
 # 国土数値情報 A29 用途地域コード → schema の zoning 値
 A29_ZONING = {1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 7, 21: 8, 8: 9, 9: 10, 10: 11, 11: 12, 12: 13}
 # 国土数値情報 L03-b 土地利用種別 → schema の landuse 値（1河川湖沼 2道路 3鉄道 4海水域）
@@ -70,7 +72,8 @@ def judge_polys(cells, geoms, values, outside=0):
     return vals
 
 
-def build(pref: str, code: str, cache: Path, log, use_portal: bool = True, osm_pbf: Path | None = None) -> tuple[Muni, dict]:
+def build(pref: str, code: str, cache: Path, log, use_portal: bool = True, osm_pbf: Path | None = None,
+          with_estat: bool = True) -> tuple[Muni, dict]:
     s = ksj._session()
     got = {}
 
@@ -106,6 +109,8 @@ def build(pref: str, code: str, cache: Path, log, use_portal: bool = True, osm_p
     log(f"{name}: 判定対象 {len(codes):,} メッシュ")
     cols: dict[str, np.ndarray] = {"mesh": codes}
     stats: dict = {"name": name, "files": {}}
+    areas_out: list[dict] = []
+    data_dates: dict = {}
 
     # 2. 洪水（A31a）: 想定最大規模の浸水深。継続時間・家屋倒壊はファイル名と属性名から自動で探す
     depth_g, depth_v, dur_g, dur_v, col_g, col_v = [], [], [], [], [], []
@@ -325,13 +330,105 @@ def build(pref: str, code: str, cache: Path, log, use_portal: bool = True, osm_p
         cols["park"] = park
         stats["walk_station_median"] = float(np.median(cols["walk_station"][cols["walk_station"] != 255]))
 
+    # 9. 人口（e-Stat 250mメッシュ）と町丁目・治安（e-Stat 小地域境界、警視庁）
+    if with_estat:
+        from . import estat as E
+
+        try:
+            pop = E.load_mesh_pop(s, mesh1, cache.parent, log)
+            mc = np.array([E.mesh250_center(k) for k in pop])
+            vals = np.array([[np.nan if v is None else v for v in pop[k]] for k in pop], dtype=float)
+            mx, my = _meters(mc[:, 0], mc[:, 1], lat0, lon0)
+            from scipy.spatial import cKDTree
+
+            near = cKDTree(np.stack([mx, my], 1)).query_ball_point(np.stack([cx, cy], 1), r=1000)
+            tot = np.array([np.nansum(vals[ix, 0]) for ix in near])
+            # 年齢構成は、年齢別が秘匿されていない250mメッシュだけで割合を出す
+            ok_age = ~np.isnan(vals[:, 1]) & ~np.isnan(vals[:, 2]) & ~np.isnan(vals[:, 0])
+            kid = np.array([vals[[i for i in ix if ok_age[i]], 1].sum() / max(vals[[i for i in ix if ok_age[i]], 0].sum(), 1) for ix in near])
+            eld = np.array([vals[[i for i in ix if ok_age[i]], 2].sum() / max(vals[[i for i in ix if ok_age[i]], 0].sum(), 1) for ix in near])
+            cols["pop_1k"] = np.round(tot).astype(np.uint32)
+            cols["kids_pct"] = np.round(kid * 1000).astype(np.uint16)
+            cols["elder_pct"] = np.round(eld * 1000).astype(np.uint16)
+            stats["estat_mesh250"] = {"meshes": len(pop), "age_ok_ratio": round(float(ok_age.mean()), 3)}
+        except Exception as ex:
+            log(f"人口の読み込みに失敗: {ex!r}")
+        try:
+            ag, anames, acity, ajinko, awater = E.load_areas(s, pref, cache.parent)
+            crime, cyear, ccols = E.load_crime(s, cache.parent, log)
+            counts = E.match_crime(anames, crime)
+            # 水面（川・池）は犯罪 0 件の区域として扱う
+            counts = [0 if w else c for c, w in zip(counts, awater)]
+            matched = np.array([c is not None for c in counts])
+            mine = np.array([c == code for c in acity]) & ~awater
+            stats["crime"] = {"year": cyear, "columns": ccols, "towns_in_muni": int(mine.sum()),
+                              "matched_in_muni": int((matched & mine).sum()),
+                              "unmatched_examples": [n for n, m_, mm in zip(anames, matched, mine) if mm and not m_][:15]}
+            # メッシュ中心が属する町丁目
+            atree = STRtree(ag)
+            pi, gi = atree.query(pts, predicate="within")
+            town = np.zeros(len(codes), np.uint32)
+            town[pi] = gi + 1
+            cols["town"] = town
+            cnt = np.array([c if c is not None else np.nan for c in counts], dtype=float)
+            # 人口が少ない町丁目（公園・大学など）は千人あたりにすると値が跳ねるので出さない
+            rate = np.where((ajinko >= MIN_TOWN_POP) & ~np.isnan(cnt) & ~awater, cnt / np.maximum(ajinko, 1) * 1000, np.nan)
+            tr = np.full(len(codes), 65535, np.uint16)
+            has = town > 0
+            rv = rate[town[has] - 1]
+            tr[np.where(has)[0][~np.isnan(rv)]] = np.round(np.minimum(rv[~np.isnan(rv)] * 10, 65534)).astype(np.uint16)
+            cols["crime_rate"] = tr
+            # 1km圏の推計: 円にかかる町丁目の件数を面積で按分（件数が分からない町丁目があればデータなし）
+            circles = shapely.buffer(shapely.points(cx, cy), 1000, quad_segs=8)
+            ag_m = shapely.transform(ag, lambda xy: np.stack(_meters(xy[:, 1], xy[:, 0], lat0, lon0), 1))
+            areas = shapely.area(ag_m)
+            mt = STRtree(ag_m)
+            ci, gj = mt.query(circles, predicate="intersects")
+            inter = shapely.area(shapely.intersection(circles[ci], ag_m[gj]))
+            est = np.zeros(len(codes))
+            missing = np.zeros(len(codes), bool)
+            for c_, g_, a_ in zip(ci, gj, inter):
+                if np.isnan(cnt[g_]):
+                    # 警視庁CSVに載っていない町丁目（河川敷や、件数が無い町丁目と思われる）は 0 件として数える。
+                    # 載らない理由は未確認なので、報告に件数を残す
+                    continue
+                est[c_] += cnt[g_] * a_ / max(areas[g_], 1)
+            # 都外（川崎市など）にかかる円は、都内部分の密度で円全体に引き延ばす。
+            # 都内部分が 75% 未満なら推計が粗すぎるので「データなし」
+            covered = np.zeros(len(codes))
+            np.add.at(covered, ci, inter)
+            frac = covered / (np.pi * 1000**2)
+            stats["crime"]["nodata_by_cover"] = int((frac < MIN_CRIME_COVER).sum())
+            used = sorted(set(gj[(inter > 0.05 * areas[gj]) & np.isnan(cnt[gj])].tolist()))
+            stats["crime"]["cells_touching_unlisted_towns"] = int(len(set(ci[(inter > 0.05 * areas[gj]) & np.isnan(cnt[gj])].tolist())))
+            stats["crime"]["unmatched_near"] = [anames[i] for i in used][:20]
+            stats["crime"]["csv_near_examples"] = sorted(k for k in crime if any(
+                k.startswith(re.sub(r"[一二三四五六七八九十]+丁目$", "", anames[i])) for i in used))[:20]
+            missing |= frac < MIN_CRIME_COVER
+            est = est / np.maximum(np.minimum(frac, 1.0), MIN_CRIME_COVER)
+            cols["crime_1k"] = np.where(missing, 65535, np.minimum(np.round(est), 65534)).astype(np.uint16)
+            stats["crime"]["crime_1k_nodata"] = int(missing.sum())
+            stats["crime"]["crime_1k_extrapolated"] = int(((frac < 0.99) & ~missing).sum())
+            stats["crime"]["low_pop_towns_in_muni"] = int((mine & (ajinko < MIN_TOWN_POP)).sum())
+            area_list = [{"id": int(i + 1), "name": anames[i].removeprefix(name), "kind": "水面" if awater[i] else "町丁・字等",
+                          "crime": None if np.isnan(cnt[i]) else int(cnt[i]), "pop": int(ajinko[i]),
+                          "crime_rate": None if np.isnan(rate[i]) else round(float(rate[i]), 1)}
+                         for i in sorted(set((town[has] - 1).tolist()))]
+            # id は町丁目の通し番号（town の値 - 1 が配列の位置）。使う町丁目だけを書き出す
+            stats["areas_written"] = len(area_list)
+            areas_out.extend(area_list)
+            data_dates["police"] = f"{cyear}年"
+        except Exception as ex:
+            log(f"町丁目・犯罪の読み込みに失敗: {ex!r}")
+
     # 国土数値情報にない列は「データなし」
     for c in schema.COLUMNS:
         if c["key"] not in cols and c.get("nodata") is not None and c["key"] not in ("town", "station"):
             cols[c["key"]] = np.full(len(codes), c["nodata"])
-    cols["town"] = np.zeros(len(codes), np.uint32)
+    cols.setdefault("town", np.zeros(len(codes), np.uint32))
     poi = {"stations": stations}
-    muni = Muni(code, name, PREF_NAMES.get(pref, pref), cols, [], poi)
+    muni = Muni(code, name, PREF_NAMES.get(pref, pref), cols, areas_out, poi)
+    stats["data_dates"] = data_dates
     return muni, stats
 
 
@@ -372,7 +469,8 @@ def main(argv=None):
 
     fac = {f"{k}_{s}": {"hospital": "ksj_P04", "clinic": "ksj_P04", "nursery": "ksj_P14"}.get(k, "ksj_P29")
            for k in ("hospital", "clinic", "elem", "junior", "nursery", "kinder") for s in ("m", "n1k", "n3k")}
-    write_release(a.out, [muni], demo=False, force=True, data_dates={"built": date.today().isoformat(), **({"osm": a.osm_date} if a.osm_date else {})},
+    write_release(a.out, [muni], demo=False, force=True, data_dates={"built": date.today().isoformat(), **({"osm": a.osm_date} if a.osm_date else {}),
+                              **stats.get("data_dates", {}), "estat_mesh": "令和2年国勢調査"},
                   column_sources={"flood_depth": "ksj_A31a_portal", "collapse": "ksj_A31a_portal", "sediment": "ksj_A33", "steep": "ksj_A47",
                                   "disaster_zone": "ksj_A48", "zoning": "ksj_A29", "landuse": "ksj_L03",
                                   "station_users": "ksj_S12", **fac})
