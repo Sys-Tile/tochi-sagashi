@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import gzip
 import json
+import shutil
 from dataclasses import dataclass, field
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
@@ -148,4 +149,9 @@ def write_release(out_dir: str | Path, munis: list[Muni], *, version: str | None
     tmp = out / "manifest.json.tmp"
     tmp.write_text(json.dumps(manifest, ensure_ascii=False, indent=1), encoding="utf-8")
     tmp.replace(man_path)
+    # 古い版は直前の1つだけ残す（manifest を戻せば前の版に戻せるように）
+    keep = {f"v{version}", previous.get("base") if previous else None}
+    for d in sorted(out.glob("v*")):
+        if d.is_dir() and d.name not in keep:
+            shutil.rmtree(d)
     return manifest

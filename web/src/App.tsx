@@ -163,7 +163,8 @@ export default function App() {
                       <li key={r.index}>
                         <button type="button" onClick={() => { const c = r.values.mesh; pick(r.index); import('./mesh').then(({ meshBounds }) => setFocus({ bbox: meshBounds(c), key: String(r.index) })) }}>
                           <span className="nm">{extra[r.muni]?.area?.find((a: any) => a.id === r.values.town)?.name ?? manifest.munis.find(m => m.code === r.muni)?.name}{!r.full && <em> 惜しい</em>}</span>
-                          <span className="kv">駅徒歩 {fmt(byKey.walk_station, r.values.walk_station)}</span>
+                          <span className="kv">{extra[r.muni]?.poi?.stations?.find((x: any) => x.id === r.values.station)?.name ?? '最寄駅'}{r.values.walk_station !== byKey.walk_station?.nodata
+                            ? ` 徒歩 ${fmt(byKey.walk_station, r.values.walk_station)}` : ` 直線 ${fmt(byKey.station_m, r.values.station_m)}`}</span>
                           <span className="kv">スコア {r.score}</span>
                           <span className="kv">一致 {r.matches}/{result.condCount}</span>
                           {sortCol && byKey[sortCol] && sortCol !== 'walk_station' && <span className="kv">{byKey[sortCol].label} {fmt(byKey[sortCol], r.values[sortCol])}</span>}
