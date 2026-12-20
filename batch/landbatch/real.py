@@ -24,6 +24,8 @@ from .judge import cell_boxes
 from .layers import depth_rank
 
 PREF_NAMES = {"13": "東京都", "20": "長野県"}
+# 河川単位のデータは、川を管理する側の都県のファイルに入っていることがあるため、隣の県も読む
+NEIGHBORS = {"13": ["11", "14", "19"], "20": ["10", "15", "16", "19", "21", "22", "23"]}
 # 国土数値情報 A29 用途地域コード → schema の zoning 値
 A29_ZONING = {1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 7, 21: 8, 8: 9, 9: 10, 10: 11, 11: 12, 12: 13}
 # 国土数値情報 L03-b 土地利用種別 → schema の landuse 値（1河川湖沼 2道路 3鉄道 4海水域）
@@ -68,13 +70,20 @@ def judge_polys(cells, geoms, values, outside=0):
     return vals
 
 
-def build(pref: str, code: str, cache: Path, log) -> tuple[Muni, dict]:
+def build(pref: str, code: str, cache: Path, log, use_portal: bool = True) -> tuple[Muni, dict]:
     s = ksj._session()
     got = {}
 
-    def files(c, **kw):
+    def files(c, prefs=None, **kw):
         if c not in got:
-            zips = ksj.fetch(c, pref, cache, session=s, log=log, **kw)
+            zips = []
+            for pf in prefs or [pref]:
+                try:
+                    zips += ksj.fetch(c, pf, cache, session=s, log=log, **kw)
+                except FileNotFoundError as ex:
+                    if pf == pref:
+                        raise
+                    log(f"{c} {pf}: {ex}")
             got[c] = [f for z in zips for f in ksj.vector_files(ksj.extract(z))]
         return got[c]
 
@@ -102,7 +111,14 @@ def build(pref: str, code: str, cache: Path, log) -> tuple[Muni, dict]:
     depth_g, depth_v, dur_g, dur_v, col_g, col_v = [], [], [], [], [], []
     folders = Counter()
     diag: dict[str, Counter] = {}
-    for p in files("A31a"):
+    seen_files = set()
+    for p in files("A31a", prefs=[pref] + NEIGHBORS.get(pref, [])):
+        # 同じ川・同じ種類のファイルが複数の都県に入っていても1回だけ使う（ファイル名から都県コードを除いて比較）
+        parts = p.name.split("\\")
+        sig = (parts[0] if len(parts) > 1 else p.parent.name, re.sub(r"_\d{2}_", "_", parts[-1]))
+        if sig in seen_files:
+            continue
+        seen_files.add(sig)
         folder = re.split(r"[\\/]", p.name)[0] if "\\" in p.name else p.parent.name
         folders[folder] += 1
         gg, ff = ksj.read(p, bbox=tight)
@@ -124,6 +140,12 @@ def build(pref: str, code: str, cache: Path, log) -> tuple[Muni, dict]:
             col_g += list(gg); col_v += kinds
             diag.setdefault(folder, Counter()).update(f"kind{v}" for v in kinds)
         diag.setdefault(folder, Counter())["features_in_area"] += len(gg)
+        if len(gg):
+            d_ = diag[folder]
+            d_.update("type:" + t for t in shapely.get_type_id(gg).astype(str))
+            d_["invalid"] += int((~shapely.is_valid(gg)).sum())
+            d_["empty"] += int(shapely.is_empty(gg).sum())
+            d_["cells_hit"] += len(set(STRtree(gg).query(cells, predicate="intersects")[0].tolist()))
         diag[folder]["fields:" + ",".join(keys)] += 1
         if "A31a_205" in ff:
             diag[folder].update(f"rank{v}" for v in ff["A31a_205"])
@@ -132,6 +154,33 @@ def build(pref: str, code: str, cache: Path, log) -> tuple[Muni, dict]:
     cols["flood_depth"] = judge_polys(cells, depth_g, depth_v)
     cols["flood_duration"] = judge_polys(cells, dur_g, dur_v) if dur_g else np.full(len(codes), 255, np.uint8)
     cols["collapse"] = judge_polys(cells, col_g, col_v) if col_g else np.full(len(codes), 255, np.uint8)
+
+    # 2b. ハザードマップポータルの地図画像で補う（国土数値情報にない区域・より深いランク）
+    #     各メッシュに 6×6 点を置いて読み、国土数値情報の値と厳しい方を採る（「少しでもかかれば該当」に合わせる）
+    if use_portal:
+        from . import verify_tiles as VT
+
+        ts = VT._session()
+        tl = {k: VT.Tiles(VT.LAYERS[k], cache.parent / "tiles", ts) for k in ("depth", "hanran", "kagan")}
+        pd_ = np.zeros(len(codes), np.uint8)
+        ph = np.zeros(len(codes), np.uint8)
+        for i, c in enumerate(codes):
+            cl = M.cell(int(c))
+            for yy in range(6):
+                for xx in range(6):
+                    la = cl.south + (yy + 0.5) / 6 * M.DLAT
+                    lo = cl.west + (xx + 0.5) / 6 * M.DLON
+                    r = VT.classify(tl["depth"].rgba(la, lo), VT.DEPTH_COLORS)
+                    if r > pd_[i]:
+                        pd_[i] = r
+                    if tl["hanran"].rgba(la, lo)[3] >= 128:
+                        ph[i] = 2
+                    elif ph[i] < 1 and tl["kagan"].rgba(la, lo)[3] >= 128:
+                        ph[i] = 1
+        stats["portal_raised_depth"] = int((pd_ > cols["flood_depth"]).sum())
+        stats["portal_raised_collapse"] = int((ph > np.where(cols["collapse"] == 255, 0, cols["collapse"])).sum())
+        cols["flood_depth"] = np.maximum(cols["flood_depth"], pd_)
+        cols["collapse"] = np.maximum(np.where(cols["collapse"] == 255, 0, cols["collapse"]), ph).astype(np.uint8)
 
     # 3. 土砂（A33 警戒区域、A47 急傾斜地崩壊危険区域）、A48 災害危険区域
     gg, ff = ksj.read(files("A33")[0], bbox=tight)
@@ -291,7 +340,7 @@ def main(argv=None):
     fac = {f"{k}_{s}": {"hospital": "ksj_P04", "clinic": "ksj_P04", "nursery": "ksj_P14"}.get(k, "ksj_P29")
            for k in ("hospital", "clinic", "elem", "junior", "nursery", "kinder") for s in ("m", "n1k", "n3k")}
     write_release(a.out, [muni], demo=False, force=True, data_dates={"built": date.today().isoformat()},
-                  column_sources={"flood_depth": "ksj_A31a", "sediment": "ksj_A33", "steep": "ksj_A47",
+                  column_sources={"flood_depth": "ksj_A31a_portal", "collapse": "ksj_A31a_portal", "sediment": "ksj_A33", "steep": "ksj_A47",
                                   "disaster_zone": "ksj_A48", "zoning": "ksj_A29", "landuse": "ksj_L03",
                                   "station_users": "ksj_S12", **fac})
     Path(a.report).parent.mkdir(parents=True, exist_ok=True)
