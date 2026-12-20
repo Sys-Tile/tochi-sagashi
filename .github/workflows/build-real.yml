@@ -1,0 +1,34 @@
+# 国土数値情報から市区町村の実データを作り、ブランチにコミットする（フェーズ1a: 世田谷区）
+name: build-real
+on:
+  workflow_dispatch:
+    inputs:
+      code: { description: '市区町村コード', default: '13112' }
+  push:
+    branches: ['claude/ksj-**']
+    paths: ['batch/landbatch/**', '.github/workflows/build-real.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - run: pip install -r batch/requirements.txt
+      - uses: actions/cache@v4
+        with:
+          path: batch/raw
+          key: ksj-raw-${{ github.run_id }}
+          restore-keys: ksj-raw-
+      - name: 判定
+        working-directory: batch
+        run: python -m landbatch.real --pref 13 --code ${{ inputs.code || '13112' }} --cache raw/ksj --out ../web/public/data --report ../reports/${{ inputs.code || '13112' }}.md
+      - name: 結果をコミット
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A web/public/data reports
+          git commit -m "実データを更新（${{ inputs.code || '13112' }}） [skip ci]" || exit 0
+          git pull --rebase && git push

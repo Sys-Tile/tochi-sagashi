@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import gzip
 import json
+import shutil
 from dataclasses import dataclass, field
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
@@ -110,7 +111,9 @@ def check(munis: list[Muni], previous: dict | None, max_row_change=0.1, max_noda
 
 
 def write_release(out_dir: str | Path, munis: list[Muni], *, version: str | None = None, demo: bool = False,
-                  data_dates: dict | None = None, force: bool = False) -> dict:
+                  data_dates: dict | None = None, force: bool = False,
+                  column_sources: dict | None = None) -> dict:
+    """column_sources: 列ごとの出典の差し替え（API の代わりに国土数値情報を使った場合など）"""
     out = Path(out_dir)
     man_path = out / "manifest.json"
     previous = json.loads(man_path.read_text(encoding="utf-8")) if man_path.exists() else None
@@ -136,7 +139,7 @@ def write_release(out_dir: str | Path, munis: list[Muni], *, version: str | None
         created=now.isoformat(timespec="minutes"),
         demo=demo,
         base=f"v{version}",
-        columns=schema.COLUMNS,
+        columns=[{**c, "source": (column_sources or {}).get(c["key"], c.get("source"))} for c in schema.COLUMNS],
         default_excludes=schema.DEFAULT_EXCLUDES,
         sources=schema.SOURCES,
         data_dates=data_dates or {},
@@ -146,4 +149,9 @@ def write_release(out_dir: str | Path, munis: list[Muni], *, version: str | None
     tmp = out / "manifest.json.tmp"
     tmp.write_text(json.dumps(manifest, ensure_ascii=False, indent=1), encoding="utf-8")
     tmp.replace(man_path)
+    # 古い版は直前の1つだけ残す（manifest を戻せば前の版に戻せるように）
+    keep = {f"v{version}", previous.get("base") if previous else None}
+    for d in sorted(out.glob("v*")):
+        if d.is_dir() and d.name not in keep:
+            shutil.rmtree(d)
     return manifest

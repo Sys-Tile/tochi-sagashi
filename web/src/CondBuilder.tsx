@@ -10,13 +10,13 @@ function defaultCond(col: Column): Cond {
   return { key: col.key, op: col.better === 'high' ? 'ge' : 'le', value: col.unit === '分' ? 10 : 0, nodata: 'exclude' }
 }
 
-function CondRow({ cond, cols, onChange, onRemove }: { cond: Cond; cols: Column[]; onChange: (c: Cond) => void; onRemove: () => void }) {
+function CondRow({ cond, cols, empty, onChange, onRemove }: { cond: Cond; cols: Column[]; empty: Set<string>; onChange: (c: Cond) => void; onRemove: () => void }) {
   const col = cols.find(c => c.key === cond.key)!
   return (
     <div className="cond">
       <select aria-label="項目" value={cond.key} onChange={e => onChange(defaultCond(cols.find(c => c.key === e.target.value)!))}>
         {[...new Set(cols.map(c => c.group))].map(g => (
-          <optgroup key={g} label={g}>{cols.filter(c => c.group === g).map(c => <option key={c.key} value={c.key}>{c.label}</option>)}</optgroup>
+          <optgroup key={g} label={g}>{cols.filter(c => c.group === g).map(c => <option key={c.key} value={c.key}>{c.label}{empty.has(c.key) ? '（データ未整備）' : ''}</option>)}</optgroup>
         ))}
       </select>
       <div className="cond-val">
@@ -62,6 +62,8 @@ function Op({ value, onChange, label }: { value: 'and' | 'or'; onChange: (v: 'an
 
 export function CondBuilder({ manifest, query, onChange }: Props) {
   const cols = manifest.columns.filter(usable)
+  // 選べる全市区町村で「データなし」の列（まだデータを入れていない項目）
+  const empty = new Set(cols.filter(c => manifest.munis.length > 0 && manifest.munis.every(m => (m.nodata?.[c.key] ?? 0) > 0.99)).map(c => c.key))
   const setGroup = (i: number, g: Group) => onChange({ ...query, groups: query.groups.map((x, j) => (j === i ? g : x)) })
   const sortable = [{ key: '_score', label: 'ハザードスコア' }, { key: '_matches', label: '条件一致数' }, ...cols.filter(c => c.kind === 'number' || c.kind === 'rank').map(c => ({ key: c.key, label: c.label }))]
   const hazards = manifest.columns.filter(c => c.points)
@@ -74,7 +76,7 @@ export function CondBuilder({ manifest, query, onChange }: Props) {
           <legend>グループ {i + 1}</legend>
           <Op label={`グループ${i + 1}の中`} value={g.op} onChange={op => setGroup(i, { ...g, op })} />
           {g.conds.map((c, j) => (
-            <CondRow key={j} cond={c} cols={cols}
+            <CondRow key={j} cond={c} cols={cols} empty={empty}
               onChange={nc => setGroup(i, { ...g, conds: g.conds.map((x, k) => (k === j ? nc : x)) })}
               onRemove={() => setGroup(i, { ...g, conds: g.conds.filter((_, k) => k !== j) })} />
           ))}

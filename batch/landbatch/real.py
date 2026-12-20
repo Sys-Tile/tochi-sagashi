@@ -1,0 +1,303 @@
+"""国土数値情報から1つの市区町村の配信データを作る（フェーズ1a）。
+
+  python -m landbatch.real --pref 13 --code 13112 --cache raw/ksj --out ../web/public/data --report ../reports/13112.md
+
+国土数値情報にない項目（内水・液状化・大規模盛土・防火地域・治安・人口・取引価格・OSM 由来の徒歩分など）は
+「データなし」(255 など) のまま書き出す。不動産情報ライブラリAPI・OSM・e-Stat を足すときは、この関数に段を足す。
+"""
+from __future__ import annotations
+
+import argparse
+import re
+import unicodedata
+from collections import Counter
+from pathlib import Path
+
+import numpy as np
+import shapely
+from shapely import STRtree
+
+from . import ksj, schema
+from . import mesh as M
+from .export import Muni, write_release
+from .judge import cell_boxes
+from .layers import depth_rank
+
+PREF_NAMES = {"13": "東京都", "20": "長野県"}
+# 国土数値情報 A29 用途地域コード → schema の zoning 値
+A29_ZONING = {1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 7, 21: 8, 8: 9, 9: 10, 10: 11, 11: 12, 12: 13}
+# 国土数値情報 L03-b 土地利用種別 → schema の landuse 値（1河川湖沼 2道路 3鉄道 4海水域）
+L03_LANDUSE = {"1100": 1, "0901": 2, "0902": 3, "1500": 4}
+
+
+def _meters(lat, lon, lat0, lon0):
+    return (np.asarray(lon) - lon0) * 111_320 * np.cos(np.radians(lat0)), (np.asarray(lat) - lat0) * 110_950
+
+
+def nearest_and_counts(cx, cy, px, py, radii=(1000, 3000)):
+    """各メッシュ中心から最寄り点までの直線距離（m）と、半径内の点の数。"""
+    n = len(cx)
+    if len(px) == 0:
+        return np.full(n, np.nan), {r: np.zeros(n, int) for r in radii}
+    dmin = np.full(n, np.inf)
+    counts = {r: np.zeros(n, int) for r in radii}
+    step = max(1, 2_000_000 // max(len(px), 1))
+    for i in range(0, n, step):
+        d = np.hypot(cx[i:i + step, None] - px[None, :], cy[i:i + step, None] - py[None, :])
+        dmin[i:i + step] = d.min(axis=1)
+        for r in radii:
+            counts[r][i:i + step] = (d <= r).sum(axis=1)
+    return dmin, counts
+
+
+def _clip16(a):
+    out = np.where(np.isfinite(a), np.minimum(np.round(a), 65534), 65535)
+    return out.astype(np.uint16)
+
+
+def judge_polys(cells, geoms, values, outside=0):
+    vals = np.full(len(cells), outside, dtype=np.uint8)
+    ok = [i for i, g in enumerate(geoms) if g is not None and values[i] is not None]
+    if not ok:
+        return vals
+    gs = np.array(geoms, dtype=object)[ok]
+    vs = np.asarray([values[i] for i in ok], dtype=np.uint8)
+    tree = STRtree(gs)
+    ci, gi = tree.query(cells, predicate="intersects")
+    np.maximum.at(vals, ci, vs[gi])
+    return vals
+
+
+def build(pref: str, code: str, cache: Path, log) -> tuple[Muni, dict]:
+    s = ksj._session()
+    got = {}
+
+    def files(c, **kw):
+        if c not in got:
+            zips = ksj.fetch(c, pref, cache, session=s, log=log, **kw)
+            got[c] = [f for z in zips for f in ksj.vector_files(ksj.extract(z))]
+        return got[c]
+
+    # 1. 行政区域 → 判定対象メッシュ（中心が区域内）
+    n03 = files("N03")[0]
+    g, f = ksj.read(n03)
+    sel = np.asarray(f["N03_007"]) == code
+    area = shapely.union_all(g[sel])
+    name = next(v for v in np.asarray(f["N03_004"])[sel] if v)
+    w, so, e, no = area.bounds
+    codes = np.array(list(M.cells_in_bbox(so, w, no, e)), dtype=np.float64)
+    centers = np.array([M.cell(int(c)).center for c in codes])
+    inside = shapely.contains_xy(area, centers[:, 1], centers[:, 0])
+    codes, centers = codes[inside], centers[inside]
+    cells = np.array(cell_boxes(int(c) for c in codes), dtype=object)
+    lat0, lon0 = centers[:, 0].mean(), centers[:, 1].mean()
+    cx, cy = _meters(centers[:, 0], centers[:, 1], lat0, lon0)
+    bbox = (w - 0.05, so - 0.05, e + 0.05, no + 0.05)  # 周辺5km程度まで（駅・施設用）
+    tight = (w, so, e, no)
+    log(f"{name}: 判定対象 {len(codes):,} メッシュ")
+    cols: dict[str, np.ndarray] = {"mesh": codes}
+    stats: dict = {"name": name, "files": {}}
+
+    # 2. 洪水（A31a）: 想定最大規模の浸水深。継続時間・家屋倒壊はファイル名と属性名から自動で探す
+    depth_g, depth_v, dur_g, dur_v, col_g, col_v = [], [], [], [], [], []
+    folders = Counter()
+    diag: dict[str, Counter] = {}
+    for p in files("A31a"):
+        folder = re.split(r"[\\/]", p.name)[0] if "\\" in p.name else p.parent.name
+        folders[folder] += 1
+        gg, ff = ksj.read(p, bbox=tight)
+        keys = list(ff)
+        if "A31a_205" in ff:
+            depth_g += list(gg); depth_v += [depth_rank("A31a_205")({"A31a_205": v}) for v in ff["A31a_205"]]
+        elif any(k.startswith("A31a_3") for k in keys):  # 浸水継続時間（ランクコード）
+            k = sorted(k for k in keys if k.startswith("A31a_3"))[-1]
+            # 継続時間ランク（A31a 仕様書）: 1 12h未満 2 12〜24h 3 1〜3日 4 3日〜1週 5以上 1週以上
+            dmap = {1: 1, 2: 2, 3: 2, 4: 3}
+            dur_g += list(gg); dur_v += [dmap.get(int(v), 4) if v not in (None, "") and int(v) > 0 else None for v in ff[k]]
+        elif any(k.startswith("A31a_4") or k.startswith("A31a_5") for k in keys):  # 家屋倒壊等氾濫想定区域
+            # 危険区域区分（A31a 仕様書）: 1=氾濫流 2=河岸侵食 → schema: 2=氾濫流 1=河岸侵食
+            kk = "A31a_405" if "A31a_405" in ff else None
+            if kk:
+                kinds = [{1: 2, 2: 1}.get(int(v)) if v not in (None, "") else None for v in ff[kk]]
+            else:
+                kinds = [2 if "氾濫流" in unicodedata.normalize("NFC", str(p)) else 1] * len(gg)
+            col_g += list(gg); col_v += kinds
+            diag.setdefault(folder, Counter()).update(f"kind{v}" for v in kinds)
+        diag.setdefault(folder, Counter())["features_in_area"] += len(gg)
+        diag[folder]["fields:" + ",".join(keys)] += 1
+        if "A31a_205" in ff:
+            diag[folder].update(f"rank{v}" for v in ff["A31a_205"])
+    stats["A31a_folders"] = dict(folders)
+    stats["A31a_diag"] = {k: dict(v) for k, v in diag.items()}
+    cols["flood_depth"] = judge_polys(cells, depth_g, depth_v)
+    cols["flood_duration"] = judge_polys(cells, dur_g, dur_v) if dur_g else np.full(len(codes), 255, np.uint8)
+    cols["collapse"] = judge_polys(cells, col_g, col_v) if col_g else np.full(len(codes), 255, np.uint8)
+
+    # 3. 土砂（A33 警戒区域、A47 急傾斜地崩壊危険区域）、A48 災害危険区域
+    gg, ff = ksj.read(files("A33")[0], bbox=tight)
+    cols["sediment"] = judge_polys(cells, list(gg), [int(v) if int(v) in (1, 2) else None for v in ff["A33_002"]])
+    for key, c in (("steep", "A47"), ("disaster_zone", "A48")):
+        gs = []
+        for p in files(c):
+            gg, _ = ksj.read(p, bbox=tight)
+            gs += list(gg)
+        cols[key] = judge_polys(cells, gs, [1] * len(gs))
+
+    # 4. 用途地域（A29）: 市区町村別ファイル。メッシュ中心の用途地域
+    zf = [p for p in files("A29") if p.stem.endswith(code)] or files("A29")
+    gg, ff = ksj.read(zf[0], bbox=tight)
+    zone = np.zeros(len(codes), np.uint8)
+    tree = STRtree(gg)
+    pts = shapely.points(centers[:, 1], centers[:, 0])
+    pi, gi = tree.query(pts, predicate="within")
+    zcode = np.asarray(ff["A29_004"])
+    zone[pi] = [A29_ZONING.get(int(zcode[j]), 0) for j in gi]
+    cols["zoning"] = zone
+    stats["A29_file"] = zf[0].name
+
+    # 5. 土地利用（L03-b-c 都市地域）: 細かい区画の重心を100mメッシュに集計し、最も多い種別を採る
+    #    （中心点1つで判定すると、道路上に中心が落ちただけで除外されてしまうため）
+    mesh1 = sorted({str(int(c))[:4] for c in codes})
+    try:
+        index = {int(c): i for i, c in enumerate(codes)}
+        tally = np.zeros((len(codes), 5), dtype=np.int32)  # 0その他 1河川 2道路 3鉄道 4海
+        for p in files("L03-b-c", mesh1=mesh1):
+            gg, ff = ksj.read(p, bbox=tight)
+            k = "土地利用種別" if "土地利用種別" in ff else next(x for x in ff if x.endswith("_002"))
+            kinds = np.asarray(ff[k]).astype(str)
+            cc = shapely.get_coordinates(shapely.centroid(gg))
+            for (lon_, lat_), kind in zip(cc, kinds):
+                i = index.get(M.code_from_latlon(lat_, lon_))
+                if i is not None:
+                    tally[i, L03_LANDUSE.get(kind.zfill(4), 0)] += 1
+            stats.setdefault("L03_kinds", Counter()).update(kinds.tolist())
+        lu = np.where(tally.sum(axis=1) > 0, tally.argmax(axis=1), 255).astype(np.uint8)
+        stats["L03_subcells_per_mesh"] = float(np.median(tally.sum(axis=1)))
+        cols["landuse"] = lu
+    except Exception as ex:  # 土地利用は除外判定だけに使うので、失敗しても続ける
+        log(f"土地利用の読み込みに失敗: {ex!r}")
+
+    # 6. 駅（N02 駅、S12 乗降客数）
+    sf = next(p for p in files("N02") if "Station" in p.name)
+    gg, ff = ksj.read(sf, bbox=bbox)
+    cen = shapely.centroid(gg)
+    names, groups = np.asarray(ff["N02_005"]), np.asarray(ff["N02_005g"])
+    users_by_group = Counter()
+    try:
+        uf = next(p for p in files("S12") if "Passengers" in p.name or p.suffix in (".geojson", ".shp"))
+        _, uf_f = ksj.read(uf, bbox=bbox)
+        ykeys = sorted(k for k in uf_f if re.fullmatch(r"S12_\d{3}", k) and int(k[4:]) >= 9 and (int(k[4:]) - 9) % 4 == 0)
+        for i, gcode in enumerate(np.asarray(uf_f["S12_001g"])):
+            vals = [uf_f[k][i] for k in ykeys if uf_f[k][i] not in (None, "") and float(uf_f[k][i]) > 0]
+            if vals:
+                users_by_group[str(gcode)] += int(float(vals[-1]))
+        stats["S12_year_columns"] = ykeys
+    except Exception as ex:
+        log(f"乗降客数の読み込みに失敗: {ex!r}")
+    # 同じグループ（乗換駅）は1駅にまとめる
+    st = {}
+    for i, gcode in enumerate(groups):
+        k = str(gcode)
+        st.setdefault(k, {"name": names[i], "pts": []})["pts"].append((cen[i].y, cen[i].x))
+    stations = []
+    for k, v in st.items():
+        la, lo = np.mean([p[0] for p in v["pts"]]), np.mean([p[1] for p in v["pts"]])
+        stations.append({"id": len(stations), "name": str(v["name"]), "lat": round(float(la), 5), "lon": round(float(lo), 5),
+                         "users": int(users_by_group.get(k, 0)) or None})
+    sx, sy = _meters([x["lat"] for x in stations], [x["lon"] for x in stations], lat0, lon0)
+    d = np.hypot(cx[:, None] - sx[None, :], cy[:, None] - sy[None, :])
+    near = d.argmin(axis=1)
+    cols["station"] = near.astype(np.uint16)
+    cols["station_m"] = _clip16(d.min(axis=1))
+    u = np.array([x["users"] or 0 for x in stations])
+    cols["station_users"] = np.where(u[near] > 0, u[near], 4294967295).astype(np.uint32)
+
+    # 7. 施設（P04 医療機関、P29 学校、P14 福祉施設のうち保育所）
+    def facility(c, pred):
+        gg, ff = ksj.read(files(c)[0], bbox=bbox)
+        keep = np.array([pred({k: ff[k][i] for k in ff}) for i in range(len(gg))], dtype=bool)
+        pts_ = shapely.get_coordinates(gg[keep]) if keep.any() else np.zeros((0, 2))
+        return _meters(pts_[:, 1], pts_[:, 0], lat0, lon0), int(keep.sum())
+
+    def as_int(v):
+        try:
+            return int(v)
+        except (TypeError, ValueError):
+            return None
+
+    specs = {
+        "hospital": ("P04", lambda r: as_int(r.get("P04_001")) == 1),
+        "clinic": ("P04", lambda r: as_int(r.get("P04_001")) == 2),
+        "elem": ("P29", lambda r: str(r.get("P29_003")) == "16001"),
+        "junior": ("P29", lambda r: str(r.get("P29_003")) in ("16002", "16003")),
+        "kinder": ("P29", lambda r: str(r.get("P29_003")) in ("16011", "16012")),
+        "nursery": ("P14", lambda r: any(w_ in str(r.get("P14_008") or "") for w_ in ("保育園", "保育所", "こども園"))),
+    }
+    stats["facilities"] = {}
+    for key, (c, pred) in specs.items():
+        try:
+            (px, py), n = facility(c, pred)
+            dmin, cnt = nearest_and_counts(cx, cy, px, py)
+            cols[f"{key}_m"] = _clip16(dmin)
+            cols[f"{key}_n1k"] = cnt[1000].astype(np.uint16)
+            cols[f"{key}_n3k"] = cnt[3000].astype(np.uint16)
+            stats["facilities"][key] = n
+        except Exception as ex:
+            log(f"{key} の読み込みに失敗: {ex!r}")
+
+    # 国土数値情報にない列は「データなし」
+    for c in schema.COLUMNS:
+        if c["key"] not in cols and c.get("nodata") is not None and c["key"] not in ("town", "station"):
+            cols[c["key"]] = np.full(len(codes), c["nodata"])
+    cols["town"] = np.zeros(len(codes), np.uint32)
+    poi = {"stations": stations}
+    muni = Muni(code, name, PREF_NAMES.get(pref, pref), cols, [], poi)
+    return muni, stats
+
+
+def report(muni: Muni, stats: dict) -> str:
+    lines = [f"# {muni.pref}{muni.name}（{muni.code}）の判定結果\n", f"- 判定対象: {muni.rows:,} メッシュ"]
+    for k, v in stats.items():
+        if k != "name":
+            lines.append(f"- {k}: {dict(v) if isinstance(v, Counter) else v}")
+    lines.append("\n| 列 | 値の分布 |\n|---|---|")
+    for c in schema.COLUMNS:
+        a = muni.columns.get(c["key"])
+        if a is None or c["kind"] == "id":
+            continue
+        a = np.asarray(a)
+        if c["kind"] in ("rank", "flag", "enum"):
+            cnt = Counter(a.tolist())
+            lab = {o["v"]: o["label"] for o in c.get("options", [])}
+            dist = ", ".join(f"{lab.get(v, 'データなし' if v == c.get('nodata') else v)} {n:,}" for v, n in sorted(cnt.items()))
+        else:
+            ok = a[a != c.get("nodata")]
+            dist = f"データなし {int((a == c.get('nodata')).sum()):,}" + (f" / 最小 {ok.min()} 中央 {np.median(ok):.0f} 最大 {ok.max()}" if len(ok) else "")
+        lines.append(f"| {c['label']} | {dist} |")
+    return "\n".join(lines) + "\n"
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--pref", default="13")
+    ap.add_argument("--code", default="13112")
+    ap.add_argument("--cache", default="raw/ksj")
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--report", required=True)
+    a = ap.parse_args(argv)
+    muni, stats = build(a.pref, a.code, Path(a.cache), print)
+    from datetime import date
+
+    fac = {f"{k}_{s}": {"hospital": "ksj_P04", "clinic": "ksj_P04", "nursery": "ksj_P14"}.get(k, "ksj_P29")
+           for k in ("hospital", "clinic", "elem", "junior", "nursery", "kinder") for s in ("m", "n1k", "n3k")}
+    write_release(a.out, [muni], demo=False, force=True, data_dates={"built": date.today().isoformat()},
+                  column_sources={"flood_depth": "ksj_A31a", "sediment": "ksj_A33", "steep": "ksj_A47",
+                                  "disaster_zone": "ksj_A48", "zoning": "ksj_A29", "landuse": "ksj_L03",
+                                  "station_users": "ksj_S12", **fac})
+    Path(a.report).parent.mkdir(parents=True, exist_ok=True)
+    Path(a.report).write_text(report(muni, stats), encoding="utf-8")
+    print(report(muni, stats))
+
+
+if __name__ == "__main__":
+    main()
