@@ -100,6 +100,7 @@ def build(pref: str, code: str, cache: Path, log) -> tuple[Muni, dict]:
     # 2. 洪水（A31a）: 想定最大規模の浸水深。継続時間・家屋倒壊はファイル名と属性名から自動で探す
     depth_g, depth_v, dur_g, dur_v, col_g, col_v = [], [], [], [], [], []
     folders = Counter()
+    diag: dict[str, Counter] = {}
     for p in files("A31a"):
         folder = re.split(r"[\\/]", p.name)[0] if "\\" in p.name else p.parent.name
         folders[folder] += 1
@@ -113,7 +114,12 @@ def build(pref: str, code: str, cache: Path, log) -> tuple[Muni, dict]:
         elif any(k.startswith("A31a_4") or k.startswith("A31a_5") for k in keys):  # 家屋倒壊等氾濫想定区域
             kind = 2 if ("氾濫流" in str(p)) else 1
             col_g += list(gg); col_v += [kind] * len(gg)
+        diag.setdefault(folder, Counter())["features_in_area"] += len(gg)
+        diag[folder]["fields:" + ",".join(keys)] += 1
+        if "A31a_205" in ff:
+            diag[folder].update(f"rank{v}" for v in ff["A31a_205"])
     stats["A31a_folders"] = dict(folders)
+    stats["A31a_diag"] = {k: dict(v) for k, v in diag.items()}
     cols["flood_depth"] = judge_polys(cells, depth_g, depth_v)
     cols["flood_duration"] = judge_polys(cells, dur_g, dur_v) if dur_g else np.full(len(codes), 255, np.uint8)
     cols["collapse"] = judge_polys(cells, col_g, col_v) if col_g else np.full(len(codes), 255, np.uint8)
@@ -140,18 +146,24 @@ def build(pref: str, code: str, cache: Path, log) -> tuple[Muni, dict]:
     cols["zoning"] = zone
     stats["A29_file"] = zf[0].name
 
-    # 5. 土地利用（L03-b-c 都市地域）: メッシュ中心の土地利用種別
+    # 5. 土地利用（L03-b-c 都市地域）: 細かい区画の重心を100mメッシュに集計し、最も多い種別を採る
+    #    （中心点1つで判定すると、道路上に中心が落ちただけで除外されてしまうため）
     mesh1 = sorted({str(int(c))[:4] for c in codes})
     try:
-        lu = np.full(len(codes), 255, np.uint8)
+        index = {int(c): i for i, c in enumerate(codes)}
+        tally = np.zeros((len(codes), 5), dtype=np.int32)  # 0その他 1河川 2道路 3鉄道 4海
         for p in files("L03-b-c", mesh1=mesh1):
             gg, ff = ksj.read(p, bbox=tight)
             k = "土地利用種別" if "土地利用種別" in ff else next(x for x in ff if x.endswith("_002"))
-            t = STRtree(gg)
-            pi, gi = t.query(pts, predicate="within")
             kinds = np.asarray(ff[k]).astype(str)
-            lu[pi] = [L03_LANDUSE.get(kinds[j].zfill(4), 0) for j in gi]
-            stats.setdefault("L03_kinds", Counter()).update(kinds[gi].tolist())
+            cc = shapely.get_coordinates(shapely.centroid(gg))
+            for (lon_, lat_), kind in zip(cc, kinds):
+                i = index.get(M.code_from_latlon(lat_, lon_))
+                if i is not None:
+                    tally[i, L03_LANDUSE.get(kind.zfill(4), 0)] += 1
+            stats.setdefault("L03_kinds", Counter()).update(kinds.tolist())
+        lu = np.where(tally.sum(axis=1) > 0, tally.argmax(axis=1), 255).astype(np.uint8)
+        stats["L03_subcells_per_mesh"] = float(np.median(tally.sum(axis=1)))
         cols["landuse"] = lu
     except Exception as ex:  # 土地利用は除外判定だけに使うので、失敗しても続ける
         log(f"土地利用の読み込みに失敗: {ex!r}")
