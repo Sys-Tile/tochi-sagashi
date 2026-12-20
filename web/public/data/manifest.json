@@ -1,8 +1,8 @@
 {
- "version": "202612201438",
- "created": "2026-12-20T14:38+09:00",
+ "version": "202612201442",
+ "created": "2026-12-20T14:42+09:00",
  "demo": false,
- "base": "v202612201438",
+ "base": "v202612201442",
  "columns": [
   {
    "key": "mesh",
@@ -1175,7 +1175,7 @@
     35.6825,
     139.68625
    ],
-   "bytes": 127027,
+   "bytes": 126735,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -1194,7 +1194,7 @@
     "zoning": 0.0,
     "area_class": 1.0,
     "fire_zone": 1.0,
-    "landuse": 0.6759,
+    "landuse": 0.0,
     "hospital_m": 0.0,
     "hospital_n1k": 0.0,
     "hospital_n3k": 0.0,
