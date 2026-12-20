@@ -5,7 +5,7 @@ on:
     inputs:
       code: { description: '市区町村コード', default: '13112' }
   push:
-    branches: ['claude/ksj-**', 'claude/flood-check**']
+    branches: ['claude/ksj-**', 'claude/flood-check**', 'claude/walk-osm**']
     paths: ['batch/landbatch/**', '.github/workflows/build-real.yml']
 permissions:
   contents: write
@@ -20,11 +20,30 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: batch/raw
-          key: ksj-raw-${{ github.run_id }}
-          restore-keys: ksj-raw-
+          key: ksj-raw-v2-${{ github.run_id }}
+          restore-keys: |
+            ksj-raw-v2-
+            ksj-raw-
+      - name: OSM（Geofabrik 関東）を取得
+        id: osm
+        run: |
+          sudo apt-get install -y -qq osmium-tool >/dev/null
+          mkdir -p batch/raw/osm
+          cd batch/raw/osm
+          if [ ! -f kanto-latest.osm.pbf ] || [ $(find kanto-latest.osm.pbf -mtime +25 | wc -l) -gt 0 ]; then
+            curl -sSfL -o kanto-latest.osm.pbf https://download.geofabrik.de/asia/japan/kanto-latest.osm.pbf
+          fi
+          echo "date=$(osmium fileinfo -g header.option.osmosis_replication_timestamp kanto-latest.osm.pbf | cut -c1-10)" >> "$GITHUB_OUTPUT"
+      - name: 市区町村の周辺5kmを切り出す
+        run: |
+          CODE=${{ inputs.code || '13112' }}
+          BBOX=$(python3 -c "import json;m=json.load(open('web/public/data/manifest.json'));b=next(x['bbox'] for x in m['munis'] if x['code']=='$CODE');print(f'{b[1]-0.06},{b[0]-0.05},{b[3]+0.06},{b[2]+0.05}')")
+          echo "bbox=$BBOX"
+          osmium extract -b "$BBOX" batch/raw/osm/kanto-latest.osm.pbf -o batch/raw/osm/area.osm.pbf --overwrite
+          ls -la batch/raw/osm
       - name: 判定
         working-directory: batch
-        run: python -m landbatch.real --pref 13 --code ${{ inputs.code || '13112' }} --cache raw/ksj --out ../web/public/data --report ../reports/${{ inputs.code || '13112' }}.md
+        run: python -m landbatch.real --pref 13 --code ${{ inputs.code || '13112' }} --cache raw/ksj --osm raw/osm/area.osm.pbf --osm-date "${{ steps.osm.outputs.date }}" --out ../web/public/data --report ../reports/${{ inputs.code || '13112' }}.md
       - name: ハザードマップポータルとの照合
         working-directory: batch
         run: python -m landbatch.verify_tiles --data ../web/public/data --code ${{ inputs.code || '13112' }} --report ../reports/flood-check-${{ inputs.code || '13112' }}.md
