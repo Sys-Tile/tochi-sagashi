@@ -1,0 +1,166 @@
+"""e-Stat（国勢調査）と警視庁の犯罪オープンデータ。
+
+- 250mメッシュ人口（令和2年国勢調査 地域メッシュ統計 T001142）: 1km圏の人口と年齢構成
+  出典: https://www.e-stat.go.jp/help/data-definition-information/downloaddata/T001142.pdf
+  250mメッシュでは秘匿のため年齢別が「*」になることがある。その場合は年齢構成の計算から外す
+- 小地域（町丁・字等）境界（令和2年国勢調査）: 町丁目の名前・夜間人口（JINKO）
+- 警視庁「区市町村の町丁別、罪種別及び手口別認知件数」（年累計CSV）
+  出典: https://www.keishicho.metro.tokyo.lg.jp/about_mpd/jokyo_tokei/jokyo/ninchikensu.html
+
+この作業環境（Claude）からは e-Stat・警視庁に接続できないため、GitHub Actions 上で動かす。
+"""
+from __future__ import annotations
+
+import csv
+import io
+import re
+import time
+import unicodedata
+import zipfile
+from pathlib import Path
+from urllib.parse import urljoin
+
+import numpy as np
+
+UA = {"User-Agent": "tochi-sagashi-batch/0.1 (+https://github.com/Sys-Tile/tochi-sagashi)"}
+MESH_URL = "https://www.e-stat.go.jp/gis/statmap-search/data?statsId=T001142&code={code}&downloadType=2"
+AREA_URL = ("https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code={code}"
+            "&coordSys=1&format=shape&downloadType=5&datum=2011")
+CRIME_PAGE = "https://www.keishicho.metro.tokyo.lg.jp/about_mpd/jokyo_tokei/jokyo/ninchikensu.html"
+# 住まいに関わる罪種（決定事項）: 凶悪犯・粗暴犯・侵入窃盗・非侵入窃盗。知能犯・風俗犯・その他は含めない
+CRIME_GROUPS = ("凶悪犯", "粗暴犯", "侵入窃盗", "非侵入窃盗")
+
+
+def nfkc(s) -> str:
+    return unicodedata.normalize("NFKC", str(s or "")).strip()
+
+
+def _get(session, url, path: Path) -> Path:
+    if path.exists() and path.stat().st_size > 0:
+        return path
+    path.parent.mkdir(parents=True, exist_ok=True)
+    for i in range(3):
+        try:
+            r = session.get(url, timeout=180, headers=UA)
+            r.raise_for_status()
+            path.write_bytes(r.content)
+            time.sleep(1)
+            return path
+        except Exception:
+            if i == 2:
+                raise
+            time.sleep(5 * (i + 1))
+    return path
+
+
+def _decode(b: bytes) -> str:
+    for enc in ("utf-8-sig", "cp932"):
+        try:
+            return b.decode(enc)
+        except UnicodeDecodeError:
+            pass
+    return b.decode("cp932", errors="replace")
+
+
+# ---------- 250mメッシュ人口 ----------
+
+def mesh250_center(code: str) -> tuple[float, float]:
+    """5次メッシュ（250m、10桁）の中心 (lat, lon)。4次・5次は 1=南西 2=南東 3=北西 4=北東。"""
+    p, u, q, v, r, w = int(code[0:2]), int(code[2:4]), int(code[4]), int(code[5]), int(code[6]), int(code[7])
+    lat = p / 1.5 + q / 12 + r / 120
+    lon = 100 + u + v / 8 + w / 80
+    dlat, dlon = 1 / 120, 1 / 80
+    for k in (code[8], code[9]):
+        dlat, dlon = dlat / 2, dlon / 2
+        k = int(k)
+        lat += dlat if k in (3, 4) else 0
+        lon += dlon if k in (2, 4) else 0
+    return lat + dlat / 2, lon + dlon / 2
+
+
+def load_mesh_pop(session, mesh1: list[str], cache: Path, log=print):
+    """{250mメッシュコード: (総人口, 0-14歳, 65歳以上)}。秘匿は None。"""
+    out = {}
+    for m in mesh1:
+        z = _get(session, MESH_URL.format(code=m), cache / "estat" / f"T001142_{m}.zip")
+        with zipfile.ZipFile(z) as zf:
+            name = next(n for n in zf.namelist() if n.lower().endswith(".txt") or n.lower().endswith(".csv"))
+            rows = list(csv.reader(io.StringIO(_decode(zf.read(name)))))
+        head = rows[0]
+        idx = {h: i for i, h in enumerate(head)}
+        key = idx.get("KEY_CODE", 0)
+        cols = {k: idx.get(c) for k, c in (("pop", "T001142001"), ("kids", "T001142004"), ("elder", "T001142019"))}
+        log(f"e-Stat {m}: {len(rows) - 2:,} 行、列 {cols}")
+
+        def num(row, i):
+            if i is None or i >= len(row):
+                return None
+            v = row[i].strip()
+            return float(v) if re.fullmatch(r"\d+(\.\d+)?", v) else None
+
+        for row in rows[2:]:
+            if not row or not row[key].strip().isdigit():
+                continue
+            out[row[key].strip()] = tuple(num(row, cols[k]) for k in ("pop", "kids", "elder"))
+    return out
+
+
+# ---------- 町丁目境界 ----------
+
+def load_areas(session, pref: str, cache: Path):
+    """町丁・字等の境界。(geoms, names[市区町村名+町丁名], city_codes, jinko)"""
+    from . import ksj
+
+    z = _get(session, AREA_URL.format(code=pref), cache / "estat" / f"A002005212020_{pref}.zip")
+    d = ksj.extract(z)
+    shp = next(iter(sorted(d.rglob("*.shp"))))
+    g, f = ksj.read(shp)
+    keep = np.array([str(h) != "8154" for h in f.get("HCODE", ["8101"] * len(g))])  # 8154 = 水面調査区
+    names = [nfkc(c) + nfkc(s) for c, s in zip(f["CITY_NAME"], f["S_NAME"])]
+    city = [f"{pref}{str(c).zfill(3)}" for c in f["CITY"]]
+    jinko = [float(x) if x not in (None, "") else 0.0 for x in f["JINKO"]]
+    return g[keep], [n for n, k in zip(names, keep) if k], [c for c, k in zip(city, keep) if k], np.array(jinko)[keep]
+
+
+# ---------- 犯罪 ----------
+
+def load_crime(session, cache: Path, log=print):
+    """{市区町村名+町丁名: 件数（住まいに関わる罪種の合計）}, 年, 使った列"""
+    html = session.get(CRIME_PAGE, timeout=60, headers=UA).text
+    links = re.findall(r'href="([^"]+\.csv)"', html)
+    if not links:
+        raise FileNotFoundError("警視庁のページに CSV が見つかりません")
+
+    def year_key(u):
+        m = re.search(r"([RH])(\d+)", u.rsplit("/", 1)[-1])
+        return (2018 + int(m.group(2)) if m.group(1) == "R" else 1988 + int(m.group(2))) if m else 0
+
+    url = urljoin(CRIME_PAGE, max(links, key=year_key))
+    p = _get(session, url, cache / "crime" / url.rsplit("/", 1)[-1])
+    rows = list(csv.reader(io.StringIO(_decode(p.read_bytes()))))
+    head = [nfkc(h) for h in rows[0]]
+    use = [i for i, h in enumerate(head) if any(h.startswith(g) and h.endswith("計") for g in CRIME_GROUPS)]
+    # 「非侵入窃盗計」は「侵入窃盗」でも始まらないので個別に判定済み
+    log(f"犯罪CSV {url.rsplit('/', 1)[-1]}: {len(rows) - 1:,} 行、使う列 {[head[i] for i in use]}、先頭列 {head[:3]}")
+    lead = next((i for i, h in enumerate(head) if "計" in h), 1)  # 町丁目名の列は最初の「計」列より前
+    out = {}
+    for row in rows[1:]:
+        if not row:
+            continue
+        name = "".join(nfkc(row[i]) for i in range(min(lead, len(row))) if not nfkc(row[i]).replace(",", "").isdigit())
+        n = 0
+        for i in use:
+            v = nfkc(row[i]).replace(",", "") if i < len(row) else ""
+            n += int(v) if v.isdigit() else 0
+        out[name] = out.get(name, 0) + n
+    return out, year_key(url), [head[i] for i in use]
+
+
+def match_crime(names: list[str], crime: dict[str, int]):
+    """町丁目名 → 件数。表記ゆれ（丁目の有無など）を正規化して照合。見つからなければ None。"""
+    def norm(s):
+        s = nfkc(s).replace("ヶ", "ケ").replace("之", "の")
+        return re.sub(r"\s", "", s)
+
+    table = {norm(k): v for k, v in crime.items()}
+    return [table.get(norm(n)) for n in names]

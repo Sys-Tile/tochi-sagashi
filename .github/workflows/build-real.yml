@@ -5,7 +5,7 @@ on:
     inputs:
       code: { description: '市区町村コード', default: '13112' }
   push:
-    branches: ['claude/ksj-**', 'claude/flood-check**', 'claude/walk-osm**']
+    branches: ['claude/ksj-**', 'claude/flood-check**', 'claude/walk-osm**', 'claude/pop-crime**']
     paths: ['batch/landbatch/**', '.github/workflows/build-real.yml']
 permissions:
   contents: write
