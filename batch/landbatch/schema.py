@@ -76,8 +76,8 @@ COLUMNS: list[dict] = [
                 num(f"{k}_n1k", f"半径1km以内の{l}の数", "周辺施設", "件", "reinfo_facilities", better="high"),
                 num(f"{k}_n3k", f"半径3km以内の{l}の数", "周辺施設", "件", "reinfo_facilities", better="high"))],
     # 治安
-    num("crime_1k", "1km圏の犯罪認知件数（推計・年間）", "治安", "件", "police"),
-    num("crime_rate", "町丁目の人口千人あたり犯罪認知件数", "治安", "件", "police", scale=10),
+    num("crime_1k", "1km圏の犯罪認知件数（凶悪犯・粗暴犯・窃盗、推計・年間）", "治安", "件", "police"),
+    num("crime_rate", "町丁目の人口千人あたり犯罪認知件数（凶悪犯・粗暴犯・窃盗）", "治安", "件", "police", scale=10),
     # 人口
     num("pop_1k", "1km圏の人口", "人口", "人", "estat_mesh", type="uint32", better="high"),
     num("kids_pct", "1km圏の0〜14歳の割合", "人口", "%", "estat_mesh", scale=10, better="high"),
