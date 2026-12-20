@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+node_modules/
+web/dist/
+batch/cache/
+batch/raw/
+.wrangler/
+.env

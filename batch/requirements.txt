@@ -1,0 +1,5 @@
+numpy>=2.0
+pyarrow>=17
+shapely>=2.0
+requests>=2.32
+pytest>=8
