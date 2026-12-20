@@ -36,6 +36,7 @@ DATASETS = [
     Dataset("A48", "災害危険区域"),
     Dataset("A29", "用途地域"),
     Dataset("L03-b-c", "都市地域土地利用細分メッシュ", per_pref=False),
+    Dataset("L03-b", "土地利用細分メッシュ（100m）", per_pref=False),
     Dataset("N02", "鉄道", per_pref=False),
     Dataset("S12", "駅別乗降客数", per_pref=False),
     Dataset("P04", "医療機関"),
@@ -170,7 +171,7 @@ def fetch(code: str, pref: str | None, cache_dir: Path, session=None, log=print,
         if zips:
             log(f"{code}: {page} → {len(zips)} 件")
             return [download(session, z, cache_dir / code) for z in zips]
-        log(f"{code}: {page} に該当ファイルなし")
+        log(f"{code}: {page} に該当ファイルなし（ページ内の例: {[z.rsplit('/', 1)[-1] for z in find_zips(session, page)[:5]]}）")
     raise FileNotFoundError(f"{code}: ダウンロードできるファイルが見つかりません")
 
 
