@@ -1,5 +1,5 @@
-// Cloudflare Workers の静的アセット配信（サーバー処理なし）。フェーズ1bで使う。
-// デプロイ: cd web && npm run build && cd .. && npx wrangler deploy
+// Cloudflare Workers の静的アセット配信（サーバー処理なし）。
+// main への push で .github/workflows/deploy.yml が自動で公開する（手動: Actions の deploy → Run workflow）。
 {
   "name": "tochi-sagashi",
   "compatibility_date": "2026-12-01",
