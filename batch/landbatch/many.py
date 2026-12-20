@@ -38,7 +38,7 @@ def municipalities(pref: str, cache: Path, log=print) -> list[dict]:
     lim = EXCLUDE_FROM.get(pref)
     out = {}
     for c in sorted({c for c in codes if c}):
-        if lim and int(c) >= lim:
+        if (lim and int(c) >= lim) or c.endswith("000"):  # 13000 などは「所属未定地」（埋立地など）
             continue
         sel = codes == c
         area = shapely.union_all(g[sel])
@@ -116,6 +116,8 @@ def cmd_release(a):
     for p in parts:
         with open(p, "rb") as fh:
             m, st = pickle.load(fh)
+        if m.code.endswith("000"):  # 所属未定地は市区町村ではないので載せない
+            continue
         munis.append(m)
         stats.append(st)
     failed = [c for f in Path(a.parts).rglob("failed-*.json") for c in json.loads(f.read_text())]
