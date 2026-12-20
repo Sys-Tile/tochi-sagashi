@@ -70,6 +70,25 @@ def find_pages(session, code: str) -> list[str]:
     html = _get(session, urljoin(BASE, "index.html")).text
     links = set(re.findall(r'href="([^"]*KsjTmplt-%s(?:-v?\d[^"]*)?\.html)"' % re.escape(code), html))
     pages = sorted({urljoin(BASE, l) for l in links}, key=_year_key, reverse=True)
+    if not pages:
+        # トップページに直接の案内が無いデータ（L03-b 土地利用細分メッシュなど）は、よくある名前を順に試す
+        import datetime
+
+        cand = [f"gml/datalist/KsjTmplt-{code}-{y}.html" for y in range(datetime.date.today().year, 2008, -1)]
+        cand += [f"gml/datalist/KsjTmplt-{code}-v{v}.html" for v in ("3_1", "3_0", "2_6", "2_5")] + [f"gml/datalist/KsjTmplt-{code}.html"]
+        for c in cand:
+            u = urljoin(BASE, c)
+            try:
+                r = session.get(u, timeout=30)
+            except Exception:
+                continue
+            if r.status_code == 200 and ".zip" in r.text:
+                pages.append(u)
+                if len(pages) >= 2:
+                    break
+        if not pages:
+            near = sorted(set(re.findall(r'KsjTmplt-%s[^"]*\.html' % re.escape(code.split("-")[0]), html)))
+            print(f"{code}: 案内ページが見つかりません。似た名前: {near[:20]}")
     return pages
 
 
