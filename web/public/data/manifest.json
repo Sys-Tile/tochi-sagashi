@@ -1,8 +1,8 @@
 {
- "version": "202612201822",
- "created": "2026-12-20T18:22+09:00",
+ "version": "202612201827",
+ "created": "2026-12-20T18:27+09:00",
  "demo": false,
- "base": "v202612201822",
+ "base": "v202612201827",
  "columns": [
   {
    "key": "mesh",
@@ -1179,7 +1179,7 @@
     35.6825,
     139.68625
    ],
-   "bytes": 192468,
+   "bytes": 192567,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -1217,8 +1217,8 @@
     "kinder_m": 0.0,
     "kinder_n1k": 0.0,
     "kinder_n3k": 0.0,
-    "crime_1k": 0.2248,
-    "crime_rate": 0.0162,
+    "crime_1k": 0.2125,
+    "crime_rate": 0.022,
     "pop_1k": 0.0,
     "kids_pct": 0.0,
     "elder_pct": 0.0,
