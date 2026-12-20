@@ -70,7 +70,7 @@ def judge_polys(cells, geoms, values, outside=0):
     return vals
 
 
-def build(pref: str, code: str, cache: Path, log) -> tuple[Muni, dict]:
+def build(pref: str, code: str, cache: Path, log, use_portal: bool = True) -> tuple[Muni, dict]:
     s = ksj._session()
     got = {}
 
@@ -154,6 +154,33 @@ def build(pref: str, code: str, cache: Path, log) -> tuple[Muni, dict]:
     cols["flood_depth"] = judge_polys(cells, depth_g, depth_v)
     cols["flood_duration"] = judge_polys(cells, dur_g, dur_v) if dur_g else np.full(len(codes), 255, np.uint8)
     cols["collapse"] = judge_polys(cells, col_g, col_v) if col_g else np.full(len(codes), 255, np.uint8)
+
+    # 2b. ハザードマップポータルの地図画像で補う（国土数値情報にない区域・より深いランク）
+    #     各メッシュに 6×6 点を置いて読み、国土数値情報の値と厳しい方を採る（「少しでもかかれば該当」に合わせる）
+    if use_portal:
+        from . import verify_tiles as VT
+
+        ts = VT._session()
+        tl = {k: VT.Tiles(VT.LAYERS[k], cache.parent / "tiles", ts) for k in ("depth", "hanran", "kagan")}
+        pd_ = np.zeros(len(codes), np.uint8)
+        ph = np.zeros(len(codes), np.uint8)
+        for i, c in enumerate(codes):
+            cl = M.cell(int(c))
+            for yy in range(6):
+                for xx in range(6):
+                    la = cl.south + (yy + 0.5) / 6 * M.DLAT
+                    lo = cl.west + (xx + 0.5) / 6 * M.DLON
+                    r = VT.classify(tl["depth"].rgba(la, lo), VT.DEPTH_COLORS)
+                    if r > pd_[i]:
+                        pd_[i] = r
+                    if tl["hanran"].rgba(la, lo)[3] >= 128:
+                        ph[i] = 2
+                    elif ph[i] < 1 and tl["kagan"].rgba(la, lo)[3] >= 128:
+                        ph[i] = 1
+        stats["portal_raised_depth"] = int((pd_ > cols["flood_depth"]).sum())
+        stats["portal_raised_collapse"] = int((ph > np.where(cols["collapse"] == 255, 0, cols["collapse"])).sum())
+        cols["flood_depth"] = np.maximum(cols["flood_depth"], pd_)
+        cols["collapse"] = np.maximum(np.where(cols["collapse"] == 255, 0, cols["collapse"]), ph).astype(np.uint8)
 
     # 3. 土砂（A33 警戒区域、A47 急傾斜地崩壊危険区域）、A48 災害危険区域
     gg, ff = ksj.read(files("A33")[0], bbox=tight)
@@ -313,7 +340,7 @@ def main(argv=None):
     fac = {f"{k}_{s}": {"hospital": "ksj_P04", "clinic": "ksj_P04", "nursery": "ksj_P14"}.get(k, "ksj_P29")
            for k in ("hospital", "clinic", "elem", "junior", "nursery", "kinder") for s in ("m", "n1k", "n3k")}
     write_release(a.out, [muni], demo=False, force=True, data_dates={"built": date.today().isoformat()},
-                  column_sources={"flood_depth": "ksj_A31a", "sediment": "ksj_A33", "steep": "ksj_A47",
+                  column_sources={"flood_depth": "ksj_A31a_portal", "collapse": "ksj_A31a_portal", "sediment": "ksj_A33", "steep": "ksj_A47",
                                   "disaster_zone": "ksj_A48", "zoning": "ksj_A29", "landuse": "ksj_L03",
                                   "station_users": "ksj_S12", **fac})
     Path(a.report).parent.mkdir(parents=True, exist_ok=True)
