@@ -1,8 +1,8 @@
 {
- "version": "202612210228",
- "created": "2026-12-21T02:28+09:00",
+ "version": "202612210815",
+ "created": "2026-12-21T08:15+09:00",
  "demo": false,
- "base": "v202612210228",
+ "base": "v202612210815",
  "columns": [
   {
    "key": "mesh",
@@ -858,6 +858,32 @@
    "source": "police"
   },
   {
+   "key": "street_crime_1k",
+   "label": "1km圏の街頭犯罪認知件数（ひったくり・自転車盗など7種、推計・年間）",
+   "group": "治安",
+   "file": "mesh",
+   "type": "uint16",
+   "nodata": 65535,
+   "kind": "number",
+   "unit": "件",
+   "scale": 1,
+   "better": "low",
+   "source": "police_nagano"
+  },
+  {
+   "key": "street_crime_rate",
+   "label": "町丁目の人口千人あたり街頭犯罪認知件数（7種）",
+   "group": "治安",
+   "file": "mesh",
+   "type": "uint16",
+   "nodata": 65535,
+   "kind": "number",
+   "unit": "件",
+   "scale": 10,
+   "better": "low",
+   "source": "police_nagano"
+  },
+  {
    "key": "pop_1k",
    "label": "1km圏の人口",
    "group": "人口",
@@ -1157,7 +1183,8 @@
   "ksj_P14": "国土数値情報（福祉施設データ P14）",
   "ksj_L03b": "国土数値情報（土地利用細分メッシュ L03-b）",
   "ksj_rail": "国土数値情報（鉄道データ N02）",
-  "police": "警視庁・長野県警察 犯罪オープンデータ",
+  "police": "警視庁 区市町村の町丁別、罪種別及び手口別認知件数",
+  "police_nagano": "長野県警察 犯罪オープンデータ（街頭犯罪7種）",
   "estat_mesh": "総務省統計局 国勢調査 地域メッシュ統計（e-Stat）",
   "osm": "© OpenStreetMap contributors（ODbL 1.0）"
  },
@@ -1165,7 +1192,8 @@
   "built": "2026-12-20",
   "osm": "2026-12-19",
   "police": "2025年",
-  "estat_mesh": "令和2年国勢調査"
+  "estat_mesh": "令和2年国勢調査",
+  "police_20": "2025年"
  },
  "munis": [
   {
@@ -1179,7 +1207,7 @@
     35.705,
     139.7825
    ],
-   "bytes": 46145,
+   "bytes": 46272,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.012,
@@ -1249,7 +1277,7 @@
     35.696666666666665,
     139.7925
    ],
-   "bytes": 40895,
+   "bytes": 41015,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0021,
@@ -1319,7 +1347,7 @@
     35.6825,
     139.7825
    ],
-   "bytes": 80019,
+   "bytes": 80157,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -1389,7 +1417,7 @@
     35.729166666666664,
     139.74625
    ],
-   "bytes": 69786,
+   "bytes": 69899,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -1459,7 +1487,7 @@
     35.73583333333333,
     139.7725
    ],
-   "bytes": 44745,
+   "bytes": 44882,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -1529,7 +1557,7 @@
     35.73083333333334,
     139.81
    ],
-   "bytes": 41027,
+   "bytes": 41140,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0103,
@@ -1599,7 +1627,7 @@
     35.74333333333333,
     139.84125
    ],
-   "bytes": 52742,
+   "bytes": 52890,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0409,
@@ -1669,7 +1697,7 @@
     35.7075,
     139.8475
    ],
-   "bytes": 147695,
+   "bytes": 147873,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -1739,7 +1767,7 @@
     35.641666666666666,
     139.77375
    ],
-   "bytes": 85455,
+   "bytes": 85651,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -1809,7 +1837,7 @@
     35.66416666666667,
     139.7175
    ],
-   "bytes": 55217,
+   "bytes": 55355,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -1879,7 +1907,7 @@
     35.61333333333334,
     139.82625000000002
    ],
-   "bytes": 194228,
+   "bytes": 194459,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -1949,7 +1977,7 @@
     35.6825,
     139.68625
    ],
-   "bytes": 193393,
+   "bytes": 193652,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -2019,7 +2047,7 @@
     35.69166666666667,
     139.72375
    ],
-   "bytes": 58567,
+   "bytes": 58706,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -2089,7 +2117,7 @@
     35.735,
     139.69375
    ],
-   "bytes": 57476,
+   "bytes": 57646,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -2159,7 +2187,7 @@
     35.73083333333334,
     139.6675
    ],
-   "bytes": 116033,
+   "bytes": 116139,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -2229,7 +2257,7 @@
     35.74583333333333,
     139.7525
    ],
-   "bytes": 51254,
+   "bytes": 51395,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0614,
@@ -2299,7 +2327,7 @@
     35.799166666666665,
     139.77125
    ],
-   "bytes": 77135,
+   "bytes": 77255,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -2369,7 +2397,7 @@
     35.755,
     139.815
    ],
-   "bytes": 39837,
+   "bytes": 39972,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -2439,7 +2467,7 @@
     35.80083333333334,
     139.7225
    ],
-   "bytes": 113116,
+   "bytes": 113240,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0003,
@@ -2509,7 +2537,7 @@
     35.778333333333336,
     139.68125
    ],
-   "bytes": 158829,
+   "bytes": 159038,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -2579,7 +2607,7 @@
     35.8175,
     139.85875
    ],
-   "bytes": 177122,
+   "bytes": 177361,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -2649,7 +2677,7 @@
     35.7975,
     139.895
    ],
-   "bytes": 121688,
+   "bytes": 121863,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -2719,7 +2747,7 @@
     35.75083333333333,
     139.91875
    ],
-   "bytes": 163153,
+   "bytes": 163398,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -2789,7 +2817,7 @@
     35.719166666666666,
     139.43
    ],
-   "bytes": 532739,
+   "bytes": 533319,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -2859,7 +2887,7 @@
     35.74333333333333,
     139.44625
    ],
-   "bytes": 85505,
+   "bytes": 85622,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -2929,7 +2957,7 @@
     35.721666666666664,
     139.595
    ],
-   "bytes": 41896,
+   "bytes": 42025,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -2999,7 +3027,7 @@
     35.70666666666666,
     139.59375
    ],
-   "bytes": 60116,
+   "bytes": 60270,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -3069,7 +3097,7 @@
     35.850833333333334,
     139.32999999999998
    ],
-   "bytes": 285113,
+   "bytes": 285439,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.2972,
@@ -3139,7 +3167,7 @@
     35.7,
     139.52625
    ],
-   "bytes": 100379,
+   "bytes": 100550,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -3209,7 +3237,7 @@
     35.72666666666667,
     139.39875
    ],
-   "bytes": 60426,
+   "bytes": 60583,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -3279,7 +3307,7 @@
     35.68833333333333,
     139.5925
    ],
-   "bytes": 77383,
+   "bytes": 77546,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -3349,7 +3377,7 @@
     35.623333333333335,
     139.5075
    ],
-   "bytes": 217144,
+   "bytes": 217458,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -3419,7 +3447,7 @@
     35.719166666666666,
     139.53375
    ],
-   "bytes": 41572,
+   "bytes": 41704,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -3489,7 +3517,7 @@
     35.74583333333333,
     139.525
    ],
-   "bytes": 71825,
+   "bytes": 71988,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -3559,7 +3587,7 @@
     35.69166666666667,
     139.44125
    ],
-   "bytes": 92727,
+   "bytes": 92924,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -3629,7 +3657,7 @@
     35.781666666666666,
     139.505
    ],
-   "bytes": 60363,
+   "bytes": 60503,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -3699,7 +3727,7 @@
     35.7225,
     139.49125
    ],
-   "bytes": 42864,
+   "bytes": 42993,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -3769,7 +3797,7 @@
     35.704166666666666,
     139.46
    ],
-   "bytes": 31033,
+   "bytes": 31151,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -3839,7 +3867,7 @@
     35.755,
     139.36
    ],
-   "bytes": 36567,
+   "bytes": 36699,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.228,
@@ -3909,7 +3937,7 @@
     35.65083333333333,
     139.59375
    ],
-   "bytes": 25509,
+   "bytes": 25634,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -3979,7 +4007,7 @@
     35.76916666666666,
     139.45125000000002
    ],
-   "bytes": 47422,
+   "bytes": 47557,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -4049,7 +4077,7 @@
     35.8075,
     139.5475
    ],
-   "bytes": 36854,
+   "bytes": 36973,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -4119,7 +4147,7 @@
     35.774166666666666,
     139.5475
    ],
-   "bytes": 47443,
+   "bytes": 47571,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -4189,7 +4217,7 @@
     35.774166666666666,
     139.41375
    ],
-   "bytes": 53739,
+   "bytes": 53886,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0469,
@@ -4259,7 +4287,7 @@
     35.65833333333333,
     139.47375
    ],
-   "bytes": 72691,
+   "bytes": 72870,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -4329,7 +4357,7 @@
     35.6525,
     139.525
    ],
-   "bytes": 61045,
+   "bytes": 61212,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -4399,7 +4427,7 @@
     35.780833333333334,
     139.3425
    ],
-   "bytes": 35737,
+   "bytes": 35858,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0847,
@@ -4469,7 +4497,7 @@
     35.778333333333336,
     139.33125
    ],
-   "bytes": 201946,
+   "bytes": 202229,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -4539,7 +4567,7 @@
     35.76166666666666,
     139.56875
    ],
-   "bytes": 56920,
+   "bytes": 57085,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -4609,7 +4637,7 @@
     35.79666666666667,
     139.38125
    ],
-   "bytes": 53935,
+   "bytes": 54060,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.1077,
@@ -4679,7 +4707,7 @@
     35.78916666666667,
     139.285
    ],
-   "bytes": 81413,
+   "bytes": 81567,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0724,
@@ -4749,7 +4777,7 @@
     35.77916666666667,
     139.1725
    ],
-   "bytes": 214485,
+   "bytes": 214736,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -4819,7 +4847,7 @@
     35.89833333333333,
     139.17875
    ],
-   "bytes": 477545,
+   "bytes": 477948,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0776,
@@ -4873,6 +4901,366 @@
     "walk_kinder": 0.3059,
     "walk_super": 0.3059,
     "walk_conv": 0.3059,
+    "super_n1k": 0.0,
+    "conv_n1k": 0.0,
+    "park": 0.0
+   }
+  },
+  {
+   "code": "20206",
+   "name": "諏訪市",
+   "pref": "長野県",
+   "rows": 2499,
+   "bbox": [
+    35.95333333333333,
+    138.04,
+    36.111666666666665,
+    138.1975
+   ],
+   "bytes": 81587,
+   "nodata": {
+    "station_m": 0.0,
+    "station_users": 0.0636,
+    "flood_depth": 0.0,
+    "flood_duration": 0.0,
+    "collapse": 0.0,
+    "inland": 1.0,
+    "surge": 1.0,
+    "tsunami": 1.0,
+    "sediment": 0.0,
+    "steep": 0.0,
+    "landslide": 1.0,
+    "fill": 1.0,
+    "liquefaction": 1.0,
+    "disaster_zone": 0.0,
+    "zoning": 0.0,
+    "area_class": 1.0,
+    "fire_zone": 1.0,
+    "landuse": 1.0,
+    "hospital_m": 0.0,
+    "hospital_n1k": 0.0,
+    "hospital_n3k": 0.0,
+    "clinic_m": 0.0,
+    "clinic_n1k": 0.0,
+    "clinic_n3k": 0.0,
+    "elem_m": 0.0,
+    "elem_n1k": 0.0,
+    "elem_n3k": 0.0,
+    "junior_m": 0.0,
+    "junior_n1k": 0.0,
+    "junior_n3k": 0.0,
+    "nursery_m": 0.0,
+    "nursery_n1k": 0.0,
+    "nursery_n3k": 0.0,
+    "kinder_m": 0.0,
+    "kinder_n1k": 0.0,
+    "kinder_n3k": 0.0,
+    "crime_1k": 1.0,
+    "crime_rate": 1.0,
+    "street_crime_1k": 0.0,
+    "street_crime_rate": 0.9712,
+    "pop_1k": 0.0,
+    "kids_pct": 0.0,
+    "elder_pct": 0.0,
+    "mean_age": 1.0,
+    "price_m2": 1.0,
+    "walk_station": 0.0112,
+    "walk_hospital": 0.0112,
+    "walk_clinic": 0.0112,
+    "walk_elem": 0.0112,
+    "walk_junior": 0.0112,
+    "walk_nursery": 0.0112,
+    "walk_kinder": 0.0112,
+    "walk_super": 0.0112,
+    "walk_conv": 0.0112,
+    "super_n1k": 0.0,
+    "conv_n1k": 0.0,
+    "park": 0.0
+   }
+  },
+  {
+   "code": "20209",
+   "name": "伊那市",
+   "pref": "長野県",
+   "rows": 9769,
+   "bbox": [
+    35.625,
+    137.88125,
+    35.971666666666664,
+    138.1725
+   ],
+   "bytes": 283372,
+   "nodata": {
+    "station_m": 0.0,
+    "station_users": 0.0274,
+    "flood_depth": 0.0,
+    "flood_duration": 0.0,
+    "collapse": 0.0,
+    "inland": 1.0,
+    "surge": 1.0,
+    "tsunami": 1.0,
+    "sediment": 0.0,
+    "steep": 0.0,
+    "landslide": 1.0,
+    "fill": 1.0,
+    "liquefaction": 1.0,
+    "disaster_zone": 0.0,
+    "zoning": 0.0,
+    "area_class": 1.0,
+    "fire_zone": 1.0,
+    "landuse": 1.0,
+    "hospital_m": 0.0,
+    "hospital_n1k": 0.0,
+    "hospital_n3k": 0.0,
+    "clinic_m": 0.0,
+    "clinic_n1k": 0.0,
+    "clinic_n3k": 0.0,
+    "elem_m": 0.0,
+    "elem_n1k": 0.0,
+    "elem_n3k": 0.0,
+    "junior_m": 0.0,
+    "junior_n1k": 0.0,
+    "junior_n3k": 0.0,
+    "nursery_m": 0.0,
+    "nursery_n1k": 0.0,
+    "nursery_n3k": 0.0,
+    "kinder_m": 0.0,
+    "kinder_n1k": 0.0,
+    "kinder_n3k": 0.0,
+    "crime_1k": 1.0,
+    "crime_rate": 1.0,
+    "street_crime_1k": 0.0,
+    "street_crime_rate": 1.0,
+    "pop_1k": 0.0,
+    "kids_pct": 0.0,
+    "elder_pct": 0.0,
+    "mean_age": 1.0,
+    "price_m2": 1.0,
+    "walk_station": 0.0159,
+    "walk_hospital": 0.0159,
+    "walk_clinic": 0.0159,
+    "walk_elem": 0.0159,
+    "walk_junior": 0.0159,
+    "walk_nursery": 0.0159,
+    "walk_kinder": 0.0159,
+    "walk_super": 0.0159,
+    "walk_conv": 0.0158,
+    "super_n1k": 0.0,
+    "conv_n1k": 0.0,
+    "park": 0.0
+   }
+  },
+  {
+   "code": "20214",
+   "name": "茅野市",
+   "pref": "長野県",
+   "rows": 6012,
+   "bbox": [
+    35.935,
+    138.125,
+    36.10666666666667,
+    138.32625000000002
+   ],
+   "bytes": 177196,
+   "nodata": {
+    "station_m": 0.0,
+    "station_users": 0.2505,
+    "flood_depth": 0.0,
+    "flood_duration": 0.0,
+    "collapse": 0.0,
+    "inland": 1.0,
+    "surge": 1.0,
+    "tsunami": 1.0,
+    "sediment": 0.0,
+    "steep": 0.0,
+    "landslide": 1.0,
+    "fill": 1.0,
+    "liquefaction": 1.0,
+    "disaster_zone": 0.0,
+    "zoning": 0.0,
+    "area_class": 1.0,
+    "fire_zone": 1.0,
+    "landuse": 1.0,
+    "hospital_m": 0.0,
+    "hospital_n1k": 0.0,
+    "hospital_n3k": 0.0,
+    "clinic_m": 0.0,
+    "clinic_n1k": 0.0,
+    "clinic_n3k": 0.0,
+    "elem_m": 0.0,
+    "elem_n1k": 0.0,
+    "elem_n3k": 0.0,
+    "junior_m": 0.0,
+    "junior_n1k": 0.0,
+    "junior_n3k": 0.0,
+    "nursery_m": 0.0,
+    "nursery_n1k": 0.0,
+    "nursery_n3k": 0.0,
+    "kinder_m": 0.0,
+    "kinder_n1k": 0.0,
+    "kinder_n3k": 0.0,
+    "crime_1k": 1.0,
+    "crime_rate": 1.0,
+    "street_crime_1k": 0.0,
+    "street_crime_rate": 0.9923,
+    "pop_1k": 0.0,
+    "kids_pct": 0.0,
+    "elder_pct": 0.0,
+    "mean_age": 1.0,
+    "price_m2": 1.0,
+    "walk_station": 0.0045,
+    "walk_hospital": 0.0045,
+    "walk_clinic": 0.0045,
+    "walk_elem": 0.0045,
+    "walk_junior": 0.0045,
+    "walk_nursery": 0.0045,
+    "walk_kinder": 0.0045,
+    "walk_super": 0.0045,
+    "walk_conv": 0.0045,
+    "super_n1k": 0.0,
+    "conv_n1k": 0.0,
+    "park": 0.0
+   }
+  },
+  {
+   "code": "20362",
+   "name": "富士見町",
+   "pref": "長野県",
+   "rows": 3372,
+   "bbox": [
+    35.85916666666667,
+    138.17125,
+    35.965,
+    138.32375
+   ],
+   "bytes": 100652,
+   "nodata": {
+    "station_m": 0.0,
+    "station_users": 0.1418,
+    "flood_depth": 0.0,
+    "flood_duration": 0.0,
+    "collapse": 0.0,
+    "inland": 1.0,
+    "surge": 1.0,
+    "tsunami": 1.0,
+    "sediment": 0.0,
+    "steep": 0.0,
+    "landslide": 1.0,
+    "fill": 1.0,
+    "liquefaction": 1.0,
+    "disaster_zone": 0.0,
+    "zoning": 0.0,
+    "area_class": 1.0,
+    "fire_zone": 1.0,
+    "landuse": 1.0,
+    "hospital_m": 0.0,
+    "hospital_n1k": 0.0,
+    "hospital_n3k": 0.0,
+    "clinic_m": 0.0,
+    "clinic_n1k": 0.0,
+    "clinic_n3k": 0.0,
+    "elem_m": 0.0,
+    "elem_n1k": 0.0,
+    "elem_n3k": 0.0,
+    "junior_m": 0.0,
+    "junior_n1k": 0.0,
+    "junior_n3k": 0.0,
+    "nursery_m": 0.0,
+    "nursery_n1k": 0.0,
+    "nursery_n3k": 0.0,
+    "kinder_m": 0.0,
+    "kinder_n1k": 0.0,
+    "kinder_n3k": 0.0,
+    "crime_1k": 1.0,
+    "crime_rate": 1.0,
+    "street_crime_1k": 0.0691,
+    "street_crime_rate": 1.0,
+    "pop_1k": 0.0,
+    "kids_pct": 0.0,
+    "elder_pct": 0.0,
+    "mean_age": 1.0,
+    "price_m2": 1.0,
+    "walk_station": 0.0039,
+    "walk_hospital": 0.0039,
+    "walk_clinic": 0.0039,
+    "walk_elem": 0.0039,
+    "walk_junior": 0.0039,
+    "walk_nursery": 0.0039,
+    "walk_kinder": 0.0039,
+    "walk_super": 0.0039,
+    "walk_conv": 0.0039,
+    "super_n1k": 0.0,
+    "conv_n1k": 0.0,
+    "park": 0.0
+   }
+  },
+  {
+   "code": "20363",
+   "name": "原村",
+   "pref": "長野県",
+   "rows": 2252,
+   "bbox": [
+    35.931666666666665,
+    138.1775,
+    35.985,
+    138.30875
+   ],
+   "bytes": 66945,
+   "nodata": {
+    "station_m": 0.0,
+    "station_users": 0.917,
+    "flood_depth": 0.0,
+    "flood_duration": 1.0,
+    "collapse": 0.0,
+    "inland": 1.0,
+    "surge": 1.0,
+    "tsunami": 1.0,
+    "sediment": 0.0,
+    "steep": 0.0,
+    "landslide": 1.0,
+    "fill": 1.0,
+    "liquefaction": 1.0,
+    "disaster_zone": 0.0,
+    "zoning": 0.0,
+    "area_class": 1.0,
+    "fire_zone": 1.0,
+    "landuse": 1.0,
+    "hospital_m": 0.0,
+    "hospital_n1k": 0.0,
+    "hospital_n3k": 0.0,
+    "clinic_m": 0.0,
+    "clinic_n1k": 0.0,
+    "clinic_n3k": 0.0,
+    "elem_m": 0.0,
+    "elem_n1k": 0.0,
+    "elem_n3k": 0.0,
+    "junior_m": 0.0,
+    "junior_n1k": 0.0,
+    "junior_n3k": 0.0,
+    "nursery_m": 0.0,
+    "nursery_n1k": 0.0,
+    "nursery_n3k": 0.0,
+    "kinder_m": 0.0,
+    "kinder_n1k": 0.0,
+    "kinder_n3k": 0.0,
+    "crime_1k": 1.0,
+    "crime_rate": 1.0,
+    "street_crime_1k": 0.0,
+    "street_crime_rate": 1.0,
+    "pop_1k": 0.0,
+    "kids_pct": 0.0,
+    "elder_pct": 0.0,
+    "mean_age": 1.0,
+    "price_m2": 1.0,
+    "walk_station": 0.0018,
+    "walk_hospital": 0.0018,
+    "walk_clinic": 0.0018,
+    "walk_elem": 0.0018,
+    "walk_junior": 0.0018,
+    "walk_nursery": 0.0018,
+    "walk_kinder": 0.0018,
+    "walk_super": 0.0018,
+    "walk_conv": 0.0018,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
     "park": 0.0
