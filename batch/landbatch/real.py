@@ -398,6 +398,12 @@ def build(pref: str, code: str, cache: Path, log, use_portal: bool = True, osm_p
             covered = np.zeros(len(codes))
             np.add.at(covered, ci, inter)
             frac = covered / (np.pi * 1000**2)
+            stats["crime"]["nodata_by_unmatched"] = int(missing.sum())
+            stats["crime"]["nodata_by_cover"] = int((frac < MIN_CRIME_COVER).sum())
+            used = sorted(set(gj[(inter > 0.05 * areas[gj]) & np.isnan(cnt[gj])].tolist()))
+            stats["crime"]["unmatched_near"] = [anames[i] for i in used][:20]
+            stats["crime"]["csv_near_examples"] = sorted(k for k in crime if any(
+                k.startswith(re.sub(r"[一二三四五六七八九十]+丁目$", "", anames[i])) for i in used))[:20]
             missing |= frac < MIN_CRIME_COVER
             est = est / np.maximum(np.minimum(frac, 1.0), MIN_CRIME_COVER)
             cols["crime_1k"] = np.where(missing, 65535, np.minimum(np.round(est), 65534)).astype(np.uint16)
