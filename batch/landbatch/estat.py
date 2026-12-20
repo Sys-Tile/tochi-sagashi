@@ -135,7 +135,10 @@ def load_crime(session, cache: Path, log=print):
         m = re.search(r"([RH])(\d+)", u.rsplit("/", 1)[-1])
         return (2018 + int(m.group(2)) if m.group(1) == "R" else 1988 + int(m.group(2))) if m else 0
 
-    url = urljoin(CRIME_PAGE, max(links, key=year_key))
+    # 今年のファイルは年の途中までの件数なので、確定した前年までの最新を使う
+    import datetime
+    done = [u for u in links if 0 < year_key(u) < datetime.date.today().year] or links
+    url = urljoin(CRIME_PAGE, max(done, key=year_key))
     p = _get(session, url, cache / "crime" / url.rsplit("/", 1)[-1])
     rows = list(csv.reader(io.StringIO(_decode(p.read_bytes()))))
     head = [nfkc(h) for h in rows[0]]
@@ -153,14 +156,25 @@ def load_crime(session, cache: Path, log=print):
             v = nfkc(row[i]).replace(",", "") if i < len(row) else ""
             n += int(v) if v.isdigit() else 0
         out[name] = out.get(name, 0) + n
+    samples = [k for k in out if "世田谷" in k][:5] or list(out)[:5]
+    log(f"犯罪CSVの町丁目名の例: {samples}")
     return out, year_key(url), [head[i] for i in use]
+
+
+def kanji_num(k: str) -> int:
+    d = dict(zip("一二三四五六七八九", range(1, 10)))
+    if "十" not in k:
+        return d.get(k, 0)
+    a, _, b = k.partition("十")
+    return d.get(a, 1) * 10 + d.get(b, 0)
 
 
 def match_crime(names: list[str], crime: dict[str, int]):
     """町丁目名 → 件数。表記ゆれ（丁目の有無など）を正規化して照合。見つからなければ None。"""
     def norm(s):
         s = nfkc(s).replace("ヶ", "ケ").replace("之", "の")
-        return re.sub(r"\s", "", s)
+        s = re.sub(r"\s", "", s)
+        return re.sub(r"([一二三四五六七八九十]+)丁目", lambda m: f"{kanji_num(m.group(1))}丁目", s)
 
     table = {norm(k): v for k, v in crime.items()}
     return [table.get(norm(n)) for n in names]
