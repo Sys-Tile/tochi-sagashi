@@ -34,7 +34,9 @@ HABITABLE_ONLY = {"20"}
 NOT_HABITABLE = {"0500", "0600", "1100", "1400", "1500", "1600"}  # 森林 荒地 河川湖沼 海浜 海水域 ゴルフ場
 # 犯罪データ: 県ごとの読み込み方と、書き込む列
 CRIME_SPEC = {"13": ("load_crime", "crime_1k", "crime_rate"),
-              "20": ("load_crime_nagano", "street_crime_1k", "street_crime_rate")}  # 陸で接する（または川・湾をはさむ）県
+              "20": ("load_crime_nagano", "street_crime_1k", "street_crime_rate")}
+# 1件1行のデータ（長野県警）は、発生の無かった町丁目が載らない。載っていない町丁目は 0 件とみなす
+ABSENT_IS_ZERO = {"20"}  # 陸で接する（または川・湾をはさむ）県
 # 国土数値情報 A29 用途地域コード → schema の zoning 値
 A29_ZONING = {1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 7, 21: 8, 8: 9, 9: 10, 10: 11, 11: 12, 12: 13}
 # 国土数値情報 L03-b 土地利用種別 → schema の landuse 値（1河川湖沼 2道路 3鉄道 4海水域）
@@ -403,6 +405,12 @@ def build(pref: str, code: str, cache: Path, log, use_portal: bool = True, osm_p
                 except Exception as ex:
                     log(f"犯罪データの読み込みに失敗: {ex!r}")
             counts = E.match_crime(anames, crime)
+            if crime_ok:
+                # 照合の漏れを確かめる: CSV 側のこの市区町村の件数と、町丁目に結び付いた件数
+                stats["crime_csv_total_in_muni"] = sum(v for k, v in crime.items() if E.nfkc(k).startswith(name))
+                stats["crime_matched_total_in_muni"] = int(sum(c for c, a in zip(counts, acity) if c and a == code))
+                if pref in ABSENT_IS_ZERO:
+                    counts = [0 if c is None else c for c in counts]
             # 水面（川・池）は犯罪 0 件の区域として扱う
             counts = [0 if w else c for c, w in zip(counts, awater)]
             matched = np.array([c is not None for c in counts])
