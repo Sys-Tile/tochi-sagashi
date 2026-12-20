@@ -35,7 +35,7 @@ DATASETS = [
     Dataset("A47", "急傾斜地崩壊危険区域"),
     Dataset("A48", "災害危険区域"),
     Dataset("A29", "用途地域"),
-    Dataset("L03-b", "土地利用細分メッシュ", per_pref=False),
+    Dataset("L03-b-c", "都市地域土地利用細分メッシュ", per_pref=False),
     Dataset("N02", "鉄道", per_pref=False),
     Dataset("S12", "駅別乗降客数", per_pref=False),
     Dataset("P04", "医療機関"),
@@ -68,7 +68,7 @@ def _get(session, url: str, **kw):
 def find_pages(session, code: str) -> list[str]:
     """トップページから、そのデータのダウンロードページ（全年度）のURLを返す。新しい順。"""
     html = _get(session, urljoin(BASE, "index.html")).text
-    links = set(re.findall(r'href="([^"]*KsjTmplt-%s(?:[-_.][^"]*)?\.html)"' % re.escape(code), html))
+    links = set(re.findall(r'href="([^"]*KsjTmplt-%s(?:-v?\d[^"]*)?\.html)"' % re.escape(code), html))
     pages = sorted({urljoin(BASE, l) for l in links}, key=_year_key, reverse=True)
     return pages
 
@@ -90,13 +90,30 @@ def find_zips(session, page_url: str) -> list[str]:
     return out
 
 
-def pick(zips: list[str], pref: str | None, hint: str = "") -> list[str]:
-    """都道府県・形式で絞る。GeoJSON > SHP > その他 の優先順で、同じ中身の重複を避ける。"""
+def version_of(url: str, code: str) -> int:
+    """ファイル名から版（西暦年）を読む。例 N03-20260101_13 → 2026, A31a-25_13 → 2025, N03-190101 → 2019"""
+    name = url.rsplit("/", 1)[-1]
+    m = re.match(re.escape(code) + r"(?:-[a-z])*-(\d+)", name)
+    if not m:
+        return 0
+    d = m.group(1)
+    if len(d) >= 8:
+        return int(d[:4])
+    return 2000 + int(d[:2])
+
+
+def pick(zips: list[str], pref: str | None, hint: str = "", code: str | None = None, mesh1: list[str] | None = None) -> list[str]:
+    """最新版・都道府県（または1次メッシュ）・形式で絞る。GeoJSON > SHP > その他 の優先順で重複を避ける。"""
     cand = zips
     if pref:
         cand = [z for z in cand if re.search(rf"_{pref}(?:[_.-]|$)", z.rsplit("/", 1)[-1])]
     if hint:
         cand = [z for z in cand if re.search(hint, z)]
+    if mesh1:
+        cand = [z for z in cand if any(re.search(rf"_{m}(?:[_.-]|$)", z.rsplit("/", 1)[-1]) for m in mesh1)]
+    if code and cand:
+        latest = max(version_of(z, code) for z in cand)
+        cand = [z for z in cand if version_of(z, code) == latest]
     groups: dict[str, list[str]] = {}
     for z in cand:
         name = z.rsplit("/", 1)[-1]
@@ -124,11 +141,11 @@ def download(session, url: str, cache_dir: Path) -> Path:
     return path
 
 
-def fetch(code: str, pref: str | None, cache_dir: Path, session=None, log=print) -> list[Path]:
+def fetch(code: str, pref: str | None, cache_dir: Path, session=None, log=print, mesh1: list[str] | None = None) -> list[Path]:
     session = session or _session()
     d = BY_CODE.get(code, Dataset(code, code))
     for page in find_pages(session, code):
-        zips = pick(find_zips(session, page), pref if d.per_pref else None, d.file_hint)
+        zips = pick(find_zips(session, page), pref if d.per_pref else None, d.file_hint, code=code, mesh1=mesh1)
         if zips:
             log(f"{code}: {page} → {len(zips)} 件")
             return [download(session, z, cache_dir / code) for z in zips]
@@ -167,7 +184,21 @@ def inspect_file(path: Path, sample: int = 3) -> dict:
 
 
 def _encoding(path: Path):
-    # 国土数値情報の shapefile は Shift_JIS（cp932）が多い。.cpg があればそちらに従う
-    if path.suffix == ".shp" and not path.with_suffix(".cpg").exists():
-        return "cp932"
-    return None
+    """国土数値情報は Shift_JIS（cp932）のファイルが混ざる。先頭を読んで判断する。"""
+    if path.suffix == ".shp":
+        return None if path.with_suffix(".cpg").exists() else "cp932"
+    head = path.open("rb").read(1 << 16)
+    try:
+        head.decode("utf-8")
+        return None
+    except UnicodeDecodeError as e:
+        return None if e.start > len(head) - 4 else "cp932"
+
+
+def read(path: Path, bbox=None, columns=None, where=None):
+    """(shapely ジオメトリ配列, {列名: 配列}) を返す。bbox は (west, south, east, north)。"""
+    import pyogrio
+    import shapely
+
+    meta, _, geom, fields = pyogrio.raw.read(path, bbox=bbox, columns=columns, where=where, encoding=_encoding(path))
+    return shapely.from_wkb(geom), dict(zip(meta["fields"], fields))

@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: ['claude/ksj-**']
-    paths: ['batch/landbatch/ksj.py', 'batch/landbatch/inspect_ksj.py', '.github/workflows/ksj-inspect.yml']
+    paths: ['batch/landbatch/inspect_ksj.py', '.github/workflows/ksj-inspect.yml']
 permissions:
   contents: write
 jobs:

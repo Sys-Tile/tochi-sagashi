@@ -42,7 +42,13 @@ export default function App() {
     worker.current = w
     fetch(`${DATA}/manifest.json`, { cache: 'no-cache' })
       .then(r => { if (!r.ok) throw new Error(String(r.status)); return r.json() })
-      .then((m: Manifest) => { setManifest(m); w.postMessage({ type: 'init', base: new URL(DATA, location.href).href, manifest: m }) })
+      .then((m: Manifest) => {
+        // 徒歩分（OSM）がまだ入っていないデータでは、既定の条件を直線距離に置き換える
+        if (!new URLSearchParams(location.search).get('q') && m.munis.every(x => (x.nodata?.walk_station ?? 0) > 0.99)) {
+          setQuery(q => ({ ...q, groups: q.groups.map(g => ({ ...g, conds: g.conds.map(c => c.key === 'walk_station' ? { ...c, key: 'station_m', value: 800 } : c) })),
+            sort: q.sort.map(k => k.key === 'walk_station' ? { ...k, key: 'station_m' } : k) }))
+        }
+        setManifest(m); w.postMessage({ type: 'init', base: new URL(DATA, location.href).href, manifest: m }) })
       .catch(e => setError(`データ一覧を読み込めませんでした（${e.message}）`))
     w.onmessage = e => {
       const d = e.data

@@ -86,7 +86,7 @@ def test_tile_xy_matches_manual_example():
 
 
 def test_geojson_dir(tmp_path):
-    (tmp_path / "A33.geojson").write_text(json.dumps({"features": [{"geometry": square(0, 0, 1, 1), "properties": {"A33_004": 2}}]}))
+    (tmp_path / "A33.geojson").write_text(json.dumps({"features": [{"geometry": square(0, 0, 1, 1), "properties": {"A33_002": 2}}]}))
     f = GeoJSONDirSource(tmp_path).features(BY_KEY["sediment"], (0, 0, 1, 1))
     assert BY_KEY["sediment"].value(f[0].properties) == 2
 
