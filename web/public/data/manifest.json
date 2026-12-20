@@ -1,8 +1,8 @@
 {
- "version": "demo",
- "created": "2026-12-20T12:41+09:00",
- "demo": true,
- "base": "vdemo",
+ "version": "202612201438",
+ "created": "2026-12-20T14:38+09:00",
+ "demo": false,
+ "base": "v202612201438",
  "columns": [
   {
    "key": "mesh",
@@ -10,7 +10,8 @@
    "group": "id",
    "file": "mesh",
    "type": "float64",
-   "kind": "id"
+   "kind": "id",
+   "source": null
   },
   {
    "key": "town",
@@ -18,7 +19,8 @@
    "group": "id",
    "file": "mesh",
    "type": "uint32",
-   "kind": "id"
+   "kind": "id",
+   "source": null
   },
   {
    "key": "station",
@@ -26,7 +28,8 @@
    "group": "id",
    "file": "mesh",
    "type": "uint16",
-   "kind": "id"
+   "kind": "id",
+   "source": null
   },
   {
    "key": "station_m",
@@ -52,7 +55,7 @@
    "unit": "人",
    "scale": 1,
    "better": "high",
-   "source": "reinfo_XKT015"
+   "source": "ksj_S12"
   },
   {
    "key": "flood_depth",
@@ -91,7 +94,7 @@
     3,
     3
    ],
-   "source": "reinfo_XKT026"
+   "source": "ksj_A31a"
   },
   {
    "key": "flood_duration",
@@ -305,7 +308,7 @@
     2,
     3
    ],
-   "source": "reinfo_XKT029"
+   "source": "ksj_A33"
   },
   {
    "key": "steep",
@@ -325,7 +328,7 @@
      "label": "区域内"
     }
    ],
-   "source": "reinfo_XKT022",
+   "source": "ksj_A47",
    "points": [
     0,
     3
@@ -436,7 +439,7 @@
      "label": "区域内"
     }
    ],
-   "source": "reinfo_XKT016",
+   "source": "ksj_A48",
    "points": [
     0,
     3
@@ -450,7 +453,7 @@
    "type": "uint8",
    "nodata": 255,
    "kind": "enum",
-   "source": "reinfo_XKT002",
+   "source": "ksj_A29",
    "options": [
     {
      "v": 0,
@@ -570,7 +573,7 @@
    "type": "uint8",
    "nodata": 255,
    "kind": "enum",
-   "source": "ksj_L03b",
+   "source": "ksj_L03",
    "options": [
     {
      "v": 0,
@@ -605,7 +608,7 @@
    "unit": "m",
    "scale": 1,
    "better": "low",
-   "source": "reinfo_facilities"
+   "source": "ksj_P04"
   },
   {
    "key": "hospital_n1k",
@@ -618,7 +621,7 @@
    "unit": "件",
    "scale": 1,
    "better": "high",
-   "source": "reinfo_facilities"
+   "source": "ksj_P04"
   },
   {
    "key": "hospital_n3k",
@@ -631,7 +634,7 @@
    "unit": "件",
    "scale": 1,
    "better": "high",
-   "source": "reinfo_facilities"
+   "source": "ksj_P04"
   },
   {
    "key": "clinic_m",
@@ -644,7 +647,7 @@
    "unit": "m",
    "scale": 1,
    "better": "low",
-   "source": "reinfo_facilities"
+   "source": "ksj_P04"
   },
   {
    "key": "clinic_n1k",
@@ -657,7 +660,7 @@
    "unit": "件",
    "scale": 1,
    "better": "high",
-   "source": "reinfo_facilities"
+   "source": "ksj_P04"
   },
   {
    "key": "clinic_n3k",
@@ -670,7 +673,7 @@
    "unit": "件",
    "scale": 1,
    "better": "high",
-   "source": "reinfo_facilities"
+   "source": "ksj_P04"
   },
   {
    "key": "elem_m",
@@ -683,7 +686,7 @@
    "unit": "m",
    "scale": 1,
    "better": "low",
-   "source": "reinfo_facilities"
+   "source": "ksj_P29"
   },
   {
    "key": "elem_n1k",
@@ -696,7 +699,7 @@
    "unit": "件",
    "scale": 1,
    "better": "high",
-   "source": "reinfo_facilities"
+   "source": "ksj_P29"
   },
   {
    "key": "elem_n3k",
@@ -709,7 +712,7 @@
    "unit": "件",
    "scale": 1,
    "better": "high",
-   "source": "reinfo_facilities"
+   "source": "ksj_P29"
   },
   {
    "key": "junior_m",
@@ -722,7 +725,7 @@
    "unit": "m",
    "scale": 1,
    "better": "low",
-   "source": "reinfo_facilities"
+   "source": "ksj_P29"
   },
   {
    "key": "junior_n1k",
@@ -735,7 +738,7 @@
    "unit": "件",
    "scale": 1,
    "better": "high",
-   "source": "reinfo_facilities"
+   "source": "ksj_P29"
   },
   {
    "key": "junior_n3k",
@@ -748,7 +751,7 @@
    "unit": "件",
    "scale": 1,
    "better": "high",
-   "source": "reinfo_facilities"
+   "source": "ksj_P29"
   },
   {
    "key": "nursery_m",
@@ -761,7 +764,7 @@
    "unit": "m",
    "scale": 1,
    "better": "low",
-   "source": "reinfo_facilities"
+   "source": "ksj_P14"
   },
   {
    "key": "nursery_n1k",
@@ -774,7 +777,7 @@
    "unit": "件",
    "scale": 1,
    "better": "high",
-   "source": "reinfo_facilities"
+   "source": "ksj_P14"
   },
   {
    "key": "nursery_n3k",
@@ -787,7 +790,7 @@
    "unit": "件",
    "scale": 1,
    "better": "high",
-   "source": "reinfo_facilities"
+   "source": "ksj_P14"
   },
   {
    "key": "kinder_m",
@@ -800,7 +803,7 @@
    "unit": "m",
    "scale": 1,
    "better": "low",
-   "source": "reinfo_facilities"
+   "source": "ksj_P29"
   },
   {
    "key": "kinder_n1k",
@@ -813,7 +816,7 @@
    "unit": "件",
    "scale": 1,
    "better": "high",
-   "source": "reinfo_facilities"
+   "source": "ksj_P29"
   },
   {
    "key": "kinder_n3k",
@@ -826,7 +829,7 @@
    "unit": "件",
    "scale": 1,
    "better": "high",
-   "source": "reinfo_facilities"
+   "source": "ksj_P29"
   },
   {
    "key": "crime_1k",
@@ -1141,96 +1144,38 @@
   "reinfo_XIT001": "国土交通省 不動産情報ライブラリ（不動産取引価格情報）",
   "reinfo_facilities": "国土交通省 不動産情報ライブラリ（医療機関・学校・保育園等）",
   "ksj_A31a": "国土数値情報（洪水浸水想定区域データ A31a）",
+  "ksj_A33": "国土数値情報（土砂災害警戒区域データ A33）",
+  "ksj_A47": "国土数値情報（急傾斜地崩壊危険区域データ A47）",
+  "ksj_A48": "国土数値情報（災害危険区域データ A48）",
+  "ksj_A29": "国土数値情報（用途地域データ A29）",
+  "ksj_L03": "国土数値情報（土地利用細分メッシュデータ L03-b）",
+  "ksj_N03": "国土数値情報（行政区域データ N03）",
+  "ksj_S12": "国土数値情報（駅別乗降客数データ S12）",
+  "ksj_P04": "国土数値情報（医療機関データ P04）",
+  "ksj_P29": "国土数値情報（学校データ P29）",
+  "ksj_P14": "国土数値情報（福祉施設データ P14）",
   "ksj_L03b": "国土数値情報（土地利用細分メッシュ L03-b）",
   "ksj_rail": "国土数値情報（鉄道データ N02）",
   "police": "警視庁・長野県警察 犯罪オープンデータ",
   "estat_mesh": "総務省統計局 国勢調査 地域メッシュ統計（e-Stat）",
   "osm": "© OpenStreetMap contributors（ODbL 1.0）"
  },
- "data_dates": {},
+ "data_dates": {
+  "built": "2026-12-20"
+ },
  "munis": [
   {
    "code": "13112",
    "name": "世田谷区",
    "pref": "東京都",
-   "rows": 9374,
+   "rows": 5548,
    "bbox": [
-    35.593333333333334,
-    139.58125,
-    35.68416666666667,
-    139.68875
+    35.590833333333336,
+    139.5825,
+    35.6825,
+    139.68625
    ],
-   "bytes": 189308,
-   "nodata": {
-    "station_m": 0.0,
-    "station_users": 0.0,
-    "flood_depth": 0.0,
-    "flood_duration": 0.0,
-    "collapse": 0.0,
-    "inland": 0.0,
-    "surge": 0.0,
-    "tsunami": 0.0,
-    "sediment": 0.0,
-    "steep": 0.0,
-    "landslide": 0.0,
-    "fill": 0.0,
-    "liquefaction": 0.0,
-    "disaster_zone": 0.0,
-    "zoning": 0.0,
-    "area_class": 0.0,
-    "fire_zone": 0.0,
-    "landuse": 0.0,
-    "hospital_m": 0.0,
-    "hospital_n1k": 0.0,
-    "hospital_n3k": 0.0,
-    "clinic_m": 0.0,
-    "clinic_n1k": 0.0,
-    "clinic_n3k": 0.0,
-    "elem_m": 0.0,
-    "elem_n1k": 0.0,
-    "elem_n3k": 0.0,
-    "junior_m": 0.0,
-    "junior_n1k": 0.0,
-    "junior_n3k": 0.0,
-    "nursery_m": 0.0,
-    "nursery_n1k": 0.0,
-    "nursery_n3k": 0.0,
-    "kinder_m": 0.0,
-    "kinder_n1k": 0.0,
-    "kinder_n3k": 0.0,
-    "crime_1k": 0.0,
-    "crime_rate": 0.0,
-    "pop_1k": 0.0,
-    "kids_pct": 0.0,
-    "elder_pct": 0.0,
-    "mean_age": 0.0,
-    "price_m2": 0.0,
-    "walk_station": 0.0,
-    "walk_hospital": 0.0,
-    "walk_clinic": 0.0,
-    "walk_elem": 0.0,
-    "walk_junior": 0.0,
-    "walk_nursery": 0.0,
-    "walk_kinder": 0.0,
-    "walk_super": 0.0,
-    "walk_conv": 0.0,
-    "super_n1k": 0.0,
-    "conv_n1k": 0.0,
-    "park": 0.0
-   }
-  },
-  {
-   "code": "20202",
-   "name": "松本市（中心部）",
-   "pref": "長野県",
-   "rows": 12901,
-   "bbox": [
-    36.18,
-    137.89,
-    36.29083333333333,
-    138.01125
-   ],
-   "bytes": 222253,
+   "bytes": 127027,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -1242,14 +1187,14 @@
     "tsunami": 1.0,
     "sediment": 0.0,
     "steep": 0.0,
-    "landslide": 0.0,
-    "fill": 0.0,
-    "liquefaction": 0.0,
+    "landslide": 1.0,
+    "fill": 1.0,
+    "liquefaction": 1.0,
     "disaster_zone": 0.0,
     "zoning": 0.0,
-    "area_class": 0.0,
-    "fire_zone": 0.0,
-    "landuse": 0.0,
+    "area_class": 1.0,
+    "fire_zone": 1.0,
+    "landuse": 0.6759,
     "hospital_m": 0.0,
     "hospital_n1k": 0.0,
     "hospital_n3k": 0.0,
@@ -1268,25 +1213,25 @@
     "kinder_m": 0.0,
     "kinder_n1k": 0.0,
     "kinder_n3k": 0.0,
-    "crime_1k": 0.0,
-    "crime_rate": 0.0,
-    "pop_1k": 0.0,
-    "kids_pct": 0.0,
-    "elder_pct": 0.0,
-    "mean_age": 0.0,
-    "price_m2": 0.0,
-    "walk_station": 0.0,
-    "walk_hospital": 0.0,
-    "walk_clinic": 0.0,
-    "walk_elem": 0.0,
-    "walk_junior": 0.0,
-    "walk_nursery": 0.0,
-    "walk_kinder": 0.0,
-    "walk_super": 0.0,
-    "walk_conv": 0.0,
-    "super_n1k": 0.0,
-    "conv_n1k": 0.0,
-    "park": 0.0
+    "crime_1k": 1.0,
+    "crime_rate": 1.0,
+    "pop_1k": 1.0,
+    "kids_pct": 1.0,
+    "elder_pct": 1.0,
+    "mean_age": 1.0,
+    "price_m2": 1.0,
+    "walk_station": 1.0,
+    "walk_hospital": 1.0,
+    "walk_clinic": 1.0,
+    "walk_elem": 1.0,
+    "walk_junior": 1.0,
+    "walk_nursery": 1.0,
+    "walk_kinder": 1.0,
+    "walk_super": 1.0,
+    "walk_conv": 1.0,
+    "super_n1k": 1.0,
+    "conv_n1k": 1.0,
+    "park": 1.0
    }
   }
  ]
