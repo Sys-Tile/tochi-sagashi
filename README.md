@@ -27,8 +27,11 @@ wrangler.jsonc  Cloudflare Workers 静的アセット配信の設定（workers.d
 
 ## 現在の状態
 
-**デモデータ（値はすべて架空）**で画面を動かしています。世田谷区と松本市中心部の範囲に、架空のハザード・施設・人口の値を置いています。
-実データは不動産情報ライブラリ API のキー取得後（フェーズ1a）に差し替えます。
+東京都の区市町村（島しょ部を除く）を、国土数値情報・ハザードマップポータル・OpenStreetMap・e-Stat・警視庁のデータで判定し、
+https://tochi-sagashi.sys-tile.workers.dev で公開しています（main への取り込みで Cloudflare が自動で公開）。
+取引価格（不動産情報ライブラリ API）と長野県は未対応です。
+
+全区市町村の判定は `.github/workflows/build-tokyo.yml`（`python -m landbatch.many`）で、4つに分けて並列に動かします。
 
 ### 不動産情報ライブラリ API の差し替えやすさ
 

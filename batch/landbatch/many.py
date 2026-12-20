@@ -1,0 +1,167 @@
+"""都道府県内の市区町村をまとめて判定する（GitHub Actions で分割して並列に動かす）
+
+  # 対象の市区町村コードを n 組に分けて JSON で出す（Actions の matrix 用）
+  python -m landbatch.many list --pref 13 --groups 4
+  # 1組ぶんを判定し、市区町村ごとに out/{code}.pkl と reports/{code}.md を書く
+  python -m landbatch.many build --pref 13 --codes 13101,13102 --osm-src raw/osm/kanto-latest.osm.pbf --out parts
+  # 判定済みの .pkl を集めて1つの版として書き出す
+  python -m landbatch.many release --parts parts --out ../web/public/data --osm-date 2026-12-01
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import pickle
+import subprocess
+import sys
+import time
+import traceback
+from pathlib import Path
+
+import numpy as np
+import shapely
+
+from . import ksj
+from . import real as R
+
+# v1 では島しょ部（大島町〜小笠原村、コード 13360 以降）を対象外にする
+EXCLUDE_FROM = {"13": 13360}
+
+
+def municipalities(pref: str, cache: Path, log=print) -> list[dict]:
+    """国土数値情報 N03（行政区域）から、対象の市区町村コード・名前・メッシュ数の目安を返す"""
+    s = ksj._session()
+    z = ksj.fetch("N03", pref, cache, session=s, log=log)
+    g, f = ksj.read(ksj.vector_files(ksj.extract(z[0]))[0])
+    codes = np.asarray(f["N03_007"])
+    names = np.asarray(f["N03_004"])
+    lim = EXCLUDE_FROM.get(pref)
+    out = {}
+    for c in sorted({c for c in codes if c}):
+        if (lim and int(c) >= lim) or c.endswith("000"):  # 13000 などは「所属未定地」（埋立地など）
+            continue
+        sel = codes == c
+        area = shapely.union_all(g[sel])
+        lat = area.centroid.y
+        km2 = shapely.area(area) * (111.32 * np.cos(np.radians(lat))) * 110.95
+        out[c] = {"code": c, "name": next(n for n in names[sel] if n), "approx_meshes": int(km2 * 100),
+                  "bbox": [round(v, 5) for v in area.bounds]}
+    return list(out.values())
+
+
+def split(munis: list[dict], groups: int) -> list[list[str]]:
+    """メッシュ数がなるべく均等になるように分ける（大きい順に、いちばん軽い組へ入れる）"""
+    bins = [[0, []] for _ in range(max(1, groups))]
+    for m in sorted(munis, key=lambda m: -m["approx_meshes"]):
+        b = min(bins, key=lambda b: b[0])
+        b[0] += m["approx_meshes"]
+        b[1].append(m["code"])
+    return [sorted(b[1]) for b in bins if b[1]]
+
+
+def extract_osm(src: Path, bbox, dst: Path):
+    w, so, e, no = bbox
+    b = f"{w - 0.06},{so - 0.05},{e + 0.06},{no + 0.05}"  # 周辺5km程度（駅・施設までの道）
+    subprocess.run(["osmium", "extract", "-b", b, str(src), "-o", str(dst), "--overwrite"], check=True,
+                   stdout=subprocess.DEVNULL)
+
+
+def cmd_list(a):
+    ms = municipalities(a.pref, Path(a.cache), log=lambda *x: print(*x, file=sys.stderr))
+    if a.only:
+        keep = set(a.only.split(","))
+        ms = [m for m in ms if m["code"] in keep]
+    groups = split(ms, a.groups)
+    print(json.dumps({"groups": [",".join(g) for g in groups], "count": len(ms),
+                      "approx_meshes": sum(m["approx_meshes"] for m in ms)}, ensure_ascii=False))
+
+
+def cmd_build(a):
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    rep = Path(a.reports)
+    rep.mkdir(parents=True, exist_ok=True)
+    info = {m["code"]: m for m in municipalities(a.pref, Path(a.cache))}
+    failed = []
+    for code in a.codes.split(","):
+        t0 = time.time()
+        print(f"::group::{code} {info.get(code, {}).get('name', '')}", flush=True)
+        try:
+            osm = None
+            if a.osm_src:
+                osm = Path(a.cache).parent / "osm" / f"area-{code}.osm.pbf"
+                osm.parent.mkdir(parents=True, exist_ok=True)
+                extract_osm(Path(a.osm_src), info[code]["bbox"], osm)
+            muni, stats = R.build(a.pref, code, Path(a.cache), lambda *x: print(*x, flush=True), osm_pbf=osm)
+            stats["seconds"] = round(time.time() - t0)
+            with open(out / f"{code}.pkl", "wb") as fh:
+                pickle.dump((muni, stats), fh)
+            (rep / f"{code}.md").write_text(R.report(muni, stats), encoding="utf-8")
+            if osm:
+                osm.unlink(missing_ok=True)
+            print(f"{code} {muni.name}: {muni.rows:,} メッシュ、{stats['seconds']} 秒", flush=True)
+        except Exception:
+            traceback.print_exc()
+            failed.append(code)
+        print("::endgroup::", flush=True)
+    if failed:
+        print(f"::warning::判定に失敗した市区町村: {','.join(failed)}")
+    # 1つでも成功していれば次へ進む（失敗分は前の版にも載らないので、報告で分かるようにする）
+    (out / f"failed-{a.codes.split(',')[0]}.json").write_text(json.dumps(failed))
+
+
+def cmd_release(a):
+    parts = sorted(Path(a.parts).rglob("*.pkl"))
+    munis, stats = [], []
+    for p in parts:
+        with open(p, "rb") as fh:
+            m, st = pickle.load(fh)
+        if m.code.endswith("000"):  # 所属未定地は市区町村ではないので載せない
+            continue
+        munis.append(m)
+        stats.append(st)
+    failed = [c for f in Path(a.parts).rglob("failed-*.json") for c in json.loads(f.read_text())]
+    if not munis:
+        sys.exit("判定済みの市区町村がありません")
+    munis_stats = sorted(zip(munis, stats), key=lambda x: x[0].code)
+    R.release(a.out, [m for m, _ in munis_stats], [s for _, s in munis_stats], a.osm_date)
+    lines = ["# 判定結果の一覧\n", f"- 市区町村: {len(munis)}（失敗: {', '.join(failed) or 'なし'}）",
+             f"- メッシュ合計: {sum(m.rows for m in munis):,}\n",
+             "| コード | 名前 | メッシュ | 秒 | 徒歩分（駅・中央値） | 犯罪1km データなし |", "|---|---|---|---|---|---|"]
+    for m, st in munis_stats:
+        lines.append(f"| {m.code} | {m.name} | {m.rows:,} | {st.get('seconds', '')} | {st.get('walk_station_median', '')} "
+                     f"| {st.get('crime', {}).get('crime_1k_nodata', '')} |")
+    Path(a.summary).parent.mkdir(parents=True, exist_ok=True)
+    Path(a.summary).write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print("\n".join(lines))
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    sub = ap.add_subparsers(required=True)
+    p = sub.add_parser("list")
+    p.add_argument("--pref", default="13")
+    p.add_argument("--cache", default="raw/ksj")
+    p.add_argument("--groups", type=int, default=4)
+    p.add_argument("--only", default="", help="カンマ区切りで市区町村コードを絞る（試験用）")
+    p.set_defaults(fn=cmd_list)
+    p = sub.add_parser("build")
+    p.add_argument("--pref", default="13")
+    p.add_argument("--codes", required=True)
+    p.add_argument("--cache", default="raw/ksj")
+    p.add_argument("--osm-src", default=None)
+    p.add_argument("--out", required=True)
+    p.add_argument("--reports", default="../reports")
+    p.set_defaults(fn=cmd_build)
+    p = sub.add_parser("release")
+    p.add_argument("--parts", required=True)
+    p.add_argument("--out", required=True)
+    p.add_argument("--osm-date", default="")
+    p.add_argument("--summary", default="../reports/summary.md")
+    p.set_defaults(fn=cmd_release)
+    a = ap.parse_args(argv)
+    a.fn(a)
+
+
+if __name__ == "__main__":
+    main()

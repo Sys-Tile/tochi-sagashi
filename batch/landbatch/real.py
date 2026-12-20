@@ -27,7 +27,8 @@ PREF_NAMES = {"13": "東京都", "20": "長野県"}
 # 河川単位のデータは、川を管理する側の都県のファイルに入っていることがあるため、隣の県も読む
 NEIGHBORS = {"13": ["11", "14", "19"], "20": ["10", "15", "16", "19", "21", "22", "23"]}
 MIN_TOWN_POP = 100     # これ未満の町丁目は人口千人あたり件数を出さない
-MIN_CRIME_COVER = 0.75  # 1km円のうち都内（犯罪件数の分かる範囲）がこれ未満ならデータなし
+MIN_CRIME_COVER = 0.75  # 1km円のうち都内・海（犯罪件数の分かる範囲）がこれ未満ならデータなし
+LAND_NEIGHBORS = {"13": ["11", "12", "14", "19"]}  # 陸で接する（または川・湾をはさむ）県
 # 国土数値情報 A29 用途地域コード → schema の zoning 値
 A29_ZONING = {1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 7, 21: 8, 8: 9, 9: 10, 10: 11, 11: 12, 12: 13}
 # 国土数値情報 L03-b 土地利用種別 → schema の landuse 値（1河川湖沼 2道路 3鉄道 4海水域）
@@ -394,10 +395,26 @@ def build(pref: str, code: str, cache: Path, log, use_portal: bool = True, osm_p
                     continue
                 est[c_] += cnt[g_] * a_ / max(areas[g_], 1)
             # 都外（川崎市など）にかかる円は、都内部分の密度で円全体に引き延ばす。
-            # 都内部分が 75% 未満なら推計が粗すぎるので「データなし」
-            covered = np.zeros(len(codes))
-            np.add.at(covered, ci, inter)
-            frac = covered / (np.pi * 1000**2)
+            # 都内部分が 75% 未満なら推計が粗すぎるので「データなし」。
+            # 円のうち隣の県（犯罪件数が分からない範囲）にかかる割合を引く。海や川は「件数0」として数えに入れる
+            other = []
+            for pf in LAND_NEIGHBORS.get(pref, []):
+                try:
+                    for z in ksj.fetch("N03", pf, cache, session=s, log=log):
+                        for vf in ksj.vector_files(ksj.extract(z)):
+                            gg, _ = ksj.read(vf, bbox=(w - 0.02, so - 0.02, e + 0.02, no + 0.02))
+                            other += list(gg)
+                except Exception as ex:
+                    log(f"N03 {pf} の読み込みに失敗: {ex!r}")
+            outside = np.zeros(len(codes))
+            if other:
+                og = shapely.transform(np.array(other, dtype=object), lambda xy: np.stack(_meters(xy[:, 1], xy[:, 0], lat0, lon0), 1))
+                og = shapely.make_valid(og)
+                otree = STRtree(og)
+                oi, oj = otree.query(circles, predicate="intersects")
+                np.add.at(outside, oi, shapely.area(shapely.intersection(circles[oi], og[oj])))
+            frac = 1 - outside / (np.pi * 1000**2)
+            stats["crime"]["other_pref_polys"] = len(other)
             stats["crime"]["nodata_by_cover"] = int((frac < MIN_CRIME_COVER).sum())
             used = sorted(set(gj[(inter > 0.05 * areas[gj]) & np.isnan(cnt[gj])].tolist()))
             stats["crime"]["cells_touching_unlisted_towns"] = int(len(set(ci[(inter > 0.05 * areas[gj]) & np.isnan(cnt[gj])].tolist())))
@@ -454,6 +471,26 @@ def report(muni: Muni, stats: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
+FACILITY_SOURCES = {f"{k}_{s}": {"hospital": "ksj_P04", "clinic": "ksj_P04", "nursery": "ksj_P14"}.get(k, "ksj_P29")
+                    for k in ("hospital", "clinic", "elem", "junior", "nursery", "kinder") for s in ("m", "n1k", "n3k")}
+COLUMN_SOURCES = {"flood_depth": "ksj_A31a_portal", "collapse": "ksj_A31a_portal", "sediment": "ksj_A33", "steep": "ksj_A47",
+                  "disaster_zone": "ksj_A48", "zoning": "ksj_A29", "landuse": "ksj_L03",
+                  "station_users": "ksj_S12", **FACILITY_SOURCES}
+
+
+def release(out, munis: list[Muni], stats: list[dict], osm_date: str = "", force: bool = True):
+    """判定済みの市区町村をまとめて1つの版として書き出す"""
+    from datetime import date
+
+    dates: dict = {}
+    for st in stats:
+        dates.update(st.get("data_dates", {}))
+    write_release(out, munis, demo=False, force=force,
+                  data_dates={"built": date.today().isoformat(), **({"osm": osm_date} if osm_date else {}),
+                              **dates, "estat_mesh": "令和2年国勢調査"},
+                  column_sources=COLUMN_SOURCES)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--pref", default="13")
@@ -465,15 +502,7 @@ def main(argv=None):
     ap.add_argument("--osm-date", default="")
     a = ap.parse_args(argv)
     muni, stats = build(a.pref, a.code, Path(a.cache), print, osm_pbf=Path(a.osm) if a.osm else None)
-    from datetime import date
-
-    fac = {f"{k}_{s}": {"hospital": "ksj_P04", "clinic": "ksj_P04", "nursery": "ksj_P14"}.get(k, "ksj_P29")
-           for k in ("hospital", "clinic", "elem", "junior", "nursery", "kinder") for s in ("m", "n1k", "n3k")}
-    write_release(a.out, [muni], demo=False, force=True, data_dates={"built": date.today().isoformat(), **({"osm": a.osm_date} if a.osm_date else {}),
-                              **stats.get("data_dates", {}), "estat_mesh": "令和2年国勢調査"},
-                  column_sources={"flood_depth": "ksj_A31a_portal", "collapse": "ksj_A31a_portal", "sediment": "ksj_A33", "steep": "ksj_A47",
-                                  "disaster_zone": "ksj_A48", "zoning": "ksj_A29", "landuse": "ksj_L03",
-                                  "station_users": "ksj_S12", **fac})
+    release(a.out, [muni], [stats], a.osm_date)
     Path(a.report).parent.mkdir(parents=True, exist_ok=True)
     Path(a.report).write_text(report(muni, stats), encoding="utf-8")
     print(report(muni, stats))

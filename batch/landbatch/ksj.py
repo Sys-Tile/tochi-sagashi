@@ -99,7 +99,9 @@ def version_of(url: str, code: str) -> int:
     d = m.group(1)
     if len(d) >= 8:
         return int(d[:4])
-    return 2000 + int(d[:2])
+    yy = int(d[:2])
+    # 2桁の年は 1950〜2049 とみなす（N03-951001 は 1995年版。2095年と読むと古い版を最新と取り違える）
+    return 1900 + yy if yy >= 50 else 2000 + yy
 
 
 def pick(zips: list[str], pref: str | None, hint: str = "", code: str | None = None, mesh1: list[str] | None = None) -> list[str]:
