@@ -1,1 +1,61 @@
-# tochi-sagashi
+# tochi-sagashi（土地探しアプリ）
+
+駅からの距離とハザード情報などを AND/OR で組み合わせ、条件を満たす**候補エリア（100mメッシュ）**を地図に表示する Web アプリです。
+売出物件の集約は行いません。表示する場所は売出中ではなく、売却意思も不明です。
+
+- 要件定義書: https://claude.ai/artifact/CZDc6ryEidpMmh1GK57eEU
+- 技術設計書: https://claude.ai/artifact/H3Vo7EkX6M91T4Dg55FXGP
+
+## 構成（サーバーなし）
+
+```
+batch/   月次バッチ（Python）: 取得 → 100mメッシュ判定 → Arrow 書き出し → 検査
+web/     画面（Vite + React + MapLibre）。絞り込みはブラウザの Web Worker で実行
+wrangler.jsonc  Cloudflare Workers 静的アセット配信の設定（workers.dev）
+```
+
+配信データ（`web/public/data/`）:
+
+| パス | 中身 |
+|---|---|
+| `manifest.json` | 版、列の定義、出典、市区町村の一覧 |
+| `v{版}/mesh/{市区町村コード}.arrow.gz` | OSM 由来以外の列 |
+| `v{版}/osm/{市区町村コード}.arrow.gz` | OSM 由来の列（ODbL 1.0） |
+| `v{版}/area/`・`v{版}/poi/` | 町丁目・集落、駅・施設の名称 |
+
+列は `batch/landbatch/schema.py` が唯一の定義元です。1行足せば manifest 経由で画面の条件項目にも出ます。
+
+## 現在の状態
+
+**デモデータ（値はすべて架空）**で画面を動かしています。世田谷区と松本市中心部の範囲に、架空のハザード・施設・人口の値を置いています。
+実データは不動産情報ライブラリ API のキー取得後（フェーズ1a）に差し替えます。
+
+### 不動産情報ライブラリ API の差し替えやすさ
+
+API 利用約款の確認（加工値を静的ファイルで公開してよいか）が未了のため、取得元は差し替え式にしています。
+
+- `batch/landbatch/sources/reinfolib.py` … API から XYZ タイル（z=14）で取得。1秒1件、生データはキャッシュ
+- `batch/landbatch/sources/geojson_dir.py` … 国土数値情報の一括 DL を GeoJSON にしたものを読む
+- `batch/landbatch/layers.py` … 列ごとに、どの取得元のどのデータを使うか
+
+約款上使えない場合は、`layers.py` の対応を国土数値情報に寄せ、取得元を `geojson_dir` にするだけで判定処理と画面は変わりません。
+
+## 開発
+
+```bash
+# バッチ
+python -m venv .venv && . .venv/bin/activate
+pip install -r batch/requirements.txt
+cd batch && python -m pytest -q tests
+python -m landbatch demo --out ../web/public/data   # デモデータを作り直す
+
+# 画面
+cd web && npm install
+npm run dev          # http://localhost:5173
+npx vitest run       # 絞り込みエンジンのテスト
+npm run build
+```
+
+## ライセンス
+
+ソースコードは MIT（`LICENSE`）。データは各出典の条件に従います。OSM 由来の `osm/` 以下は ODbL 1.0 です。

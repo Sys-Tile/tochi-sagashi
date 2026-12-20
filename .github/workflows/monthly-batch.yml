@@ -1,0 +1,27 @@
+# 月次バッチ（フェーズ1bで有効化）。
+# 必要なシークレット: REINFOLIB_API_KEY（不動産情報ライブラリ）, CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID
+name: monthly-batch
+on:
+  workflow_dispatch:
+  # schedule:
+  #   - cron: '0 18 1 * *'  # 毎月2日 3:00 JST
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - run: pip install -r batch/requirements.txt
+      - name: 判定データを作る（現在はデモデータ）
+        working-directory: batch
+        run: python -m landbatch demo --out ../web/public/data
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: cd web && npm ci && npm run build
+      - name: Cloudflare へデプロイ
+        if: ${{ env.CLOUDFLARE_API_TOKEN != '' }}
+        run: npx wrangler@4 deploy

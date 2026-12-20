@@ -1,0 +1,1293 @@
+{
+ "version": "demo",
+ "created": "2026-12-20T12:41+09:00",
+ "demo": true,
+ "base": "vdemo",
+ "columns": [
+  {
+   "key": "mesh",
+   "label": "メッシュコード",
+   "group": "id",
+   "file": "mesh",
+   "type": "float64",
+   "kind": "id"
+  },
+  {
+   "key": "town",
+   "label": "町丁目・集落ID",
+   "group": "id",
+   "file": "mesh",
+   "type": "uint32",
+   "kind": "id"
+  },
+  {
+   "key": "station",
+   "label": "最寄駅ID",
+   "group": "id",
+   "file": "mesh",
+   "type": "uint16",
+   "kind": "id"
+  },
+  {
+   "key": "station_m",
+   "label": "最寄駅までの直線距離",
+   "group": "交通",
+   "file": "mesh",
+   "type": "uint16",
+   "nodata": 65535,
+   "kind": "number",
+   "unit": "m",
+   "scale": 1,
+   "better": "low",
+   "source": "ksj_rail"
+  },
+  {
+   "key": "station_users",
+   "label": "最寄駅の1日乗降客数",
+   "group": "交通",
+   "file": "mesh",
+   "type": "uint32",
+   "nodata": 4294967295,
+   "kind": "number",
+   "unit": "人",
+   "scale": 1,
+   "better": "high",
+   "source": "reinfo_XKT015"
+  },
+  {
+   "key": "flood_depth",
+   "label": "洪水浸水深（想定最大規模）",
+   "group": "水害",
+   "file": "mesh",
+   "type": "uint8",
+   "nodata": 255,
+   "kind": "rank",
+   "options": [
+    {
+     "v": 0,
+     "label": "浸水なし"
+    },
+    {
+     "v": 1,
+     "label": "0.5m未満"
+    },
+    {
+     "v": 2,
+     "label": "0.5〜3m"
+    },
+    {
+     "v": 3,
+     "label": "3〜5m"
+    },
+    {
+     "v": 4,
+     "label": "5m以上"
+    }
+   ],
+   "points": [
+    0,
+    1,
+    2,
+    3,
+    3
+   ],
+   "source": "reinfo_XKT026"
+  },
+  {
+   "key": "flood_duration",
+   "label": "浸水継続時間",
+   "group": "水害",
+   "file": "mesh",
+   "type": "uint8",
+   "nodata": 255,
+   "kind": "rank",
+   "options": [
+    {
+     "v": 0,
+     "label": "浸水なし"
+    },
+    {
+     "v": 1,
+     "label": "12時間未満"
+    },
+    {
+     "v": 2,
+     "label": "3日未満"
+    },
+    {
+     "v": 3,
+     "label": "1週間未満"
+    },
+    {
+     "v": 4,
+     "label": "1週間以上"
+    }
+   ],
+   "points": [
+    0,
+    1,
+    2,
+    3,
+    3
+   ],
+   "source": "ksj_A31a"
+  },
+  {
+   "key": "collapse",
+   "label": "家屋倒壊等氾濫想定区域",
+   "group": "水害",
+   "file": "mesh",
+   "type": "uint8",
+   "nodata": 255,
+   "kind": "rank",
+   "options": [
+    {
+     "v": 0,
+     "label": "区域外"
+    },
+    {
+     "v": 1,
+     "label": "河岸侵食"
+    },
+    {
+     "v": 2,
+     "label": "氾濫流"
+    }
+   ],
+   "points": [
+    0,
+    3,
+    3
+   ],
+   "source": "ksj_A31a"
+  },
+  {
+   "key": "inland",
+   "label": "内水（雨水出水）浸水深",
+   "group": "水害",
+   "file": "mesh",
+   "type": "uint8",
+   "nodata": 255,
+   "kind": "rank",
+   "options": [
+    {
+     "v": 0,
+     "label": "浸水なし"
+    },
+    {
+     "v": 1,
+     "label": "0.5m未満"
+    },
+    {
+     "v": 2,
+     "label": "0.5〜3m"
+    },
+    {
+     "v": 3,
+     "label": "3〜5m"
+    },
+    {
+     "v": 4,
+     "label": "5m以上"
+    }
+   ],
+   "points": [
+    0,
+    1,
+    2,
+    3,
+    3
+   ],
+   "source": "reinfo_XKT032"
+  },
+  {
+   "key": "surge",
+   "label": "高潮浸水深",
+   "group": "水害",
+   "file": "mesh",
+   "type": "uint8",
+   "nodata": 255,
+   "kind": "rank",
+   "options": [
+    {
+     "v": 0,
+     "label": "浸水なし"
+    },
+    {
+     "v": 1,
+     "label": "0.5m未満"
+    },
+    {
+     "v": 2,
+     "label": "0.5〜3m"
+    },
+    {
+     "v": 3,
+     "label": "3〜5m"
+    },
+    {
+     "v": 4,
+     "label": "5m以上"
+    }
+   ],
+   "points": [
+    0,
+    1,
+    2,
+    3,
+    3
+   ],
+   "source": "reinfo_XKT027"
+  },
+  {
+   "key": "tsunami",
+   "label": "津波浸水深",
+   "group": "水害",
+   "file": "mesh",
+   "type": "uint8",
+   "nodata": 255,
+   "kind": "rank",
+   "options": [
+    {
+     "v": 0,
+     "label": "浸水なし"
+    },
+    {
+     "v": 1,
+     "label": "0.5m未満"
+    },
+    {
+     "v": 2,
+     "label": "0.5〜3m"
+    },
+    {
+     "v": 3,
+     "label": "3〜5m"
+    },
+    {
+     "v": 4,
+     "label": "5m以上"
+    }
+   ],
+   "points": [
+    0,
+    1,
+    2,
+    3,
+    3
+   ],
+   "source": "reinfo_XKT028"
+  },
+  {
+   "key": "sediment",
+   "label": "土砂災害警戒区域",
+   "group": "土砂",
+   "file": "mesh",
+   "type": "uint8",
+   "nodata": 255,
+   "kind": "rank",
+   "options": [
+    {
+     "v": 0,
+     "label": "区域外"
+    },
+    {
+     "v": 1,
+     "label": "警戒区域"
+    },
+    {
+     "v": 2,
+     "label": "特別警戒区域"
+    }
+   ],
+   "points": [
+    0,
+    2,
+    3
+   ],
+   "source": "reinfo_XKT029"
+  },
+  {
+   "key": "steep",
+   "label": "急傾斜地崩壊危険区域",
+   "group": "土砂",
+   "file": "mesh",
+   "type": "uint8",
+   "nodata": 255,
+   "kind": "flag",
+   "options": [
+    {
+     "v": 0,
+     "label": "区域外"
+    },
+    {
+     "v": 1,
+     "label": "区域内"
+    }
+   ],
+   "source": "reinfo_XKT022",
+   "points": [
+    0,
+    3
+   ]
+  },
+  {
+   "key": "landslide",
+   "label": "地すべり防止地区",
+   "group": "土砂",
+   "file": "mesh",
+   "type": "uint8",
+   "nodata": 255,
+   "kind": "flag",
+   "options": [
+    {
+     "v": 0,
+     "label": "区域外"
+    },
+    {
+     "v": 1,
+     "label": "区域内"
+    }
+   ],
+   "source": "reinfo_XKT021",
+   "points": [
+    0,
+    3
+   ]
+  },
+  {
+   "key": "fill",
+   "label": "大規模盛土造成地",
+   "group": "地盤",
+   "file": "mesh",
+   "type": "uint8",
+   "nodata": 255,
+   "kind": "flag",
+   "options": [
+    {
+     "v": 0,
+     "label": "該当なし"
+    },
+    {
+     "v": 1,
+     "label": "該当"
+    }
+   ],
+   "source": "reinfo_XKT020",
+   "points": [
+    0,
+    1
+   ]
+  },
+  {
+   "key": "liquefaction",
+   "label": "液状化の発生傾向",
+   "group": "地盤",
+   "file": "mesh",
+   "type": "uint8",
+   "nodata": 255,
+   "kind": "rank",
+   "options": [
+    {
+     "v": 0,
+     "label": "かなり低い"
+    },
+    {
+     "v": 1,
+     "label": "低い"
+    },
+    {
+     "v": 2,
+     "label": "やや高い"
+    },
+    {
+     "v": 3,
+     "label": "高い"
+    },
+    {
+     "v": 4,
+     "label": "かなり高い"
+    }
+   ],
+   "points": [
+    0,
+    0,
+    1,
+    2,
+    3
+   ],
+   "source": "reinfo_XKT025"
+  },
+  {
+   "key": "disaster_zone",
+   "label": "災害危険区域",
+   "group": "法規制",
+   "file": "mesh",
+   "type": "uint8",
+   "nodata": 255,
+   "kind": "flag",
+   "options": [
+    {
+     "v": 0,
+     "label": "区域外"
+    },
+    {
+     "v": 1,
+     "label": "区域内"
+    }
+   ],
+   "source": "reinfo_XKT016",
+   "points": [
+    0,
+    3
+   ]
+  },
+  {
+   "key": "zoning",
+   "label": "用途地域",
+   "group": "法規制",
+   "file": "mesh",
+   "type": "uint8",
+   "nodata": 255,
+   "kind": "enum",
+   "source": "reinfo_XKT002",
+   "options": [
+    {
+     "v": 0,
+     "label": "指定なし"
+    },
+    {
+     "v": 1,
+     "label": "第一種低層住居専用地域"
+    },
+    {
+     "v": 2,
+     "label": "第二種低層住居専用地域"
+    },
+    {
+     "v": 3,
+     "label": "第一種中高層住居専用地域"
+    },
+    {
+     "v": 4,
+     "label": "第二種中高層住居専用地域"
+    },
+    {
+     "v": 5,
+     "label": "第一種住居地域"
+    },
+    {
+     "v": 6,
+     "label": "第二種住居地域"
+    },
+    {
+     "v": 7,
+     "label": "準住居地域"
+    },
+    {
+     "v": 8,
+     "label": "田園住居地域"
+    },
+    {
+     "v": 9,
+     "label": "近隣商業地域"
+    },
+    {
+     "v": 10,
+     "label": "商業地域"
+    },
+    {
+     "v": 11,
+     "label": "準工業地域"
+    },
+    {
+     "v": 12,
+     "label": "工業地域"
+    },
+    {
+     "v": 13,
+     "label": "工業専用地域"
+    }
+   ]
+  },
+  {
+   "key": "area_class",
+   "label": "区域区分",
+   "group": "法規制",
+   "file": "mesh",
+   "type": "uint8",
+   "nodata": 255,
+   "kind": "enum",
+   "source": "reinfo_XKT001",
+   "options": [
+    {
+     "v": 0,
+     "label": "都市計画区域外"
+    },
+    {
+     "v": 1,
+     "label": "市街化区域"
+    },
+    {
+     "v": 2,
+     "label": "市街化調整区域"
+    },
+    {
+     "v": 3,
+     "label": "非線引き区域"
+    }
+   ]
+  },
+  {
+   "key": "fire_zone",
+   "label": "防火地域",
+   "group": "法規制",
+   "file": "mesh",
+   "type": "uint8",
+   "nodata": 255,
+   "kind": "enum",
+   "source": "reinfo_XKT014",
+   "options": [
+    {
+     "v": 0,
+     "label": "指定なし"
+    },
+    {
+     "v": 1,
+     "label": "準防火地域"
+    },
+    {
+     "v": 2,
+     "label": "防火地域"
+    }
+   ]
+  },
+  {
+   "key": "landuse",
+   "label": "土地利用（除外判定）",
+   "group": "除外",
+   "file": "mesh",
+   "type": "uint8",
+   "nodata": 255,
+   "kind": "enum",
+   "source": "ksj_L03b",
+   "options": [
+    {
+     "v": 0,
+     "label": "その他"
+    },
+    {
+     "v": 1,
+     "label": "河川地及び湖沼"
+    },
+    {
+     "v": 2,
+     "label": "道路"
+    },
+    {
+     "v": 3,
+     "label": "鉄道"
+    },
+    {
+     "v": 4,
+     "label": "海水域"
+    }
+   ]
+  },
+  {
+   "key": "hospital_m",
+   "label": "最寄りの病院までの直線距離",
+   "group": "周辺施設",
+   "file": "mesh",
+   "type": "uint16",
+   "nodata": 65535,
+   "kind": "number",
+   "unit": "m",
+   "scale": 1,
+   "better": "low",
+   "source": "reinfo_facilities"
+  },
+  {
+   "key": "hospital_n1k",
+   "label": "半径1km以内の病院の数",
+   "group": "周辺施設",
+   "file": "mesh",
+   "type": "uint16",
+   "nodata": 65535,
+   "kind": "number",
+   "unit": "件",
+   "scale": 1,
+   "better": "high",
+   "source": "reinfo_facilities"
+  },
+  {
+   "key": "hospital_n3k",
+   "label": "半径3km以内の病院の数",
+   "group": "周辺施設",
+   "file": "mesh",
+   "type": "uint16",
+   "nodata": 65535,
+   "kind": "number",
+   "unit": "件",
+   "scale": 1,
+   "better": "high",
+   "source": "reinfo_facilities"
+  },
+  {
+   "key": "clinic_m",
+   "label": "最寄りの診療所までの直線距離",
+   "group": "周辺施設",
+   "file": "mesh",
+   "type": "uint16",
+   "nodata": 65535,
+   "kind": "number",
+   "unit": "m",
+   "scale": 1,
+   "better": "low",
+   "source": "reinfo_facilities"
+  },
+  {
+   "key": "clinic_n1k",
+   "label": "半径1km以内の診療所の数",
+   "group": "周辺施設",
+   "file": "mesh",
+   "type": "uint16",
+   "nodata": 65535,
+   "kind": "number",
+   "unit": "件",
+   "scale": 1,
+   "better": "high",
+   "source": "reinfo_facilities"
+  },
+  {
+   "key": "clinic_n3k",
+   "label": "半径3km以内の診療所の数",
+   "group": "周辺施設",
+   "file": "mesh",
+   "type": "uint16",
+   "nodata": 65535,
+   "kind": "number",
+   "unit": "件",
+   "scale": 1,
+   "better": "high",
+   "source": "reinfo_facilities"
+  },
+  {
+   "key": "elem_m",
+   "label": "最寄りの小学校までの直線距離",
+   "group": "周辺施設",
+   "file": "mesh",
+   "type": "uint16",
+   "nodata": 65535,
+   "kind": "number",
+   "unit": "m",
+   "scale": 1,
+   "better": "low",
+   "source": "reinfo_facilities"
+  },
+  {
+   "key": "elem_n1k",
+   "label": "半径1km以内の小学校の数",
+   "group": "周辺施設",
+   "file": "mesh",
+   "type": "uint16",
+   "nodata": 65535,
+   "kind": "number",
+   "unit": "件",
+   "scale": 1,
+   "better": "high",
+   "source": "reinfo_facilities"
+  },
+  {
+   "key": "elem_n3k",
+   "label": "半径3km以内の小学校の数",
+   "group": "周辺施設",
+   "file": "mesh",
+   "type": "uint16",
+   "nodata": 65535,
+   "kind": "number",
+   "unit": "件",
+   "scale": 1,
+   "better": "high",
+   "source": "reinfo_facilities"
+  },
+  {
+   "key": "junior_m",
+   "label": "最寄りの中学校までの直線距離",
+   "group": "周辺施設",
+   "file": "mesh",
+   "type": "uint16",
+   "nodata": 65535,
+   "kind": "number",
+   "unit": "m",
+   "scale": 1,
+   "better": "low",
+   "source": "reinfo_facilities"
+  },
+  {
+   "key": "junior_n1k",
+   "label": "半径1km以内の中学校の数",
+   "group": "周辺施設",
+   "file": "mesh",
+   "type": "uint16",
+   "nodata": 65535,
+   "kind": "number",
+   "unit": "件",
+   "scale": 1,
+   "better": "high",
+   "source": "reinfo_facilities"
+  },
+  {
+   "key": "junior_n3k",
+   "label": "半径3km以内の中学校の数",
+   "group": "周辺施設",
+   "file": "mesh",
+   "type": "uint16",
+   "nodata": 65535,
+   "kind": "number",
+   "unit": "件",
+   "scale": 1,
+   "better": "high",
+   "source": "reinfo_facilities"
+  },
+  {
+   "key": "nursery_m",
+   "label": "最寄りの保育園までの直線距離",
+   "group": "周辺施設",
+   "file": "mesh",
+   "type": "uint16",
+   "nodata": 65535,
+   "kind": "number",
+   "unit": "m",
+   "scale": 1,
+   "better": "low",
+   "source": "reinfo_facilities"
+  },
+  {
+   "key": "nursery_n1k",
+   "label": "半径1km以内の保育園の数",
+   "group": "周辺施設",
+   "file": "mesh",
+   "type": "uint16",
+   "nodata": 65535,
+   "kind": "number",
+   "unit": "件",
+   "scale": 1,
+   "better": "high",
+   "source": "reinfo_facilities"
+  },
+  {
+   "key": "nursery_n3k",
+   "label": "半径3km以内の保育園の数",
+   "group": "周辺施設",
+   "file": "mesh",
+   "type": "uint16",
+   "nodata": 65535,
+   "kind": "number",
+   "unit": "件",
+   "scale": 1,
+   "better": "high",
+   "source": "reinfo_facilities"
+  },
+  {
+   "key": "kinder_m",
+   "label": "最寄りの幼稚園までの直線距離",
+   "group": "周辺施設",
+   "file": "mesh",
+   "type": "uint16",
+   "nodata": 65535,
+   "kind": "number",
+   "unit": "m",
+   "scale": 1,
+   "better": "low",
+   "source": "reinfo_facilities"
+  },
+  {
+   "key": "kinder_n1k",
+   "label": "半径1km以内の幼稚園の数",
+   "group": "周辺施設",
+   "file": "mesh",
+   "type": "uint16",
+   "nodata": 65535,
+   "kind": "number",
+   "unit": "件",
+   "scale": 1,
+   "better": "high",
+   "source": "reinfo_facilities"
+  },
+  {
+   "key": "kinder_n3k",
+   "label": "半径3km以内の幼稚園の数",
+   "group": "周辺施設",
+   "file": "mesh",
+   "type": "uint16",
+   "nodata": 65535,
+   "kind": "number",
+   "unit": "件",
+   "scale": 1,
+   "better": "high",
+   "source": "reinfo_facilities"
+  },
+  {
+   "key": "crime_1k",
+   "label": "1km圏の犯罪認知件数（推計・年間）",
+   "group": "治安",
+   "file": "mesh",
+   "type": "uint16",
+   "nodata": 65535,
+   "kind": "number",
+   "unit": "件",
+   "scale": 1,
+   "better": "low",
+   "source": "police"
+  },
+  {
+   "key": "crime_rate",
+   "label": "町丁目の人口千人あたり犯罪認知件数",
+   "group": "治安",
+   "file": "mesh",
+   "type": "uint16",
+   "nodata": 65535,
+   "kind": "number",
+   "unit": "件",
+   "scale": 10,
+   "better": "low",
+   "source": "police"
+  },
+  {
+   "key": "pop_1k",
+   "label": "1km圏の人口",
+   "group": "人口",
+   "file": "mesh",
+   "type": "uint32",
+   "nodata": 4294967295,
+   "kind": "number",
+   "unit": "人",
+   "scale": 1,
+   "better": "high",
+   "source": "estat_mesh"
+  },
+  {
+   "key": "kids_pct",
+   "label": "1km圏の0〜14歳の割合",
+   "group": "人口",
+   "file": "mesh",
+   "type": "uint16",
+   "nodata": 65535,
+   "kind": "number",
+   "unit": "%",
+   "scale": 10,
+   "better": "high",
+   "source": "estat_mesh"
+  },
+  {
+   "key": "elder_pct",
+   "label": "1km圏の65歳以上の割合",
+   "group": "人口",
+   "file": "mesh",
+   "type": "uint16",
+   "nodata": 65535,
+   "kind": "number",
+   "unit": "%",
+   "scale": 10,
+   "better": "low",
+   "source": "estat_mesh"
+  },
+  {
+   "key": "mean_age",
+   "label": "1km圏の平均年齢",
+   "group": "人口",
+   "file": "mesh",
+   "type": "uint16",
+   "nodata": 65535,
+   "kind": "number",
+   "unit": "歳",
+   "scale": 10,
+   "better": "low",
+   "source": "estat_mesh"
+  },
+  {
+   "key": "price_m2",
+   "label": "周辺の取引価格水準（土地・㎡単価）",
+   "group": "価格",
+   "file": "mesh",
+   "type": "uint32",
+   "nodata": 4294967295,
+   "kind": "number",
+   "unit": "円/㎡",
+   "scale": 1,
+   "better": "low",
+   "source": "reinfo_XIT001"
+  },
+  {
+   "key": "walk_station",
+   "label": "最寄駅まで徒歩",
+   "group": "徒歩",
+   "file": "osm",
+   "type": "uint8",
+   "nodata": 255,
+   "kind": "number",
+   "unit": "分",
+   "scale": 1,
+   "better": "low",
+   "source": "osm"
+  },
+  {
+   "key": "walk_hospital",
+   "label": "病院まで徒歩",
+   "group": "徒歩",
+   "file": "osm",
+   "type": "uint8",
+   "nodata": 255,
+   "kind": "number",
+   "unit": "分",
+   "scale": 1,
+   "better": "low",
+   "source": "osm"
+  },
+  {
+   "key": "walk_clinic",
+   "label": "診療所まで徒歩",
+   "group": "徒歩",
+   "file": "osm",
+   "type": "uint8",
+   "nodata": 255,
+   "kind": "number",
+   "unit": "分",
+   "scale": 1,
+   "better": "low",
+   "source": "osm"
+  },
+  {
+   "key": "walk_elem",
+   "label": "小学校まで徒歩",
+   "group": "徒歩",
+   "file": "osm",
+   "type": "uint8",
+   "nodata": 255,
+   "kind": "number",
+   "unit": "分",
+   "scale": 1,
+   "better": "low",
+   "source": "osm"
+  },
+  {
+   "key": "walk_junior",
+   "label": "中学校まで徒歩",
+   "group": "徒歩",
+   "file": "osm",
+   "type": "uint8",
+   "nodata": 255,
+   "kind": "number",
+   "unit": "分",
+   "scale": 1,
+   "better": "low",
+   "source": "osm"
+  },
+  {
+   "key": "walk_nursery",
+   "label": "保育園まで徒歩",
+   "group": "徒歩",
+   "file": "osm",
+   "type": "uint8",
+   "nodata": 255,
+   "kind": "number",
+   "unit": "分",
+   "scale": 1,
+   "better": "low",
+   "source": "osm"
+  },
+  {
+   "key": "walk_kinder",
+   "label": "幼稚園まで徒歩",
+   "group": "徒歩",
+   "file": "osm",
+   "type": "uint8",
+   "nodata": 255,
+   "kind": "number",
+   "unit": "分",
+   "scale": 1,
+   "better": "low",
+   "source": "osm"
+  },
+  {
+   "key": "walk_super",
+   "label": "スーパーまで徒歩",
+   "group": "徒歩",
+   "file": "osm",
+   "type": "uint8",
+   "nodata": 255,
+   "kind": "number",
+   "unit": "分",
+   "scale": 1,
+   "better": "low",
+   "source": "osm"
+  },
+  {
+   "key": "walk_conv",
+   "label": "コンビニまで徒歩",
+   "group": "徒歩",
+   "file": "osm",
+   "type": "uint8",
+   "nodata": 255,
+   "kind": "number",
+   "unit": "分",
+   "scale": 1,
+   "better": "low",
+   "source": "osm"
+  },
+  {
+   "key": "super_n1k",
+   "label": "半径1km以内のスーパーの数",
+   "group": "周辺施設",
+   "file": "osm",
+   "type": "uint16",
+   "nodata": 65535,
+   "kind": "number",
+   "unit": "件",
+   "scale": 1,
+   "better": "high",
+   "source": "osm"
+  },
+  {
+   "key": "conv_n1k",
+   "label": "半径1km以内のコンビニの数",
+   "group": "周辺施設",
+   "file": "osm",
+   "type": "uint16",
+   "nodata": 65535,
+   "kind": "number",
+   "unit": "件",
+   "scale": 1,
+   "better": "high",
+   "source": "osm"
+  },
+  {
+   "key": "park",
+   "label": "公園",
+   "group": "除外",
+   "file": "osm",
+   "type": "uint8",
+   "nodata": 255,
+   "kind": "flag",
+   "options": [
+    {
+     "v": 0,
+     "label": "公園以外"
+    },
+    {
+     "v": 1,
+     "label": "公園"
+    }
+   ],
+   "source": "osm"
+  }
+ ],
+ "default_excludes": [
+  {
+   "key": "area_class",
+   "values": [
+    2
+   ],
+   "label": "市街化調整区域"
+  },
+  {
+   "key": "zoning",
+   "values": [
+    13
+   ],
+   "label": "工業専用地域"
+  },
+  {
+   "key": "landuse",
+   "values": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "label": "河川・道路・鉄道・海"
+  },
+  {
+   "key": "park",
+   "values": [
+    1
+   ],
+   "label": "公園"
+  },
+  {
+   "key": "disaster_zone",
+   "values": [
+    1
+   ],
+   "label": "災害危険区域"
+  }
+ ],
+ "sources": {
+  "reinfo_XKT026": "国土交通省 不動産情報ライブラリ（洪水浸水想定区域）",
+  "reinfo_XKT027": "国土交通省 不動産情報ライブラリ（高潮浸水想定区域）",
+  "reinfo_XKT028": "国土交通省 不動産情報ライブラリ（津波浸水想定）",
+  "reinfo_XKT032": "国土交通省 不動産情報ライブラリ（内水浸水想定区域）",
+  "reinfo_XKT029": "国土交通省 不動産情報ライブラリ（土砂災害警戒区域）",
+  "reinfo_XKT022": "国土交通省 不動産情報ライブラリ（急傾斜地崩壊危険区域）",
+  "reinfo_XKT021": "国土交通省 不動産情報ライブラリ（地すべり防止地区）",
+  "reinfo_XKT020": "国土交通省 不動産情報ライブラリ（大規模盛土造成地マップ）",
+  "reinfo_XKT025": "国土交通省 不動産情報ライブラリ（液状化の発生傾向図）",
+  "reinfo_XKT016": "国土交通省 不動産情報ライブラリ（災害危険区域）",
+  "reinfo_XKT001": "国土交通省 不動産情報ライブラリ（都市計画区域・区域区分）",
+  "reinfo_XKT002": "国土交通省 不動産情報ライブラリ（用途地域）",
+  "reinfo_XKT014": "国土交通省 不動産情報ライブラリ（防火・準防火地域）",
+  "reinfo_XKT015": "国土交通省 不動産情報ライブラリ（駅別乗降客数）",
+  "reinfo_XIT001": "国土交通省 不動産情報ライブラリ（不動産取引価格情報）",
+  "reinfo_facilities": "国土交通省 不動産情報ライブラリ（医療機関・学校・保育園等）",
+  "ksj_A31a": "国土数値情報（洪水浸水想定区域データ A31a）",
+  "ksj_L03b": "国土数値情報（土地利用細分メッシュ L03-b）",
+  "ksj_rail": "国土数値情報（鉄道データ N02）",
+  "police": "警視庁・長野県警察 犯罪オープンデータ",
+  "estat_mesh": "総務省統計局 国勢調査 地域メッシュ統計（e-Stat）",
+  "osm": "© OpenStreetMap contributors（ODbL 1.0）"
+ },
+ "data_dates": {},
+ "munis": [
+  {
+   "code": "13112",
+   "name": "世田谷区",
+   "pref": "東京都",
+   "rows": 9374,
+   "bbox": [
+    35.593333333333334,
+    139.58125,
+    35.68416666666667,
+    139.68875
+   ],
+   "bytes": 189308,
+   "nodata": {
+    "station_m": 0.0,
+    "station_users": 0.0,
+    "flood_depth": 0.0,
+    "flood_duration": 0.0,
+    "collapse": 0.0,
+    "inland": 0.0,
+    "surge": 0.0,
+    "tsunami": 0.0,
+    "sediment": 0.0,
+    "steep": 0.0,
+    "landslide": 0.0,
+    "fill": 0.0,
+    "liquefaction": 0.0,
+    "disaster_zone": 0.0,
+    "zoning": 0.0,
+    "area_class": 0.0,
+    "fire_zone": 0.0,
+    "landuse": 0.0,
+    "hospital_m": 0.0,
+    "hospital_n1k": 0.0,
+    "hospital_n3k": 0.0,
+    "clinic_m": 0.0,
+    "clinic_n1k": 0.0,
+    "clinic_n3k": 0.0,
+    "elem_m": 0.0,
+    "elem_n1k": 0.0,
+    "elem_n3k": 0.0,
+    "junior_m": 0.0,
+    "junior_n1k": 0.0,
+    "junior_n3k": 0.0,
+    "nursery_m": 0.0,
+    "nursery_n1k": 0.0,
+    "nursery_n3k": 0.0,
+    "kinder_m": 0.0,
+    "kinder_n1k": 0.0,
+    "kinder_n3k": 0.0,
+    "crime_1k": 0.0,
+    "crime_rate": 0.0,
+    "pop_1k": 0.0,
+    "kids_pct": 0.0,
+    "elder_pct": 0.0,
+    "mean_age": 0.0,
+    "price_m2": 0.0,
+    "walk_station": 0.0,
+    "walk_hospital": 0.0,
+    "walk_clinic": 0.0,
+    "walk_elem": 0.0,
+    "walk_junior": 0.0,
+    "walk_nursery": 0.0,
+    "walk_kinder": 0.0,
+    "walk_super": 0.0,
+    "walk_conv": 0.0,
+    "super_n1k": 0.0,
+    "conv_n1k": 0.0,
+    "park": 0.0
+   }
+  },
+  {
+   "code": "20202",
+   "name": "松本市（中心部）",
+   "pref": "長野県",
+   "rows": 12901,
+   "bbox": [
+    36.18,
+    137.89,
+    36.29083333333333,
+    138.01125
+   ],
+   "bytes": 222253,
+   "nodata": {
+    "station_m": 0.0,
+    "station_users": 0.0,
+    "flood_depth": 0.0,
+    "flood_duration": 0.0,
+    "collapse": 0.0,
+    "inland": 1.0,
+    "surge": 1.0,
+    "tsunami": 1.0,
+    "sediment": 0.0,
+    "steep": 0.0,
+    "landslide": 0.0,
+    "fill": 0.0,
+    "liquefaction": 0.0,
+    "disaster_zone": 0.0,
+    "zoning": 0.0,
+    "area_class": 0.0,
+    "fire_zone": 0.0,
+    "landuse": 0.0,
+    "hospital_m": 0.0,
+    "hospital_n1k": 0.0,
+    "hospital_n3k": 0.0,
+    "clinic_m": 0.0,
+    "clinic_n1k": 0.0,
+    "clinic_n3k": 0.0,
+    "elem_m": 0.0,
+    "elem_n1k": 0.0,
+    "elem_n3k": 0.0,
+    "junior_m": 0.0,
+    "junior_n1k": 0.0,
+    "junior_n3k": 0.0,
+    "nursery_m": 0.0,
+    "nursery_n1k": 0.0,
+    "nursery_n3k": 0.0,
+    "kinder_m": 0.0,
+    "kinder_n1k": 0.0,
+    "kinder_n3k": 0.0,
+    "crime_1k": 0.0,
+    "crime_rate": 0.0,
+    "pop_1k": 0.0,
+    "kids_pct": 0.0,
+    "elder_pct": 0.0,
+    "mean_age": 0.0,
+    "price_m2": 0.0,
+    "walk_station": 0.0,
+    "walk_hospital": 0.0,
+    "walk_clinic": 0.0,
+    "walk_elem": 0.0,
+    "walk_junior": 0.0,
+    "walk_nursery": 0.0,
+    "walk_kinder": 0.0,
+    "walk_super": 0.0,
+    "walk_conv": 0.0,
+    "super_n1k": 0.0,
+    "conv_n1k": 0.0,
+    "park": 0.0
+   }
+  }
+ ]
+}
