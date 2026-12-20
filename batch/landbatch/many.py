@@ -69,10 +69,16 @@ def extract_osm(src: Path, bbox, dst: Path):
 def cmd_list(a):
     ms = municipalities(a.pref, Path(a.cache), log=lambda *x: print(*x, file=sys.stderr))
     if a.only:
-        keep = set(a.only.split(","))
-        ms = [m for m in ms if m["code"] in keep]
+        keep = {x.strip() for x in a.only.split(",") if x.strip()}
+        ms = [m for m in ms if m["code"] in keep or m["name"] in keep]
+        missing = keep - {m["code"] for m in ms} - {m["name"] for m in ms}
+        if missing:
+            sys.exit(f"見つからない市区町村: {sorted(missing)}")
     groups = split(ms, a.groups)
+    bb = [min(m["bbox"][0] for m in ms), min(m["bbox"][1] for m in ms),
+          max(m["bbox"][2] for m in ms), max(m["bbox"][3] for m in ms)]
     print(json.dumps({"groups": [",".join(g) for g in groups], "count": len(ms),
+                      "names": [m["name"] for m in ms], "bbox": [round(v, 3) for v in bb],
                       "approx_meshes": sum(m["approx_meshes"] for m in ms)}, ensure_ascii=False))
 
 
@@ -124,13 +130,19 @@ def cmd_release(a):
     if not munis:
         sys.exit("判定済みの市区町村がありません")
     munis_stats = sorted(zip(munis, stats), key=lambda x: x[0].code)
-    R.release(a.out, [m for m, _ in munis_stats], [s for _, s in munis_stats], a.osm_date)
+    # 今回作り直さなかった市区町村（別の県など）は前の版から引き継ぐ
+    R.release(a.out, [m for m, _ in munis_stats], [s for _, s in munis_stats], a.osm_date, carry_over=True)
     lines = ["# 判定結果の一覧\n", f"- 市区町村: {len(munis)}（失敗: {', '.join(failed) or 'なし'}）",
              f"- メッシュ合計: {sum(m.rows for m in munis):,}\n",
-             "| コード | 名前 | メッシュ | 秒 | 徒歩分（駅・中央値） | 犯罪1km データなし |", "|---|---|---|---|---|---|"]
+             "| コード | 名前 | メッシュ | 秒 | 徒歩分（駅・中央値） | 犯罪1km データなし | 町丁目の犯罪照合 | 住める土地 |",
+             "|---|---|---|---|---|---|---|---|"]
     for m, st in munis_stats:
+        cr = st.get("crime", {})
+        hb = st.get("habitable")
+        hab = f"{hb['after']:,}/{hb['before']:,}" if hb else ""
         lines.append(f"| {m.code} | {m.name} | {m.rows:,} | {st.get('seconds', '')} | {st.get('walk_station_median', '')} "
-                     f"| {st.get('crime', {}).get('crime_1k_nodata', '')} |")
+                     f"| {cr.get('crime_1k_nodata', '')} | {cr.get('matched_in_muni', '')}/{cr.get('towns_in_muni', '')} "
+                     f"| {hab} |")
     Path(a.summary).parent.mkdir(parents=True, exist_ok=True)
     Path(a.summary).write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines))

@@ -30,3 +30,8 @@ def test_match_crime_kanji_chome():
     from landbatch.estat import match_crime
     crime = {"世田谷区池尻3丁目": 5, "世田谷区成城": 2, "世田谷区上北沢1丁目": 1}
     assert match_crime(["世田谷区池尻三丁目", "世田谷区成城", "世田谷区上北沢一丁目", "世田谷区喜多見十丁目"], crime) == [5, 2, 1, None]
+
+
+def test_match_crime_oaza():
+    from landbatch.estat import match_crime
+    assert match_crime(["茅野市大字豊平", "諏訪市上諏訪"], {"茅野市豊平": 3, "諏訪市大字上諏訪": 1}) == [3, 1]

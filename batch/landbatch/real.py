@@ -25,10 +25,16 @@ from .layers import depth_rank
 
 PREF_NAMES = {"13": "東京都", "20": "長野県"}
 # 河川単位のデータは、川を管理する側の都県のファイルに入っていることがあるため、隣の県も読む
-NEIGHBORS = {"13": ["11", "14", "19"], "20": ["10", "15", "16", "19", "21", "22", "23"]}
+NEIGHBORS = {"13": ["11", "14", "19"], "20": ["19"]}
 MIN_TOWN_POP = 100     # これ未満の町丁目は人口千人あたり件数を出さない
 MIN_CRIME_COVER = 0.75  # 1km円のうち都内・海（犯罪件数の分かる範囲）がこれ未満ならデータなし
-LAND_NEIGHBORS = {"13": ["11", "12", "14", "19"]}  # 陸で接する（または川・湾をはさむ）県
+LAND_NEIGHBORS = {"13": ["11", "12", "14", "19"], "20": ["10", "15", "16", "19", "21", "22", "23"]}
+# 住める土地だけを判定する県（国土数値情報 L03-b 土地利用細分メッシュで、森林・荒地・水面などを除く）
+HABITABLE_ONLY = {"20"}
+NOT_HABITABLE = {"0500", "0600", "1100", "1400", "1500", "1600"}  # 森林 荒地 河川湖沼 海浜 海水域 ゴルフ場
+# 犯罪データ: 県ごとの読み込み方と、書き込む列
+CRIME_SPEC = {"13": ("load_crime", "crime_1k", "crime_rate"),
+              "20": ("load_crime_nagano", "street_crime_1k", "street_crime_rate")}  # 陸で接する（または川・湾をはさむ）県
 # 国土数値情報 A29 用途地域コード → schema の zoning 値
 A29_ZONING = {1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 7, 21: 8, 8: 9, 9: 10, 10: 11, 11: 12, 12: 13}
 # 国土数値情報 L03-b 土地利用種別 → schema の landuse 値（1河川湖沼 2道路 3鉄道 4海水域）
@@ -73,6 +79,32 @@ def judge_polys(cells, geoms, values, outside=0):
     return vals
 
 
+def habitable(codes, centers, files, bounds, log):
+    """L03-b（100m の土地利用）で、森林・荒地・水面などが最も多いメッシュを外す。データの無いメッシュは残す"""
+    w, so, e, no = bounds
+    mesh1 = sorted({str(int(c))[:4] for c in codes})
+    index = {int(c): i for i, c in enumerate(codes)}
+    kind = np.full(len(codes), "", dtype=object)
+    seen = Counter()
+    for p in files("L03-b", mesh1=mesh1):
+        gg, ff = ksj.read(p, bbox=(w, so, e, no))
+        k = "土地利用種別" if "土地利用種別" in ff else next(x for x in ff if x.endswith("_002"))
+        kinds = np.asarray(ff[k]).astype(str)
+        cc = shapely.get_coordinates(shapely.centroid(gg))
+        for (lon_, lat_), kd in zip(cc, kinds):
+            i = index.get(M.code_from_latlon(lat_, lon_))
+            if i is not None:
+                kind[i] = kd.zfill(4)
+        seen.update(kinds.tolist())
+    keep = np.array([k not in NOT_HABITABLE for k in kind])
+    st = {"before": len(codes), "after": int(keep.sum()), "no_landuse": int((kind == "").sum()),
+          "kinds": dict(Counter(kind.tolist()).most_common(12))}
+    log(f"住める土地: {len(codes):,} → {int(keep.sum()):,} メッシュ（土地利用 {st['kinds']}）")
+    if keep.sum() == 0:
+        raise RuntimeError("住める土地のメッシュがありません（L03-b を読めていない可能性）")
+    return codes[keep], centers[keep], st
+
+
 def build(pref: str, code: str, cache: Path, log, use_portal: bool = True, osm_pbf: Path | None = None,
           with_estat: bool = True) -> tuple[Muni, dict]:
     s = ksj._session()
@@ -102,6 +134,9 @@ def build(pref: str, code: str, cache: Path, log, use_portal: bool = True, osm_p
     centers = np.array([M.cell(int(c)).center for c in codes])
     inside = shapely.contains_xy(area, centers[:, 1], centers[:, 0])
     codes, centers = codes[inside], centers[inside]
+    hab_stats = None
+    if pref in HABITABLE_ONLY:
+        codes, centers, hab_stats = habitable(codes, centers, files, (w, so, e, no), log)
     cells = np.array(cell_boxes(int(c) for c in codes), dtype=object)
     lat0, lon0 = centers[:, 0].mean(), centers[:, 1].mean()
     cx, cy = _meters(centers[:, 0], centers[:, 1], lat0, lon0)
@@ -110,6 +145,8 @@ def build(pref: str, code: str, cache: Path, log, use_portal: bool = True, osm_p
     log(f"{name}: 判定対象 {len(codes):,} メッシュ")
     cols: dict[str, np.ndarray] = {"mesh": codes}
     stats: dict = {"name": name, "files": {}}
+    if hab_stats:
+        stats["habitable"] = hab_stats
     areas_out: list[dict] = []
     data_dates: dict = {}
 
@@ -356,7 +393,15 @@ def build(pref: str, code: str, cache: Path, log, use_portal: bool = True, osm_p
             log(f"人口の読み込みに失敗: {ex!r}")
         try:
             ag, anames, acity, ajinko, awater = E.load_areas(s, pref, cache.parent)
-            crime, cyear, ccols = E.load_crime(s, cache.parent, log)
+            loader, k1k, krate = CRIME_SPEC.get(pref, (None, None, None))
+            crime_ok = False
+            crime, cyear, ccols = {}, None, []
+            if loader:
+                try:
+                    crime, cyear, ccols = getattr(E, loader)(s, cache.parent, log)
+                    crime_ok = True
+                except Exception as ex:
+                    log(f"犯罪データの読み込みに失敗: {ex!r}")
             counts = E.match_crime(anames, crime)
             # 水面（川・池）は犯罪 0 件の区域として扱う
             counts = [0 if w else c for c, w in zip(counts, awater)]
@@ -378,7 +423,8 @@ def build(pref: str, code: str, cache: Path, log, use_portal: bool = True, osm_p
             has = town > 0
             rv = rate[town[has] - 1]
             tr[np.where(has)[0][~np.isnan(rv)]] = np.round(np.minimum(rv[~np.isnan(rv)] * 10, 65534)).astype(np.uint16)
-            cols["crime_rate"] = tr
+            if crime_ok:
+                cols[krate] = tr
             # 1km圏の推計: 円にかかる町丁目の件数を面積で按分（件数が分からない町丁目があればデータなし）
             circles = shapely.buffer(shapely.points(cx, cy), 1000, quad_segs=8)
             ag_m = shapely.transform(ag, lambda xy: np.stack(_meters(xy[:, 1], xy[:, 0], lat0, lon0), 1))
@@ -423,7 +469,8 @@ def build(pref: str, code: str, cache: Path, log, use_portal: bool = True, osm_p
                 k.startswith(re.sub(r"[一二三四五六七八九十]+丁目$", "", anames[i])) for i in used))[:20]
             missing |= frac < MIN_CRIME_COVER
             est = est / np.maximum(np.minimum(frac, 1.0), MIN_CRIME_COVER)
-            cols["crime_1k"] = np.where(missing, 65535, np.minimum(np.round(est), 65534)).astype(np.uint16)
+            if crime_ok:
+                cols[k1k] = np.where(missing, 65535, np.minimum(np.round(est), 65534)).astype(np.uint16)
             stats["crime"]["crime_1k_nodata"] = int(missing.sum())
             stats["crime"]["crime_1k_extrapolated"] = int(((frac < 0.99) & ~missing).sum())
             stats["crime"]["low_pop_towns_in_muni"] = int((mine & (ajinko < MIN_TOWN_POP)).sum())
@@ -434,9 +481,12 @@ def build(pref: str, code: str, cache: Path, log, use_portal: bool = True, osm_p
             # id は町丁目の通し番号（town の値 - 1 が配列の位置）。使う町丁目だけを書き出す
             stats["areas_written"] = len(area_list)
             areas_out.extend(area_list)
-            data_dates["police"] = f"{cyear}年"
+            if crime_ok:
+                data_dates["police" if pref == "13" else f"police_{pref}"] = f"{cyear}年"
         except Exception as ex:
             log(f"町丁目・犯罪の読み込みに失敗: {ex!r}")
+            import traceback
+            traceback.print_exc()
 
     # 国土数値情報にない列は「データなし」
     for c in schema.COLUMNS:
@@ -478,7 +528,7 @@ COLUMN_SOURCES = {"flood_depth": "ksj_A31a_portal", "collapse": "ksj_A31a_portal
                   "station_users": "ksj_S12", **FACILITY_SOURCES}
 
 
-def release(out, munis: list[Muni], stats: list[dict], osm_date: str = "", force: bool = True):
+def release(out, munis: list[Muni], stats: list[dict], osm_date: str = "", force: bool = True, carry_over: bool = False):
     """判定済みの市区町村をまとめて1つの版として書き出す"""
     from datetime import date
 
@@ -488,7 +538,7 @@ def release(out, munis: list[Muni], stats: list[dict], osm_date: str = "", force
     write_release(out, munis, demo=False, force=force,
                   data_dates={"built": date.today().isoformat(), **({"osm": osm_date} if osm_date else {}),
                               **dates, "estat_mesh": "令和2年国勢調査"},
-                  column_sources=COLUMN_SOURCES)
+                  column_sources=COLUMN_SOURCES, carry_over=carry_over)
 
 
 def main(argv=None):

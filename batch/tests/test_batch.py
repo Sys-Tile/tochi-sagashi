@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 
 from landbatch import mesh as M
-from landbatch.export import CheckError, Muni, check, write_release
+from landbatch.export import CheckError, Muni, check, load_muni, write_release
 from landbatch.judge import judge_layer
 from landbatch.layers import BY_KEY
 from landbatch.sources.base import Feature
@@ -107,3 +107,19 @@ def test_write_release(tmp_path):
     man = write_release(tmp_path, [m], version="t")
     assert (tmp_path / "vt/mesh/13112.arrow.gz").exists() and (tmp_path / "vt/osm/13112.arrow.gz").exists()
     assert man["munis"][0]["rows"] == len(codes)
+
+
+def test_write_release_carries_over_other_munis(tmp_path):
+    codes = np.array(list(M.cells_in_bbox(35.6, 139.6, 35.601, 139.601)), dtype=float)
+    tokyo = Muni("13112", "世田谷区", "東京都", {"mesh": codes, "flood_depth": np.full(len(codes), 2)},
+                 [{"id": 1, "name": "成城"}], {"stations": []})
+    write_release(tmp_path, [tokyo], version="a", data_dates={"police": "2025年"})
+    nagano = Muni("20206", "諏訪市", "長野県", {"mesh": codes + 1})
+    man = write_release(tmp_path, [nagano], version="b", force=True, carry_over=True, data_dates={"police_20": "2025年"})
+    assert [m["code"] for m in man["munis"]] == ["13112", "20206"]
+    assert man["data_dates"] == {"police": "2025年", "police_20": "2025年"}
+    back = load_muni(tmp_path, "vb", man["munis"][0])
+    assert back.rows == len(codes) and int(back.columns["flood_depth"][0]) == 2
+    assert back.area == [{"id": 1, "name": "成城"}]
+    # 前の版（va）は1つ前として残り、その前は消える
+    assert (tmp_path / "va").exists()

@@ -162,6 +162,41 @@ def load_crime(session, cache: Path, log=print):
     return out, year_key(url), [head[i] for i in use]
 
 
+NAGANO_CRIME_PAGE = "https://www.pref.nagano.lg.jp/police/toukei/hanzai/opendata.html"
+
+
+def load_crime_nagano(session, cache: Path, log=print):
+    """長野県警 犯罪オープンデータ（街頭犯罪7種、1件1行）を {市区町村名+町丁目: 件数} に集計する"""
+    import datetime
+
+    html = session.get(NAGANO_CRIME_PAGE, timeout=60, headers=UA).text
+    links = re.findall(r'href="([^"]*nagano_(\d{4})[a-z]+\.csv)"', html)
+    if not links:
+        raise FileNotFoundError("長野県警のページに CSV が見つかりません")
+    years = sorted({int(y) for _, y in links if int(y) < datetime.date.today().year})
+    year = years[-1]
+    urls = [urljoin(NAGANO_CRIME_PAGE, u) for u, y in links if int(y) == year]
+    out: dict[str, int] = {}
+    kinds = []
+    for url in urls:
+        p = _get(session, url, cache / "crime-nagano" / url.rsplit("/", 1)[-1])
+        rows = list(csv.reader(io.StringIO(_decode(p.read_bytes()))))
+        head = [nfkc(h) for h in rows[0]]
+        ci = next(i for i, h in enumerate(head) if h.startswith("市区町村") and "コード" not in h)
+        ti = next(i for i, h in enumerate(head) if h.startswith("町丁目"))
+        n = 0
+        for row in rows[1:]:
+            if len(row) <= max(ci, ti):
+                continue
+            key = nfkc(row[ci]) + nfkc(row[ti])
+            out[key] = out.get(key, 0) + 1
+            n += 1
+        kinds.append(f"{url.rsplit('/', 1)[-1]} {n}件")
+        log(f"長野県警 {url.rsplit('/', 1)[-1]}: {n:,} 件、列 {head[ci]} / {head[ti]}")
+    log(f"長野県警の町丁目名の例: {list(out)[:8]}")
+    return out, year, kinds
+
+
 def kanji_num(k: str) -> int:
     d = dict(zip("一二三四五六七八九", range(1, 10)))
     if "十" not in k:
@@ -175,6 +210,7 @@ def match_crime(names: list[str], crime: dict[str, int]):
     def norm(s):
         s = nfkc(s).replace("ヶ", "ケ").replace("之", "の")
         s = re.sub(r"\s", "", s)
+        s = re.sub(r"(?<=[市町村区])大?字", "", s)  # 「大字」「字」の有無をそろえる
         return re.sub(r"([一二三四五六七八九十]+)丁目", lambda m: f"{kanji_num(m.group(1))}丁目", s)
 
     table = {norm(k): v for k, v in crime.items()}

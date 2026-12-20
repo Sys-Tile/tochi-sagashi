@@ -1,21 +1,24 @@
-# 東京都の全区市町村（島しょ部を除く）を判定し、1つの版としてブランチにコミットする
+# 都県の区市町村を判定し、1つの版としてブランチにコミットする（作り直さなかった市区町村は前の版から引き継ぐ）
 # 分割して並列に動かし（matrix）、最後にまとめて書き出す
-name: build-tokyo
+#   東京都: 島しょ部を除く全区市町村 / 長野県: 対象の市町村の「住める土地」だけ
+name: build-pref
 on:
   workflow_dispatch:
     inputs:
-      only: { description: '市区町村コードを絞る（カンマ区切り、空なら全部）', default: '' }
+      pref: { description: '都道府県コード（13 東京都 / 20 長野県）', default: '13' }
+      only: { description: '市区町村コードか名前で絞る（カンマ区切り、空なら全部）', default: '' }
       groups: { description: '並列数', default: '4' }
   push:
-    branches: ['claude/tokyo-all**']
-    paths: ['batch/landbatch/**', '.github/workflows/build-tokyo.yml']
+    branches: ['claude/tokyo-all**', 'claude/nagano**']
+    paths: ['batch/landbatch/**', '.github/workflows/build-pref.yml']
 permissions:
   contents: write
 concurrency:
-  group: build-tokyo-${{ github.ref }}
+  group: build-pref-${{ github.ref }}
   cancel-in-progress: true
 env:
-  PREF: '13'
+  PREF: ${{ inputs.pref || (startsWith(github.ref_name, 'claude/nagano') && '20' || '13') }}
+  ONLY: ${{ inputs.only || (startsWith(github.ref_name, 'claude/nagano') && '諏訪市,茅野市,原村,富士見町,伊那市' || '') }}
 jobs:
   plan:
     runs-on: ubuntu-latest
@@ -32,25 +35,26 @@ jobs:
           path: batch/raw/ksj/N03
           key: n03-${{ github.run_id }}
           restore-keys: n03-
-      - name: OSM（Geofabrik 関東）を取得
-        id: osm
-        run: |
-          sudo apt-get install -y -qq osmium-tool >/dev/null
-          mkdir -p osm && cd osm
-          curl -sSfL -o kanto-latest.osm.pbf https://download.geofabrik.de/asia/japan/kanto-latest.osm.pbf
-          echo "date=$(osmium fileinfo -g header.option.osmosis_replication_timestamp kanto-latest.osm.pbf | cut -c1-10)" >> "$GITHUB_OUTPUT"
-          # 東京都（島しょ部を除く）＋周辺5kmだけにして小さくする
-          osmium extract -b 138.85,35.45,140.0,35.95 kanto-latest.osm.pbf -o tokyo.osm.pbf --overwrite
-          rm kanto-latest.osm.pbf && ls -la
-      - uses: actions/upload-artifact@v4
-        with: { name: osm, path: osm/tokyo.osm.pbf, retention-days: 3 }
       - name: 市区町村を分ける
         id: list
         working-directory: batch
         run: |
-          OUT=$(python -m landbatch.many list --pref $PREF --groups ${{ inputs.groups || '4' }} --only "${{ inputs.only }}")
+          OUT=$(python -m landbatch.many list --pref $PREF --groups ${{ inputs.groups || '4' }} --only "$ONLY")
           echo "$OUT"
           echo "groups=$(echo "$OUT" | python3 -c 'import json,sys;print(json.dumps(json.load(sys.stdin)["groups"]))')" >> "$GITHUB_OUTPUT"
+          echo "bbox=$(echo "$OUT" | python3 -c 'import json,sys;b=json.load(sys.stdin)["bbox"];print(f"{b[0]-0.1:.3f},{b[1]-0.08:.3f},{b[2]+0.1:.3f},{b[3]+0.08:.3f}")')" >> "$GITHUB_OUTPUT"
+      - name: OSM（Geofabrik）を取得して対象範囲＋周辺だけに切り出す
+        id: osm
+        run: |
+          sudo apt-get install -y -qq osmium-tool >/dev/null
+          REGION=$(case $PREF in 13) echo kanto;; 20) echo chubu;; *) echo "未対応の都道府県 $PREF" >&2; exit 1;; esac)
+          mkdir -p osm && cd osm
+          curl -sSfL -o region.osm.pbf https://download.geofabrik.de/asia/japan/$REGION-latest.osm.pbf
+          echo "date=$(osmium fileinfo -g header.option.osmosis_replication_timestamp region.osm.pbf | cut -c1-10)" >> "$GITHUB_OUTPUT"
+          osmium extract -b "${{ steps.list.outputs.bbox }}" region.osm.pbf -o area.osm.pbf --overwrite
+          rm region.osm.pbf && ls -la
+      - uses: actions/upload-artifact@v4
+        with: { name: osm, path: osm/area.osm.pbf, retention-days: 3 }
   build:
     needs: plan
     runs-on: ubuntu-latest
@@ -71,16 +75,16 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: batch/raw
-          key: tokyo-raw-${{ steps.key.outputs.k }}-${{ github.run_id }}
+          key: raw-${{ env.PREF }}-${{ steps.key.outputs.k }}-${{ github.run_id }}
           restore-keys: |
-            tokyo-raw-${{ steps.key.outputs.k }}-
+            raw-${{ env.PREF }}-${{ steps.key.outputs.k }}-
+            raw-${{ env.PREF }}-
             tokyo-raw-
-            ksj-raw-v2-
       - uses: actions/download-artifact@v4
         with: { name: osm, path: batch/raw/osm-src }
       - name: 判定
         working-directory: batch
-        run: python -m landbatch.many build --pref $PREF --codes "${{ matrix.codes }}" --osm-src raw/osm-src/tokyo.osm.pbf --out parts --reports parts/reports
+        run: python -m landbatch.many build --pref $PREF --codes "${{ matrix.codes }}" --osm-src raw/osm-src/area.osm.pbf --out parts --reports parts/reports
       - uses: actions/upload-artifact@v4
         with:
           name: parts-${{ steps.key.outputs.k }}
@@ -100,12 +104,12 @@ jobs:
       - name: 1つの版として書き出す
         working-directory: batch
         run: |
-          python -m landbatch.many release --parts parts --out ../web/public/data --osm-date "${{ needs.plan.outputs.osm_date }}" --summary ../reports/summary-13.md
+          python -m landbatch.many release --parts parts --out ../web/public/data --osm-date "${{ needs.plan.outputs.osm_date }}" --summary ../reports/summary-$PREF.md
           mkdir -p ../reports && find parts -path '*reports/*.md' -exec cp {} ../reports/ \;
       - name: 結果をコミット
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A web/public/data reports
-          git commit -m "実データを更新（東京都） [skip ci]" || exit 0
+          git commit -m "実データを更新（都道府県 $PREF） [skip ci]" || exit 0
           git pull --rebase && git push
