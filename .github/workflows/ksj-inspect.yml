@@ -1,0 +1,32 @@
+# 国土数値情報をダウンロードして中身を確認し、レポートをブランチにコミットする（フェーズ1a の準備）
+name: ksj-inspect
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/ksj-**']
+    paths: ['batch/landbatch/ksj.py', 'batch/landbatch/inspect_ksj.py', '.github/workflows/ksj-inspect.yml']
+permissions:
+  contents: write
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - run: pip install -r batch/requirements.txt
+      - uses: actions/cache@v4
+        with:
+          path: batch/raw
+          key: ksj-raw-${{ github.run_id }}
+          restore-keys: ksj-raw-
+      - name: ダウンロードと確認
+        working-directory: batch
+        run: python -m landbatch.inspect_ksj --pref 13 --cache raw/ksj --report ../reports/ksj-13.md
+      - name: レポートをコミット
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/ksj-13.md
+          git commit -m "国土数値情報の確認レポートを更新 [skip ci]" || exit 0
+          git push

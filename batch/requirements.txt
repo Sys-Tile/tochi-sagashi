@@ -3,3 +3,4 @@ pyarrow>=17
 shapely>=2.0
 requests>=2.32
 pytest>=8
+pyogrio>=0.10
