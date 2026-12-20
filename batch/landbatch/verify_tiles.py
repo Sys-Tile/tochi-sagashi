@@ -153,9 +153,21 @@ def main(argv=None):
     for o in (0, 1, 2, 3, 4, 255):
         L.append(f"| {o} | " + " | ".join(f"{cm.get((o, k), 0):,}" for k in (-1, 0, 1, 2, 3, 4)) + " |")
     over = [r for r in rows if r["ours"] not in (0, 255) and not r["anycolor"]]
+    # 9点で色がなかったメッシュを 12×12 点で読み直し、区画の端だけにかかっているのかを確かめる
+    fine = Counter()
+    for r in over:
+        c = M.cell(r["mesh"])
+        hit = 0
+        for yy in range(12):
+            for xx in range(12):
+                la = c.south + (yy + 0.5) / 12 * M.DLAT
+                lo = c.west + (xx + 0.5) / 12 * M.DLON
+                hit += classify(tiles["depth"].rgba(la, lo), DEPTH_COLORS) > 0
+        fine["色なし" if hit == 0 else "1〜5点" if hit <= 5 else "6点以上"] += 1
     under = [r for r in rows if r["ours"] == 0 and r["anycolor"]]
     L += [f"\n- 本アプリだけ浸水あり（公式は9点とも色なし）: {len(over):,}",
-          f"- 公式だけ浸水あり（本アプリは浸水なし）: {len(under):,}"]
+          f"- 公式だけ浸水あり（本アプリは浸水なし）: {len(under):,}",
+          f"- 本アプリだけ浸水ありのメッシュを 12×12 点で読み直した結果（144点中、色があった点の数）: {dict(fine)}"]
     L += ["\n## 家屋倒壊等氾濫想定区域\n",
           f"- 公式（氾濫流）に色があるメッシュ: {sum(r['hanran'] for r in rows):,}",
           f"- 公式（河岸侵食）に色があるメッシュ: {sum(r['kagan'] for r in rows):,}",

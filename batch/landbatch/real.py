@@ -124,6 +124,12 @@ def build(pref: str, code: str, cache: Path, log) -> tuple[Muni, dict]:
             col_g += list(gg); col_v += kinds
             diag.setdefault(folder, Counter()).update(f"kind{v}" for v in kinds)
         diag.setdefault(folder, Counter())["features_in_area"] += len(gg)
+        if len(gg):
+            d_ = diag[folder]
+            d_.update("type:" + t for t in shapely.get_type_id(gg).astype(str))
+            d_["invalid"] += int((~shapely.is_valid(gg)).sum())
+            d_["empty"] += int(shapely.is_empty(gg).sum())
+            d_["cells_hit"] += len(set(STRtree(gg).query(cells, predicate="intersects")[0].tolist()))
         diag[folder]["fields:" + ",".join(keys)] += 1
         if "A31a_205" in ff:
             diag[folder].update(f"rank{v}" for v in ff["A31a_205"])
