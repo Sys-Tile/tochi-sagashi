@@ -108,18 +108,19 @@ def load_mesh_pop(session, mesh1: list[str], cache: Path, log=print):
 # ---------- 町丁目境界 ----------
 
 def load_areas(session, pref: str, cache: Path):
-    """町丁・字等の境界。(geoms, names[市区町村名+町丁名], city_codes, jinko)"""
+    """町丁・字等の境界。(geoms, names[市区町村名+町丁名], city_codes, jinko, water)
+    water は水面調査区（HCODE 8154、川や池）。人も犯罪もない区域として扱う。"""
     from . import ksj
 
     z = _get(session, AREA_URL.format(code=pref), cache / "estat" / f"A002005212020_{pref}.zip")
     d = ksj.extract(z)
     shp = next(iter(sorted(d.rglob("*.shp"))))
     g, f = ksj.read(shp)
-    keep = np.array([str(h) != "8154" for h in f.get("HCODE", ["8101"] * len(g))])  # 8154 = 水面調査区
+    water = np.array([str(h) == "8154" for h in f.get("HCODE", ["8101"] * len(g))])
     names = [nfkc(c) + nfkc(s) for c, s in zip(f["CITY_NAME"], f["S_NAME"])]
     city = [f"{pref}{str(c).zfill(3)}" for c in f["CITY"]]
     jinko = [float(x) if x not in (None, "") else 0.0 for x in f["JINKO"]]
-    return g[keep], [n for n, k in zip(names, keep) if k], [c for c, k in zip(city, keep) if k], np.array(jinko)[keep]
+    return g, names, city, np.array(jinko), water
 
 
 # ---------- 犯罪 ----------

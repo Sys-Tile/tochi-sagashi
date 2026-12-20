@@ -26,6 +26,8 @@ from .layers import depth_rank
 PREF_NAMES = {"13": "東京都", "20": "長野県"}
 # 河川単位のデータは、川を管理する側の都県のファイルに入っていることがあるため、隣の県も読む
 NEIGHBORS = {"13": ["11", "14", "19"], "20": ["10", "15", "16", "19", "21", "22", "23"]}
+MIN_TOWN_POP = 100     # これ未満の町丁目は人口千人あたり件数を出さない
+MIN_CRIME_COVER = 0.75  # 1km円のうち都内（犯罪件数の分かる範囲）がこれ未満ならデータなし
 # 国土数値情報 A29 用途地域コード → schema の zoning 値
 A29_ZONING = {1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 7, 21: 8, 8: 9, 9: 10, 10: 11, 11: 12, 12: 13}
 # 国土数値情報 L03-b 土地利用種別 → schema の landuse 値（1河川湖沼 2道路 3鉄道 4海水域）
@@ -352,11 +354,13 @@ def build(pref: str, code: str, cache: Path, log, use_portal: bool = True, osm_p
         except Exception as ex:
             log(f"人口の読み込みに失敗: {ex!r}")
         try:
-            ag, anames, acity, ajinko = E.load_areas(s, pref, cache.parent)
+            ag, anames, acity, ajinko, awater = E.load_areas(s, pref, cache.parent)
             crime, cyear, ccols = E.load_crime(s, cache.parent, log)
             counts = E.match_crime(anames, crime)
+            # 水面（川・池）は犯罪 0 件の区域として扱う
+            counts = [0 if w else c for c, w in zip(counts, awater)]
             matched = np.array([c is not None for c in counts])
-            mine = np.array([c == code for c in acity])
+            mine = np.array([c == code for c in acity]) & ~awater
             stats["crime"] = {"year": cyear, "columns": ccols, "towns_in_muni": int(mine.sum()),
                               "matched_in_muni": int((matched & mine).sum()),
                               "unmatched_examples": [n for n, m_, mm in zip(anames, matched, mine) if mm and not m_][:15]}
@@ -367,7 +371,8 @@ def build(pref: str, code: str, cache: Path, log, use_portal: bool = True, osm_p
             town[pi] = gi + 1
             cols["town"] = town
             cnt = np.array([c if c is not None else np.nan for c in counts], dtype=float)
-            rate = np.where((ajinko > 0) & ~np.isnan(cnt), cnt / np.maximum(ajinko, 1) * 1000, np.nan)
+            # 人口が少ない町丁目（公園・大学など）は千人あたりにすると値が跳ねるので出さない
+            rate = np.where((ajinko >= MIN_TOWN_POP) & ~np.isnan(cnt) & ~awater, cnt / np.maximum(ajinko, 1) * 1000, np.nan)
             tr = np.full(len(codes), 65535, np.uint16)
             has = town > 0
             rv = rate[town[has] - 1]
@@ -388,13 +393,18 @@ def build(pref: str, code: str, cache: Path, log, use_portal: bool = True, osm_p
                         missing[c_] = True
                     continue
                 est[c_] += cnt[g_] * a_ / max(areas[g_], 1)
-            # 都外（川崎市など）にかかる円は件数が欠けるので「データなし」
+            # 都外（川崎市など）にかかる円は、都内部分の密度で円全体に引き延ばす。
+            # 都内部分が 75% 未満なら推計が粗すぎるので「データなし」
             covered = np.zeros(len(codes))
             np.add.at(covered, ci, inter)
-            missing |= covered < np.pi * 1000**2 * 0.9
+            frac = covered / (np.pi * 1000**2)
+            missing |= frac < MIN_CRIME_COVER
+            est = est / np.maximum(np.minimum(frac, 1.0), MIN_CRIME_COVER)
             cols["crime_1k"] = np.where(missing, 65535, np.minimum(np.round(est), 65534)).astype(np.uint16)
             stats["crime"]["crime_1k_nodata"] = int(missing.sum())
-            area_list = [{"id": int(i + 1), "name": anames[i].removeprefix(name), "kind": "町丁・字等",
+            stats["crime"]["crime_1k_extrapolated"] = int(((frac < 0.99) & ~missing).sum())
+            stats["crime"]["low_pop_towns_in_muni"] = int((mine & (ajinko < MIN_TOWN_POP)).sum())
+            area_list = [{"id": int(i + 1), "name": anames[i].removeprefix(name), "kind": "水面" if awater[i] else "町丁・字等",
                           "crime": None if np.isnan(cnt[i]) else int(cnt[i]), "pop": int(ajinko[i]),
                           "crime_rate": None if np.isnan(rate[i]) else round(float(rate[i]), 1)}
                          for i in sorted(set((town[has] - 1).tolist()))]
