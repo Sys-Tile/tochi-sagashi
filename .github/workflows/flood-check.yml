@@ -1,0 +1,32 @@
+# 判定結果をハザードマップポータルのタイルと突き合わせ、レポートをコミットする
+name: flood-check
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/flood-check**']
+    paths: ['batch/landbatch/verify_tiles.py', '.github/workflows/flood-check.yml']
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - run: pip install -r batch/requirements.txt
+      - uses: actions/cache@v4
+        with:
+          path: batch/raw/tiles
+          key: tiles-${{ github.run_id }}
+          restore-keys: tiles-
+      - name: 照合
+        working-directory: batch
+        run: python -m landbatch.verify_tiles --data ../web/public/data --code 13112 --report ../reports/flood-check-13112.md
+      - name: レポートをコミット
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports
+          git commit -m "洪水判定の照合レポートを更新 [skip ci]" || exit 0
+          git pull --rebase && git push
