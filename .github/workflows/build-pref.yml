@@ -56,7 +56,7 @@ jobs:
           sudo apt-get install -y -qq osmium-tool >/dev/null
           REGION=$(case $PREF in 11|13|14) echo kanto;; 20) echo chubu;; *) echo "未対応の都道府県 $PREF" >&2; exit 1;; esac)
           mkdir -p osm && cd osm
-          curl -sSfL -o region.osm.pbf https://download.geofabrik.de/asia/japan/$REGION-latest.osm.pbf
+          curl -sSfL --retry 6 --retry-delay 30 --retry-all-errors -o region.osm.pbf https://download.geofabrik.de/asia/japan/$REGION-latest.osm.pbf
           echo "date=$(osmium fileinfo -g header.option.osmosis_replication_timestamp region.osm.pbf | cut -c1-10)" >> "$GITHUB_OUTPUT"
           osmium extract -b "${{ steps.list.outputs.bbox }}" region.osm.pbf -o area.osm.pbf --overwrite
           rm region.osm.pbf && ls -la
