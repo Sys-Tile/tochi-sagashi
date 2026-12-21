@@ -33,6 +33,8 @@ https://tochi-sagashi.sys-tile.workers.dev で公開しています（main へ�
 
 区市町村の判定は `.github/workflows/build-pref.yml`（`python -m landbatch.many`）で、4つに分けて並列に動かします。
 
+毎月2日 3:00（日本時間）に `.github/workflows/monthly-batch.yml` が東京都→長野県の順に build-pref を呼び出し、判定結果を main に積みます。公開ページは Cloudflare Workers Builds が main への push を拾って更新します。
+
 ### 不動産情報ライブラリ API の差し替えやすさ
 
 API 利用約款の確認（加工値を静的ファイルで公開してよいか）が未了のため、取得元は差し替え式にしています。

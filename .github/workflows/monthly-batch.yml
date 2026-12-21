@@ -1,27 +1,19 @@
-# 月次バッチ（フェーズ1bで有効化）。
-# 必要なシークレット: REINFOLIB_API_KEY（不動産情報ライブラリ）, CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID
+# 毎月の自動更新: 東京都→長野県の順にデータを取り直して判定し、main に積む。
+# main への push を Cloudflare Workers Builds が拾って、公開ページまで更新される。
+# 目安の実行時間（GitHub Actions の分数）: 東京 約210〜360分 + 長野 約30〜90分（無料枠は月2,000分）
 name: monthly-batch
 on:
+  schedule:
+    - cron: '0 18 1 * *'  # 毎月2日 3:00（日本時間）
   workflow_dispatch:
-  # schedule:
-  #   - cron: '0 18 1 * *'  # 毎月2日 3:00 JST
+permissions:
+  contents: write
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: { python-version: '3.13' }
-      - run: pip install -r batch/requirements.txt
-      - name: 判定データを作る（現在はデモデータ）
-        working-directory: batch
-        run: python -m landbatch demo --out ../web/public/data
-      - uses: actions/setup-node@v4
-        with: { node-version: '22' }
-      - run: cd web && npm ci && npm run build
-      - name: Cloudflare へデプロイ
-        if: ${{ env.CLOUDFLARE_API_TOKEN != '' }}
-        run: npx wrangler@4 deploy
+  tokyo:
+    uses: ./.github/workflows/build-pref.yml
+    with: { pref: '13', publish: true }
+  nagano:
+    needs: tokyo
+    if: ${{ !cancelled() }}
+    uses: ./.github/workflows/build-pref.yml
+    with: { pref: '20', only: '諏訪市,茅野市,原村,富士見町,伊那市', publish: true }
