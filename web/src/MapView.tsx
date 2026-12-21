@@ -25,7 +25,7 @@ function hatch(): ImageData {
   const s = 8, c = document.createElement('canvas')
   c.width = c.height = s
   const g = c.getContext('2d')!
-  g.strokeStyle = '#7a3cc8'; g.lineWidth = 2
+  g.strokeStyle = '#e8590c'; g.lineWidth = 2
   g.beginPath(); g.moveTo(0, s); g.lineTo(s, 0); g.moveTo(-2, 2); g.lineTo(2, -2); g.moveTo(s - 2, s + 2); g.lineTo(s + 2, s - 2); g.stroke()
   return g.getImageData(0, 0, s, s)
 }
@@ -65,7 +65,8 @@ export function MapView({ geojson, hazard, focus, selected, onPick }: Props) {
           cells: { type: 'geojson', data: EMPTY },
         },
         layers: [
-          { id: 'gsi', type: 'raster', source: 'gsi' },
+          // 背景は白黒にして、高速道路などの緑色と候補の色が重ならないようにする
+          { id: 'gsi', type: 'raster', source: 'gsi', paint: { 'raster-saturation': -1, 'raster-contrast': -0.15 } },
           ...HAZARD_LAYERS.map(h => ({ id: h.id, type: 'raster' as const, source: h.id, paint: { 'raster-opacity': 0.7 }, layout: { visibility: 'none' as const } })),
         ],
       },
@@ -78,11 +79,17 @@ export function MapView({ geojson, hazard, focus, selected, onPick }: Props) {
       m.addLayer({
         id: 'cells-full', type: 'fill', source: 'cells', filter: ['==', ['get', 'full'], 1],
         paint: {
-          'fill-color': ['interpolate', ['linear'], ['get', 'score'], 0, '#1a9850', 3, '#fee08b', 8, '#d73027'],
-          'fill-opacity': 0.55,
+          // ハザードスコアが低い（良い）ほど濃い青
+          'fill-color': ['interpolate', ['linear'], ['get', 'score'], 0, '#0b3d91', 3, '#3d7fd6', 8, '#9ec5f0'],
+          'fill-opacity': 0.75,
         },
       })
-      m.addLayer({ id: 'cells-near', type: 'fill', source: 'cells', filter: ['==', ['get', 'full'], 0], paint: { 'fill-pattern': 'hatch', 'fill-opacity': 0.8 } })
+      m.addLayer({ id: 'cells-near', type: 'fill', source: 'cells', filter: ['==', ['get', 'full'], 0], paint: { 'fill-pattern': 'hatch', 'fill-opacity': 0.9 } })
+      // 寄ったときはメッシュの境目を白線で区切る
+      m.addLayer({
+        id: 'cells-edge', type: 'line', source: 'cells', minzoom: 14,
+        paint: { 'line-color': '#fff', 'line-width': 0.6, 'line-opacity': 0.8 },
+      })
       m.addLayer({
         id: 'cells-sel', type: 'line', source: 'cells', filter: ['==', ['get', 'i'], -1],
         paint: { 'line-color': '#111', 'line-width': 3 },
@@ -112,5 +119,13 @@ export function MapView({ geojson, hazard, focus, selected, onPick }: Props) {
   }, [focus?.key])
   useEffect(() => whenReady(() => map.current!.setFilter('cells-sel', ['==', ['get', 'i'], selected ?? -1])), [selected])
 
-  return <div ref={el} className="map" />
+  return (
+    <div className="map">
+      <div ref={el} className="mapcanvas" />
+      <div className="maplegend" aria-label="地図の凡例">
+        <span><i className="sw full" />条件に一致</span>
+        <span><i className="sw near" />惜しい場所</span>
+      </div>
+    </div>
+  )
 }
