@@ -31,7 +31,7 @@ wrangler.jsonc  Cloudflare Workers 静的アセット配信の設定（workers.d
 https://tochi-sagashi.sys-tile.workers.dev で公開しています（main への取り込みで Cloudflare が自動で公開）。
 取引価格（不動産情報ライブラリ API）と長野県は未対応です。
 
-全区市町村の判定は `.github/workflows/build-tokyo.yml`（`python -m landbatch.many`）で、4つに分けて並列に動かします。
+区市町村の判定は `.github/workflows/build-pref.yml`（`python -m landbatch.many`）で、4つに分けて並列に動かします。
 
 ### 不動産情報ライブラリ API の差し替えやすさ
 

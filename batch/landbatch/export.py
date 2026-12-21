@@ -66,6 +66,22 @@ def _write_arrow(table: pa.Table, path: Path) -> int:
     return len(data)
 
 
+def load_muni(out_dir: str | Path, base: str, entry: dict) -> Muni:
+    """公開済みの版から市区町村を読み戻す（別の県だけを作り直すときに、残りをそのまま引き継ぐため）。
+    新しく増えた列は、書き出し時に「データなし」で埋まる"""
+    vdir = Path(out_dir) / base
+    cols: dict[str, np.ndarray] = {}
+    for kind in ("mesh", "osm"):
+        p = vdir / kind / f"{entry['code']}.arrow.gz"
+        if p.exists():
+            t = pa.ipc.open_file(pa.BufferReader(gzip.decompress(p.read_bytes()))).read_all()
+            for name in t.column_names:
+                cols.setdefault(name, t[name].to_numpy())
+    area = json.loads((vdir / "area" / f"{entry['code']}.json").read_text(encoding="utf-8"))
+    poi = json.loads((vdir / "poi" / f"{entry['code']}.json").read_text(encoding="utf-8"))
+    return Muni(entry["code"], entry["name"], entry["pref"], cols, area, poi)
+
+
 def bbox_of(codes: np.ndarray) -> list[float]:
     from . import mesh as M
 
@@ -112,7 +128,7 @@ def check(munis: list[Muni], previous: dict | None, max_row_change=0.1, max_noda
 
 def write_release(out_dir: str | Path, munis: list[Muni], *, version: str | None = None, demo: bool = False,
                   data_dates: dict | None = None, force: bool = False,
-                  column_sources: dict | None = None) -> dict:
+                  column_sources: dict | None = None, carry_over: bool = False) -> dict:
     """column_sources: 列ごとの出典の差し替え（API の代わりに国土数値情報を使った場合など）"""
     out = Path(out_dir)
     man_path = out / "manifest.json"
@@ -121,6 +137,13 @@ def write_release(out_dir: str | Path, munis: list[Muni], *, version: str | None
         previous = None
     if not force:
         check(munis, previous)
+    carried = []
+    if carry_over and previous:
+        # 今回作り直さなかった市区町村は、前の版から引き継ぐ（出典の日付も前の版のものを残す）
+        rebuilt = {m.code for m in munis}
+        carried = [load_muni(out, previous["base"], e) for e in previous["munis"] if e["code"] not in rebuilt]
+        data_dates = {**previous.get("data_dates", {}), **(data_dates or {})}
+        munis = sorted([*munis, *carried], key=lambda m: m.code)
     now = datetime.now(JST)
     version = version or now.strftime("%Y%m%d%H%M")
     vdir = out / f"v{version}"

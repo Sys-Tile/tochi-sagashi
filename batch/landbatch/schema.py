@@ -78,6 +78,10 @@ COLUMNS: list[dict] = [
     # 治安
     num("crime_1k", "1km圏の犯罪認知件数（凶悪犯・粗暴犯・窃盗、推計・年間）", "治安", "件", "police"),
     num("crime_rate", "町丁目の人口千人あたり犯罪認知件数（凶悪犯・粗暴犯・窃盗）", "治安", "件", "police", scale=10),
+    # 長野県は街頭犯罪7種（ひったくり・車上ねらい・部品ねらい・自販機ねらい・自動車盗・オートバイ盗・自転車盗）だけが公開されている。
+    # 東京の項目とは中身が違うので別の列にする
+    num("street_crime_1k", "1km圏の街頭犯罪認知件数（ひったくり・自転車盗など7種、推計・年間）", "治安", "件", "police_nagano"),
+    num("street_crime_rate", "町丁目の人口千人あたり街頭犯罪認知件数（7種）", "治安", "件", "police_nagano", scale=10),
     # 人口
     num("pop_1k", "1km圏の人口", "人口", "人", "estat_mesh", type="uint32", better="high"),
     num("kids_pct", "1km圏の0〜14歳の割合", "人口", "%", "estat_mesh", scale=10, better="high"),
@@ -136,7 +140,8 @@ SOURCES = {
     "ksj_P14": "国土数値情報（福祉施設データ P14）",
     "ksj_L03b": "国土数値情報（土地利用細分メッシュ L03-b）",
     "ksj_rail": "国土数値情報（鉄道データ N02）",
-    "police": "警視庁・長野県警察 犯罪オープンデータ",
+    "police": "警視庁 区市町村の町丁別、罪種別及び手口別認知件数",
+    "police_nagano": "長野県警察 犯罪オープンデータ（街頭犯罪7種）",
     "estat_mesh": "総務省統計局 国勢調査 地域メッシュ統計（e-Stat）",
     "osm": "© OpenStreetMap contributors（ODbL 1.0）",
 }

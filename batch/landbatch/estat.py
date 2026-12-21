@@ -162,6 +162,41 @@ def load_crime(session, cache: Path, log=print):
     return out, year_key(url), [head[i] for i in use]
 
 
+NAGANO_CRIME_PAGE = "https://www.pref.nagano.lg.jp/police/toukei/hanzai/opendata.html"
+
+
+def load_crime_nagano(session, cache: Path, log=print):
+    """長野県警 犯罪オープンデータ（街頭犯罪7種、1件1行）を {市区町村名+町丁目: 件数} に集計する"""
+    import datetime
+
+    html = session.get(NAGANO_CRIME_PAGE, timeout=60, headers=UA).text
+    links = re.findall(r'href="([^"]*nagano_(\d{4})[a-z]+\.csv)"', html)
+    if not links:
+        raise FileNotFoundError("長野県警のページに CSV が見つかりません")
+    years = sorted({int(y) for _, y in links if int(y) < datetime.date.today().year})
+    year = years[-1]
+    urls = [urljoin(NAGANO_CRIME_PAGE, u) for u, y in links if int(y) == year]
+    out: dict[str, int] = {}
+    kinds = []
+    for url in urls:
+        p = _get(session, url, cache / "crime-nagano" / url.rsplit("/", 1)[-1])
+        rows = list(csv.reader(io.StringIO(_decode(p.read_bytes()))))
+        head = [nfkc(h) for h in rows[0]]
+        ci = next(i for i, h in enumerate(head) if h.startswith("市区町村") and "コード" not in h)
+        ti = next(i for i, h in enumerate(head) if h.startswith("町丁目"))
+        n = 0
+        for row in rows[1:]:
+            if len(row) <= max(ci, ti):
+                continue
+            key = nfkc(row[ci]) + nfkc(row[ti])
+            out[key] = out.get(key, 0) + 1
+            n += 1
+        kinds.append(f"{url.rsplit('/', 1)[-1]} {n}件")
+        log(f"長野県警 {url.rsplit('/', 1)[-1]}: {n:,} 件、列 {head[ci]} / {head[ti]}")
+    log(f"長野県警の町丁目名の例: {list(out)[:8]}")
+    return out, year, kinds
+
+
 def kanji_num(k: str) -> int:
     d = dict(zip("一二三四五六七八九", range(1, 10)))
     if "十" not in k:
@@ -170,12 +205,41 @@ def kanji_num(k: str) -> int:
     return d.get(a, 1) * 10 + d.get(b, 0)
 
 
+def _norm_town(s):
+    s = nfkc(s).replace("ヶ", "ケ").replace("ケ", "ケ").replace("之", "の")
+    s = re.sub(r"\s", "", s)
+    s = re.sub(r"(?<=[市町村区])大?字", "", s)  # 「大字」「字」の有無をそろえる
+    return re.sub(r"([一二三四五六七八九十]+)丁目", lambda m: f"{kanji_num(m.group(1))}丁目", s)
+
+
 def match_crime(names: list[str], crime: dict[str, int]):
     """町丁目名 → 件数。表記ゆれ（丁目の有無など）を正規化して照合。見つからなければ None。"""
-    def norm(s):
-        s = nfkc(s).replace("ヶ", "ケ").replace("之", "の")
-        s = re.sub(r"\s", "", s)
-        return re.sub(r"([一二三四五六七八九十]+)丁目", lambda m: f"{kanji_num(m.group(1))}丁目", s)
+    table = {_norm_town(k): v for k, v in crime.items()}
+    return [table.get(_norm_town(n)) for n in names]
 
-    table = {norm(k): v for k, v in crime.items()}
-    return [table.get(norm(n)) for n in names]
+
+def spread_unmatched(names: list[str], counts: list, crime: dict[str, int], weights) -> tuple[list, list[str]]:
+    """完全一致しなかった犯罪データの地名を、名前の前方一致で町丁目に割り振る（人口で按分）。
+    例: データ側「伊那市西箕輪」→ 境界側「伊那市西箕輪大泉新田」「伊那市西箕輪羽広」…。
+    データ側の方が細かい場合（「茅野市ちの横内」→ 境界側「茅野市ちの」）も拾う。
+    戻り値: (件数, 割り振れなかった地名)"""
+    nn = [_norm_town(n) for n in names]
+    known = set(nn)
+    out = [0.0 if c is None else float(c) for c in counts]
+    left = []
+    for k, v in crime.items():
+        kk = _norm_town(k)
+        if kk in known:
+            continue
+        cand = [i for i, n in enumerate(nn) if n.startswith(kk) and n != kk]
+        if not cand:
+            # データ側の方が細かい: いちばん長く一致する町丁目へ
+            best = max((i for i, n in enumerate(nn) if kk.startswith(n) and len(n) >= 4), key=lambda i: len(nn[i]), default=None)
+            cand = [best] if best is not None else []
+        if not cand:
+            left.append(k)
+            continue
+        w = np.array([max(float(weights[i]), 1.0) for i in cand])
+        for i, share in zip(cand, w / w.sum()):
+            out[i] += v * share
+    return out, left

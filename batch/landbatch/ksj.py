@@ -36,6 +36,7 @@ DATASETS = [
     Dataset("A48", "災害危険区域"),
     Dataset("A29", "用途地域"),
     Dataset("L03-b-c", "都市地域土地利用細分メッシュ", per_pref=False),
+    Dataset("L03-b", "土地利用細分メッシュ（100m）", per_pref=False),
     Dataset("N02", "鉄道", per_pref=False),
     Dataset("S12", "駅別乗降客数", per_pref=False),
     Dataset("P04", "医療機関"),
@@ -70,6 +71,25 @@ def find_pages(session, code: str) -> list[str]:
     html = _get(session, urljoin(BASE, "index.html")).text
     links = set(re.findall(r'href="([^"]*KsjTmplt-%s(?:-v?\d[^"]*)?\.html)"' % re.escape(code), html))
     pages = sorted({urljoin(BASE, l) for l in links}, key=_year_key, reverse=True)
+    if not pages:
+        # トップページに直接の案内が無いデータ（L03-b 土地利用細分メッシュなど）は、よくある名前を順に試す
+        import datetime
+
+        cand = [f"gml/datalist/KsjTmplt-{code}-{y}.html" for y in range(datetime.date.today().year, 2008, -1)]
+        cand += [f"gml/datalist/KsjTmplt-{code}-v{v}.html" for v in ("3_1", "3_0", "2_6", "2_5")] + [f"gml/datalist/KsjTmplt-{code}.html"]
+        for c in cand:
+            u = urljoin(BASE, c)
+            try:
+                r = session.get(u, timeout=30)
+            except Exception:
+                continue
+            if r.status_code == 200 and ".zip" in r.text:
+                pages.append(u)
+                if len(pages) >= 2:
+                    break
+        if not pages:
+            near = sorted(set(re.findall(r'KsjTmplt-%s[^"]*\.html' % re.escape(code.split("-")[0]), html)))
+            print(f"{code}: 案内ページが見つかりません。似た名前: {near[:20]}")
     return pages
 
 
@@ -151,7 +171,7 @@ def fetch(code: str, pref: str | None, cache_dir: Path, session=None, log=print,
         if zips:
             log(f"{code}: {page} → {len(zips)} 件")
             return [download(session, z, cache_dir / code) for z in zips]
-        log(f"{code}: {page} に該当ファイルなし")
+        log(f"{code}: {page} に該当ファイルなし（ページ内の例: {[z.rsplit('/', 1)[-1] for z in find_zips(session, page)[:5]]}）")
     raise FileNotFoundError(f"{code}: ダウンロードできるファイルが見つかりません")
 
 
