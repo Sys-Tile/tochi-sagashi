@@ -1,22 +1,22 @@
 # 都県の区市町村を判定し、1つの版としてブランチにコミットする（作り直さなかった市区町村は前の版から引き継ぐ）
 # 分割して並列に動かし（matrix）、最後にまとめて書き出す
-#   東京都: 島しょ部を除く全区市町村 / 長野県: 対象の市町村の「住める土地」だけ
+#   東京都: 島しょ部を除く全区市町村 / 埼玉県・神奈川県: 全市町村の「住める土地」だけ / 長野県: 対象の市町村の「住める土地」だけ
 name: build-pref
 on:
   workflow_dispatch:
     inputs:
-      pref: { description: '都道府県コード（13 東京都 / 20 長野県）', default: '13' }
+      pref: { description: '都道府県コード（11 埼玉県 / 13 東京都 / 14 神奈川県 / 20 長野県）', default: '13' }
       only: { description: '市区町村コードか名前で絞る（カンマ区切り、空なら全部）', default: '' }
-      groups: { description: '並列数', default: '4' }
+      groups: { description: '並列数（空なら東京・長野は4、埼玉・神奈川は6）', default: '' }
   # 毎月の自動更新（monthly-batch.yml）から呼ばれる。publish が true なら main に積んで公開まで進める
   workflow_call:
     inputs:
       pref: { type: string, required: true }
       only: { type: string, default: '' }
-      groups: { type: string, default: '4' }
+      groups: { type: string, default: '' }
       publish: { type: boolean, default: false }
   push:
-    branches: ['claude/tokyo-all**', 'claude/nagano**']
+    branches: ['claude/tokyo-all**', 'claude/nagano**', 'claude/saitama**', 'claude/kanagawa**']
     paths: ['batch/landbatch/**', '.github/workflows/build-pref.yml']
 permissions:
   contents: write
@@ -24,7 +24,7 @@ concurrency:
   group: build-pref-${{ github.ref }}-${{ inputs.pref || 'push' }}
   cancel-in-progress: true
 env:
-  PREF: ${{ inputs.pref || (startsWith(github.ref_name, 'claude/nagano') && '20' || '13') }}
+  PREF: ${{ inputs.pref || (startsWith(github.ref_name, 'claude/nagano') && '20') || (startsWith(github.ref_name, 'claude/saitama') && '11') || (startsWith(github.ref_name, 'claude/kanagawa') && '14') || '13' }}
   ONLY: ${{ inputs.only || (startsWith(github.ref_name, 'claude/nagano') && '諏訪市,茅野市,原村,富士見町,伊那市' || '') }}
 jobs:
   plan:
@@ -46,7 +46,7 @@ jobs:
         id: list
         working-directory: batch
         run: |
-          OUT=$(python -m landbatch.many list --pref $PREF --groups ${{ inputs.groups || '4' }} --only "$ONLY")
+          OUT=$(python -m landbatch.many list --pref $PREF --groups ${{ inputs.groups || ((env.PREF == '11' || env.PREF == '14') && '6' || '4') }} --only "$ONLY")
           echo "$OUT"
           echo "groups=$(echo "$OUT" | python3 -c 'import json,sys;print(json.dumps(json.load(sys.stdin)["groups"]))')" >> "$GITHUB_OUTPUT"
           echo "bbox=$(echo "$OUT" | python3 -c 'import json,sys;b=json.load(sys.stdin)["bbox"];print(f"{b[0]-0.1:.3f},{b[1]-0.08:.3f},{b[2]+0.1:.3f},{b[3]+0.08:.3f}")')" >> "$GITHUB_OUTPUT"
@@ -54,7 +54,7 @@ jobs:
         id: osm
         run: |
           sudo apt-get install -y -qq osmium-tool >/dev/null
-          REGION=$(case $PREF in 13) echo kanto;; 20) echo chubu;; *) echo "未対応の都道府県 $PREF" >&2; exit 1;; esac)
+          REGION=$(case $PREF in 11|13|14) echo kanto;; 20) echo chubu;; *) echo "未対応の都道府県 $PREF" >&2; exit 1;; esac)
           mkdir -p osm && cd osm
           curl -sSfL -o region.osm.pbf https://download.geofabrik.de/asia/japan/$REGION-latest.osm.pbf
           echo "date=$(osmium fileinfo -g header.option.osmosis_replication_timestamp region.osm.pbf | cut -c1-10)" >> "$GITHUB_OUTPUT"

@@ -224,3 +224,12 @@ def read(path: Path, bbox=None, columns=None, where=None):
 
     meta, _, geom, fields = pyogrio.raw.read(path, bbox=bbox, columns=columns, where=where, encoding=_encoding(path))
     return shapely.from_wkb(geom), dict(zip(meta["fields"], fields))
+
+
+def muni_name(f, sel) -> str:
+    """N03 の市区町村名。政令市の区は「横浜市中区」のように市の名前を付ける（中区・南区などが重なるため）"""
+    import numpy as np
+
+    n4 = next((v for v in np.asarray(f["N03_004"])[sel] if v), "")
+    n3 = next((v for v in np.asarray(f.get("N03_003", [None] * len(sel)), dtype=object)[sel] if v), "") or ""
+    return n3 + n4 if n3.endswith("市") and n4.endswith("区") else n4

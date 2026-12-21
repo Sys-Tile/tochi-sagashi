@@ -12,3 +12,36 @@ def test_split_balances_by_meshes():
 
 def test_split_more_groups_than_items():
     assert split([{"code": "a", "approx_meshes": 1}], 4) == [["a"]]
+
+
+def test_muni_name_designated_city_ward():
+    import numpy as np
+    from landbatch import ksj
+    f = {"N03_003": np.array(["横浜市", "横浜市", "", None], dtype=object),
+         "N03_004": np.array(["中区", "中区", "世田谷区", "原村"], dtype=object)}
+    assert ksj.muni_name(f, np.array([True, True, False, False])) == "横浜市中区"
+    assert ksj.muni_name(f, np.array([False, False, True, False])) == "世田谷区"
+    assert ksj.muni_name(f, np.array([False, False, False, True])) == "原村"
+
+
+def test_street_crime_links_follow_year_page():
+    from landbatch import estat as E
+
+    class R:
+        def __init__(self, t):
+            self.text = t
+
+    index = E.STREET_CRIME["11"][2]
+    pages = {
+        index: '<a href="/c0011/kurashi/0pendata2019/opendata2025.html">R7</a><a href="/c0011/kurashi/0pendata2019/opendate-2023.html">R5</a>',
+        "https://www.police.pref.saitama.lg.jp/c0011/kurashi/0pendata2019/opendata2025.html":
+            '<a href="/documents/39168/saitama_2025hittakuri.csv">x</a><a href="/documents/39168/saitama_2025zitensyatou.csv">y</a>',
+    }
+
+    class S:
+        def get(self, u, **k):
+            return R(pages.get(u, ""))
+
+    got = E._street_crime_links(S(), index, "saitama")
+    assert [y for _, y in got] == [2025, 2025]
+    assert got[0][0].endswith("/documents/39168/saitama_2025hittakuri.csv")
