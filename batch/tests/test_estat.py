@@ -35,3 +35,12 @@ def test_match_crime_kanji_chome():
 def test_match_crime_oaza():
     from landbatch.estat import match_crime
     assert match_crime(["茅野市大字豊平", "諏訪市上諏訪"], {"茅野市豊平": 3, "諏訪市大字上諏訪": 1}) == [3, 1]
+
+
+def test_spread_unmatched_prefix():
+    from landbatch.estat import match_crime, spread_unmatched
+    names = ["伊那市西箕輪大泉新田", "伊那市西箕輪羽広", "茅野市ちの", "伊那市高遠町"]
+    crime = {"伊那市西箕輪": 4, "茅野市ちの横内": 2, "伊那市高遠町": 1, "松本市中央": 9}
+    counts, left = spread_unmatched(names, match_crime(names, crime), crime, [300, 100, 50, 10])
+    assert counts == [3.0, 1.0, 2.0, 1.0]
+    assert left == ["松本市中央"]

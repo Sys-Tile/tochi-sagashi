@@ -410,7 +410,9 @@ def build(pref: str, code: str, cache: Path, log, use_portal: bool = True, osm_p
                 stats["crime_csv_total_in_muni"] = sum(v for k, v in crime.items() if E.nfkc(k).startswith(name))
                 stats["crime_matched_total_in_muni"] = int(sum(c for c, a in zip(counts, acity) if c and a == code))
                 if pref in ABSENT_IS_ZERO:
-                    counts = [0 if c is None else c for c in counts]
+                    counts, left = E.spread_unmatched(anames, counts, crime, ajinko)
+                    stats["crime_assigned_total_in_muni"] = round(sum(c for c, a in zip(counts, acity) if a == code), 1)
+                    stats["crime_unassigned_examples"] = [k for k in left if E.nfkc(k).startswith(name)][:15]
             # 水面（川・池）は犯罪 0 件の区域として扱う
             counts = [0 if w else c for c, w in zip(counts, awater)]
             matched = np.array([c is not None for c in counts])
@@ -483,7 +485,7 @@ def build(pref: str, code: str, cache: Path, log, use_portal: bool = True, osm_p
             stats["crime"]["crime_1k_extrapolated"] = int(((frac < 0.99) & ~missing).sum())
             stats["crime"]["low_pop_towns_in_muni"] = int((mine & (ajinko < MIN_TOWN_POP)).sum())
             area_list = [{"id": int(i + 1), "name": anames[i].removeprefix(name), "kind": "水面" if awater[i] else "町丁・字等",
-                          "crime": None if np.isnan(cnt[i]) else int(cnt[i]), "pop": int(ajinko[i]),
+                          "crime": None if np.isnan(cnt[i]) else round(float(cnt[i]), 1), "pop": int(ajinko[i]),
                           "crime_rate": None if np.isnan(rate[i]) else round(float(rate[i]), 1)}
                          for i in sorted(set((town[has] - 1).tolist()))]
             # id は町丁目の通し番号（town の値 - 1 が配列の位置）。使う町丁目だけを書き出す

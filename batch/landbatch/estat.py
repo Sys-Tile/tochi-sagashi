@@ -205,13 +205,41 @@ def kanji_num(k: str) -> int:
     return d.get(a, 1) * 10 + d.get(b, 0)
 
 
+def _norm_town(s):
+    s = nfkc(s).replace("ヶ", "ケ").replace("ケ", "ケ").replace("之", "の")
+    s = re.sub(r"\s", "", s)
+    s = re.sub(r"(?<=[市町村区])大?字", "", s)  # 「大字」「字」の有無をそろえる
+    return re.sub(r"([一二三四五六七八九十]+)丁目", lambda m: f"{kanji_num(m.group(1))}丁目", s)
+
+
 def match_crime(names: list[str], crime: dict[str, int]):
     """町丁目名 → 件数。表記ゆれ（丁目の有無など）を正規化して照合。見つからなければ None。"""
-    def norm(s):
-        s = nfkc(s).replace("ヶ", "ケ").replace("之", "の")
-        s = re.sub(r"\s", "", s)
-        s = re.sub(r"(?<=[市町村区])大?字", "", s)  # 「大字」「字」の有無をそろえる
-        return re.sub(r"([一二三四五六七八九十]+)丁目", lambda m: f"{kanji_num(m.group(1))}丁目", s)
+    table = {_norm_town(k): v for k, v in crime.items()}
+    return [table.get(_norm_town(n)) for n in names]
 
-    table = {norm(k): v for k, v in crime.items()}
-    return [table.get(norm(n)) for n in names]
+
+def spread_unmatched(names: list[str], counts: list, crime: dict[str, int], weights) -> tuple[list, list[str]]:
+    """完全一致しなかった犯罪データの地名を、名前の前方一致で町丁目に割り振る（人口で按分）。
+    例: データ側「伊那市西箕輪」→ 境界側「伊那市西箕輪大泉新田」「伊那市西箕輪羽広」…。
+    データ側の方が細かい場合（「茅野市ちの横内」→ 境界側「茅野市ちの」）も拾う。
+    戻り値: (件数, 割り振れなかった地名)"""
+    nn = [_norm_town(n) for n in names]
+    known = set(nn)
+    out = [0.0 if c is None else float(c) for c in counts]
+    left = []
+    for k, v in crime.items():
+        kk = _norm_town(k)
+        if kk in known:
+            continue
+        cand = [i for i, n in enumerate(nn) if n.startswith(kk) and n != kk]
+        if not cand:
+            # データ側の方が細かい: いちばん長く一致する町丁目へ
+            best = max((i for i, n in enumerate(nn) if kk.startswith(n) and len(n) >= 4), key=lambda i: len(nn[i]), default=None)
+            cand = [best] if best is not None else []
+        if not cand:
+            left.append(k)
+            continue
+        w = np.array([max(float(weights[i]), 1.0) for i in cand])
+        for i, share in zip(cand, w / w.sum()):
+            out[i] += v * share
+    return out, left
