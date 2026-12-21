@@ -222,6 +222,8 @@ def read(path: Path, bbox=None, columns=None, where=None):
     import pyogrio
     import shapely
 
+    # 国土数値情報の GeoJSON には、1つの地物が既定の上限（200MB）を超えるものがある（例: A31a の大河川の浸水域）
+    pyogrio.set_gdal_config_options({"OGR_GEOJSON_MAX_OBJ_SIZE": 0})
     meta, _, geom, fields = pyogrio.raw.read(path, bbox=bbox, columns=columns, where=where, encoding=_encoding(path))
     return shapely.from_wkb(geom), dict(zip(meta["fields"], fields))
 
