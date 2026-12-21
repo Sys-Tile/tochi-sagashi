@@ -5,6 +5,8 @@ import { fmt } from './format'
 import { HAZARD_LAYERS, MapView } from './MapView'
 import { About, Terms } from './Pages'
 import { decodeState, encodeState } from './query'
+import { MuniPicker } from './MuniPicker'
+import { areaOf, defaultQueryFor, sameQuery } from './regions'
 import type { Manifest, Query } from './types'
 
 const DATA = `${import.meta.env.BASE_URL}data`
@@ -13,6 +15,24 @@ const LIMIT = 200
 
 type Sheet = 'munis' | 'cond' | 'list' | 'detail' | null
 interface Result { ms: number; total: number; count: number; fullCount: number; excluded: number; condCount: number; geojson: GeoJSON.FeatureCollection; top: Row[] }
+
+// 一覧で同じ町丁目が続かないよう、町丁目ごとに最上位の1か所だけを出し、残りは件数で示す
+function groupByTown(rows: Row[]): { r: Row; more: number }[] {
+  const out: { r: Row; more: number }[] = []
+  const at = new Map<string, number>()
+  for (const r of rows) {
+    const k = `${r.muni}:${r.values.town ?? ''}`
+    const i = r.values.town ? at.get(k) : undefined
+    if (i === undefined) { at.set(k, out.length); out.push({ r, more: 0 }) } else out[i].more++
+  }
+  return out
+}
+
+// 選んだ市区町村の表示（多いときは「ほかN」にまとめる）
+function munisLabel(names: string[]) {
+  if (!names.length) return '市区町村を選ぶ'
+  return names.length <= 2 ? names.join('・') : `${names.slice(0, 2).join('・')} ほか${names.length - 2}`
+}
 
 function usePage() {
   const [h, setH] = useState(location.hash)
@@ -48,6 +68,8 @@ export default function App() {
           setQuery(q => ({ ...q, groups: q.groups.map(g => ({ ...g, conds: g.conds.map(c => c.key === 'walk_station' ? { ...c, key: 'station_m', value: 800 } : c) })),
             sort: q.sort.map(k => k.key === 'walk_station' ? { ...k, key: 'station_m' } : k) }))
         }
+        // URL に条件が無く、長野だけが選ばれていれば長野向けの初期条件にする
+        if (!new URLSearchParams(location.search).get('q') && areaOf(m.munis.filter(x => init.munis.includes(x.code))) === 'rural') setQuery(defaultQueryFor('rural'))
         setManifest(m); w.postMessage({ type: 'init', base: new URL(DATA, location.href).href, manifest: m }) })
       .catch(e => setError(`データ一覧を読み込めませんでした（${e.message}）`))
     w.onmessage = e => {
@@ -88,6 +110,16 @@ export default function App() {
     return () => clearTimeout(t)
   }, [query, loaded, key])
 
+  // 東京と長野で初期条件を変える（条件を自分で変えていたら、そのまま残す）
+  const changeMunis = (next: string[]) => {
+    if (manifest) {
+      const before = areaOf(manifest.munis.filter(m => munis.includes(m.code)))
+      const after = areaOf(manifest.munis.filter(m => next.includes(m.code)))
+      if (before !== after && sameQuery(query, defaultQueryFor(before))) setQuery(defaultQueryFor(after))
+    }
+    setMunis(next)
+  }
+
   const pick = (index: number) => {
     const fromTop = result?.top.find(r => r.index === index)
     setRow(fromTop ?? null)
@@ -101,8 +133,9 @@ export default function App() {
   if (page === '#terms') return <Terms />
 
   const byKey = Object.fromEntries(manifest.columns.map(c => [c.key, c]))
-  const prefs = [...new Set(manifest.munis.map(m => m.pref))]
   const sortCol = query.sort[0]?.key
+  // 並べ替えの2番目のキー（1番目がスコアのとき）も一覧に出す。例: 長野の初期条件の「スーパーまで徒歩」
+  const sub = sortCol === '_score' ? query.sort[1]?.key : undefined
 
   return (
     <div className="app">
@@ -110,7 +143,7 @@ export default function App() {
         <strong className="brand">土地探し</strong>
         {manifest.demo && <span className="demo" title="値はすべて架空です">デモデータ</span>}
         <button type="button" onClick={() => setSheet(sheet === 'munis' ? null : 'munis')}>
-          {munis.length ? manifest.munis.filter(m => munis.includes(m.code)).map(m => m.name).join('・') : '市区町村を選ぶ'}
+          {munisLabel(manifest.munis.filter(m => munis.includes(m.code)).map(m => m.name))}
         </button>
         <select aria-label="ハザードマップを重ねる" value={hazard ?? ''} onChange={e => setHazard(e.target.value || null)}>
           <option value="">ハザード表示なし</option>
@@ -133,23 +166,9 @@ export default function App() {
         <section className={`sheet ${sheet === 'list' ? 'half' : 'full'}`} aria-label="パネル">
           <button type="button" className="close" aria-label="閉じる" onClick={() => setSheet(null)}>×</button>
           {sheet === 'munis' && (
-            <div>
-              <h2>市区町村を選ぶ</h2>
-              <p className="small">複数選べます（合計5万メッシュまで）。選択中: {selectedRows.toLocaleString()} メッシュ</p>
-              {selectedRows > MAX_ROWS && <p className="warn">5万メッシュを超えています。選ぶ数を減らしてください。</p>}
-              {prefs.map(p => (
-                <fieldset key={p} className="group"><legend>{p}</legend>
-                  {manifest.munis.filter(m => m.pref === p).map(m => (
-                    <label key={m.code} className="check">
-                      <input type="checkbox" checked={munis.includes(m.code)} onChange={e => setMunis(e.target.checked ? [...munis, m.code] : munis.filter(c => c !== m.code))} />
-                      {m.name} <span className="small">{m.rows.toLocaleString()}メッシュ・{Math.round(m.bytes / 1024)}KB</span>
-                    </label>
-                  ))}
-                </fieldset>
-              ))}
-              {munis.length > 0 && loaded !== key && selectedRows <= MAX_ROWS && <p className="small">読み込み中… {Math.round(progress / 1024)}KB</p>}
-              <button type="button" disabled={!munis.length || selectedRows > MAX_ROWS} onClick={() => setSheet('list')}>この範囲で探す</button>
-            </div>
+            <MuniPicker manifest={manifest} munis={munis} onChange={changeMunis} max={MAX_ROWS} selectedRows={selectedRows}
+              loading={munis.length > 0 && loaded !== key && selectedRows <= MAX_ROWS ? progress : null}
+              onSearch={() => setSheet('list')} />
           )}
           {sheet === 'cond' && <CondBuilder manifest={manifest} query={query} onChange={setQuery} />}
           {sheet === 'list' && (
@@ -159,20 +178,22 @@ export default function App() {
                   <p><strong>{result.fullCount.toLocaleString()}</strong> 件が全条件に一致{query.near ? `（惜しい場所 ${(result.count - result.fullCount).toLocaleString()} 件を含め ${result.count.toLocaleString()} 件）` : ''}
                     <span className="small"> ／ 対象 {result.total.toLocaleString()} メッシュ・除外 {result.excluded.toLocaleString()}・{result.ms.toFixed(0)}ms</span></p>
                   <ol className="list">
-                    {result.top.map(r => (
+                    {groupByTown(result.top).map(({ r, more }) => (
                       <li key={r.index}>
                         <button type="button" onClick={() => { const c = r.values.mesh; pick(r.index); import('./mesh').then(({ meshBounds }) => setFocus({ bbox: meshBounds(c), key: String(r.index) })) }}>
                           <span className="nm">{extra[r.muni]?.area?.find((a: any) => a.id === r.values.town)?.name ?? manifest.munis.find(m => m.code === r.muni)?.name}{!r.full && <em> 惜しい</em>}</span>
                           <span className="kv">{extra[r.muni]?.poi?.stations?.find((x: any) => x.id === r.values.station)?.name ?? '最寄駅'}{r.values.walk_station !== byKey.walk_station?.nodata
                             ? ` 徒歩 ${fmt(byKey.walk_station, r.values.walk_station)}` : ` 直線 ${fmt(byKey.station_m, r.values.station_m)}`}</span>
+                          {sub && sub !== 'walk_station' && byKey[sub] && <span className="kv">{byKey[sub].label} {fmt(byKey[sub], r.values[sub])}</span>}
                           <span className="kv">スコア {r.score}</span>
-                          <span className="kv">一致 {r.matches}/{result.condCount}</span>
+                          {more > 0 && <span className="kv">同じ町丁目にあと{more}か所</span>}
+                          {!r.full && <span className="kv">条件 {r.matches}/{result.condCount} 一致</span>}
                           {sortCol && byKey[sortCol] && sortCol !== 'walk_station' && <span className="kv">{byKey[sortCol].label} {fmt(byKey[sortCol], r.values[sortCol])}</span>}
                         </button>
                       </li>
                     ))}
                   </ol>
-                  {result.count > LIMIT && <p className="small">上位{LIMIT}件を表示しています。地図にはすべて表示しています。</p>}
+                  {result.count > LIMIT && <p className="small">上位{LIMIT}か所を、町丁目ごとにまとめて表示しています。地図にはすべて表示しています。</p>}
                 </>
               )}
             </div>

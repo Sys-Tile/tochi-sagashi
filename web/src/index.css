@@ -57,3 +57,8 @@ h2{font-size:20px;margin:4px 0 8px}h3{font-size:16px;margin:18px 0 6px}
 }
 @media print{.top,.tabs,.map,.legal,.close{display:none}.sheet{position:static;box-shadow:none}}
 .errbar{position:absolute;top:60px;left:8px;right:8px;z-index:5;background:var(--panel);padding:8px;border-radius:8px}
+.group summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pickbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}
+.pickbar input[type=search]{flex:1 1 220px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-size:16px}
+button.sub{min-height:40px;font-size:14px}
+button.go{width:100%;margin-top:8px;background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700}
