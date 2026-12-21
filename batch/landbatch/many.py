@@ -34,7 +34,6 @@ def municipalities(pref: str, cache: Path, log=print) -> list[dict]:
     z = ksj.fetch("N03", pref, cache, session=s, log=log)
     g, f = ksj.read(ksj.vector_files(ksj.extract(z[0]))[0])
     codes = np.asarray(f["N03_007"])
-    names = np.asarray(f["N03_004"])
     lim = EXCLUDE_FROM.get(pref)
     out = {}
     for c in sorted({c for c in codes if c}):
@@ -44,7 +43,7 @@ def municipalities(pref: str, cache: Path, log=print) -> list[dict]:
         area = shapely.union_all(g[sel])
         lat = area.centroid.y
         km2 = shapely.area(area) * (111.32 * np.cos(np.radians(lat))) * 110.95
-        out[c] = {"code": c, "name": next(n for n in names[sel] if n), "approx_meshes": int(km2 * 100),
+        out[c] = {"code": c, "name": ksj.muni_name(f, sel), "approx_meshes": int(km2 * 100),
                   "bbox": [round(v, 5) for v in area.bounds]}
     return list(out.values())
 
@@ -110,6 +109,11 @@ def cmd_build(a):
             traceback.print_exc()
             failed.append(code)
         print("::endgroup::", flush=True)
+        # 最初の2つが続けて失敗したら、共通の原因（データの形式変更など）とみなして止める。
+        # 残りも同じ理由で失敗し、実行時間だけを使ってしまうため
+        if len(failed) >= 2 and failed == a.codes.split(",")[:len(failed)]:
+            print(f"::error::最初の {len(failed)} 市区町村が続けて失敗したので、この組の判定を止めます")
+            sys.exit(1)
     if failed:
         print(f"::warning::判定に失敗した市区町村: {','.join(failed)}")
     # 1つでも成功していれば次へ進む（失敗分は前の版にも載らないので、報告で分かるようにする）

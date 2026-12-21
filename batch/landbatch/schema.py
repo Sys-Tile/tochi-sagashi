@@ -141,7 +141,7 @@ SOURCES = {
     "ksj_L03b": "国土数値情報（土地利用細分メッシュ L03-b）",
     "ksj_rail": "国土数値情報（鉄道データ N02）",
     "police": "警視庁 区市町村の町丁別、罪種別及び手口別認知件数",
-    "police_nagano": "長野県警察 犯罪オープンデータ（街頭犯罪7種）",
+    "police_nagano": "長野県警察・埼玉県警察・神奈川県警察 犯罪オープンデータ（街頭犯罪7種）",
     "estat_mesh": "総務省統計局 国勢調査 地域メッシュ統計（e-Stat）",
     "osm": "© OpenStreetMap contributors（ODbL 1.0）",
 }

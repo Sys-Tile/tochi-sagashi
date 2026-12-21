@@ -1,14 +1,31 @@
 # 毎月の自動更新: 東京都→長野県の順にデータを取り直して判定し、main に積む。
+# 埼玉県・神奈川県は3か月に1回（1・4・7・10月）、続けて神奈川県→埼玉県の順に判定する。
 # main への push を Cloudflare Workers Builds が拾って、公開ページまで更新される。
-# 目安の実行時間（GitHub Actions の分数）: 東京 約210〜360分 + 長野 約30〜90分（無料枠は月2,000分）
+# 目安の実行時間（GitHub Actions の分数）: 東京 約210〜360分 + 長野 約30〜90分、
+#   1・4・7・10月はさらに 神奈川 約200〜320分 + 埼玉 約330〜520分（無料枠は月2,000分）
 name: monthly-batch
 on:
   schedule:
     - cron: '0 18 1 * *'  # 毎月2日 3:00（日本時間）
   workflow_dispatch:
+    inputs:
+      quarterly: { description: '埼玉県・神奈川県も判定する', type: boolean, default: false }
 permissions:
   contents: write
 jobs:
+  when:
+    runs-on: ubuntu-latest
+    outputs:
+      quarter: ${{ steps.q.outputs.quarter }}
+    steps:
+      - id: q
+        run: |
+          M=$(TZ=Asia/Tokyo date +%-m)
+          if [ "${{ inputs.quarterly }}" = "true" ] || { [ "${{ github.event_name }}" = "schedule" ] && [ $((M % 3)) -eq 1 ]; }; then
+            echo "quarter=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "quarter=false" >> "$GITHUB_OUTPUT"
+          fi
   tokyo:
     uses: ./.github/workflows/build-pref.yml
     with: { pref: '13', publish: true }
@@ -17,3 +34,13 @@ jobs:
     if: ${{ !cancelled() }}
     uses: ./.github/workflows/build-pref.yml
     with: { pref: '20', only: '諏訪市,茅野市,原村,富士見町,伊那市', publish: true }
+  kanagawa:
+    needs: [when, nagano]
+    if: ${{ !cancelled() && needs.when.outputs.quarter == 'true' }}
+    uses: ./.github/workflows/build-pref.yml
+    with: { pref: '14', publish: true }
+  saitama:
+    needs: [when, kanagawa]
+    if: ${{ !cancelled() && needs.when.outputs.quarter == 'true' }}
+    uses: ./.github/workflows/build-pref.yml
+    with: { pref: '11', publish: true }

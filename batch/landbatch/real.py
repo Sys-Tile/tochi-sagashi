@@ -23,20 +23,23 @@ from .export import Muni, write_release
 from .judge import cell_boxes
 from .layers import depth_rank
 
-PREF_NAMES = {"13": "東京都", "20": "長野県"}
+PREF_NAMES = {"11": "埼玉県", "13": "東京都", "14": "神奈川県", "20": "長野県"}
 # 河川単位のデータは、川を管理する側の都県のファイルに入っていることがあるため、隣の県も読む
-NEIGHBORS = {"13": ["11", "14", "19"], "20": ["19"]}
+NEIGHBORS = {"13": ["11", "14", "19"], "20": ["19"], "11": ["08", "09", "10", "12", "13"], "14": ["13", "19", "22"]}
 MIN_TOWN_POP = 100     # これ未満の町丁目は人口千人あたり件数を出さない
 MIN_CRIME_COVER = 0.75  # 1km円のうち都内・海（犯罪件数の分かる範囲）がこれ未満ならデータなし
-LAND_NEIGHBORS = {"13": ["11", "12", "14", "19"], "20": ["10", "15", "16", "19", "21", "22", "23"]}
+LAND_NEIGHBORS = {"13": ["11", "12", "14", "19"], "20": ["10", "15", "16", "19", "21", "22", "23"],
+                  "11": ["08", "09", "10", "12", "13", "19", "20"], "14": ["12", "13", "19", "22"]}
 # 住める土地だけを判定する県（国土数値情報 L03-b 土地利用細分メッシュで、森林・荒地・水面などを除く）
-HABITABLE_ONLY = {"20"}
+HABITABLE_ONLY = {"11", "14", "20"}
 NOT_HABITABLE = {"0500", "0600", "1100", "1400", "1500", "1600"}  # 森林 荒地 河川湖沼 海浜 海水域 ゴルフ場
 # 犯罪データ: 県ごとの読み込み方と、書き込む列
 CRIME_SPEC = {"13": ("load_crime", "crime_1k", "crime_rate"),
-              "20": ("load_crime_nagano", "street_crime_1k", "street_crime_rate")}
+              "20": ("load_crime_nagano", "street_crime_1k", "street_crime_rate"),
+              "11": ("load_street_crime", "street_crime_1k", "street_crime_rate"),
+              "14": ("load_street_crime", "street_crime_1k", "street_crime_rate")}
 # 1件1行のデータ（長野県警）は、発生の無かった町丁目が載らない。載っていない町丁目は 0 件とみなす
-ABSENT_IS_ZERO = {"20"}  # 陸で接する（または川・湾をはさむ）県
+ABSENT_IS_ZERO = {"11", "14", "20"}  # 陸で接する（または川・湾をはさむ）県
 # 国土数値情報 A29 用途地域コード → schema の zoning 値
 A29_ZONING = {1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 7, 21: 8, 8: 9, 9: 10, 10: 11, 11: 12, 12: 13}
 # 国土数値情報 L03-b 土地利用種別 → schema の landuse 値（1河川湖沼 2道路 3鉄道 4海水域）
@@ -130,7 +133,7 @@ def build(pref: str, code: str, cache: Path, log, use_portal: bool = True, osm_p
     g, f = ksj.read(n03)
     sel = np.asarray(f["N03_007"]) == code
     area = shapely.union_all(g[sel])
-    name = next(v for v in np.asarray(f["N03_004"])[sel] if v)
+    name = ksj.muni_name(f, sel)
     w, so, e, no = area.bounds
     codes = np.array(list(M.cells_in_bbox(so, w, no, e)), dtype=np.float64)
     centers = np.array([M.cell(int(c)).center for c in codes])
@@ -400,7 +403,8 @@ def build(pref: str, code: str, cache: Path, log, use_portal: bool = True, osm_p
             crime, cyear, ccols = {}, None, []
             if loader:
                 try:
-                    crime, cyear, ccols = getattr(E, loader)(s, cache.parent, log)
+                    fn = getattr(E, loader)
+                    crime, cyear, ccols = fn(s, cache.parent, pref, log) if loader == "load_street_crime" else fn(s, cache.parent, log)
                     crime_ok = True
                 except Exception as ex:
                     log(f"犯罪データの読み込みに失敗: {ex!r}")

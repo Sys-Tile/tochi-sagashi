@@ -222,5 +222,23 @@ def read(path: Path, bbox=None, columns=None, where=None):
     import pyogrio
     import shapely
 
+    # 国土数値情報の GeoJSON には、1つの地物が既定の上限（200MB）を超えるものがある（例: A31a の大河川の浸水域）
+    pyogrio.set_gdal_config_options({"OGR_GEOJSON_MAX_OBJ_SIZE": 0})
     meta, _, geom, fields = pyogrio.raw.read(path, bbox=bbox, columns=columns, where=where, encoding=_encoding(path))
     return shapely.from_wkb(geom), dict(zip(meta["fields"], fields))
+
+
+def muni_name(f, sel) -> str:
+    """N03 の市区町村名。政令市の区は「横浜市中区」のように市の名前を付ける（中区・南区などが重なるため）。
+    新しい N03 は N03_004=横浜市・N03_005=中区、古い N03 は N03_003=横浜市・N03_004=中区"""
+    import numpy as np
+
+    def first(key):
+        if key not in f:
+            return ""
+        return next((v for v in np.asarray(f[key], dtype=object)[sel] if v), "") or ""
+
+    n3, n4, n5 = first("N03_003"), first("N03_004"), first("N03_005")
+    if n5 and n4.endswith("市"):
+        return n4 + n5
+    return n3 + n4 if n3.endswith("市") and n4.endswith("区") else n4

@@ -162,24 +162,51 @@ def load_crime(session, cache: Path, log=print):
     return out, year_key(url), [head[i] for i in use]
 
 
-NAGANO_CRIME_PAGE = "https://www.pref.nagano.lg.jp/police/toukei/hanzai/opendata.html"
+# 県警の犯罪オープンデータ（警察庁の様式。街頭犯罪7種、1件1行）
+# 出典: 警察庁 犯罪オープンデータ リンク集 https://www.npa.go.jp/toukei/seianki/hanzaiopendatalink.html
+STREET_CRIME = {
+    "20": ("長野県警", "nagano", "https://www.pref.nagano.lg.jp/police/toukei/hanzai/opendata.html"),
+    "11": ("埼玉県警", "saitama", "https://www.police.pref.saitama.lg.jp/c0011/kurashi/0pendata2019/opendate-2019.html"),
+    "14": ("神奈川県警", "kanagawa", "https://www.police.pref.kanagawa.jp/tokei/hanzai_tokei/mesd0145.html"),
+}
+NAGANO_CRIME_PAGE = STREET_CRIME["20"][2]
 
 
-def load_crime_nagano(session, cache: Path, log=print):
-    """長野県警 犯罪オープンデータ（街頭犯罪7種、1件1行）を {市区町村名+町丁目: 件数} に集計する"""
+def _street_crime_links(session, page: str, prefix: str):
+    """[(CSVのURL, 年)]。CSV が年ごとの別ページにある県（埼玉）は、確定した最新年のページまでたどる"""
     import datetime
 
-    html = session.get(NAGANO_CRIME_PAGE, timeout=60, headers=UA).text
-    links = re.findall(r'href="([^"]*nagano_(\d{4})[a-z]+\.csv)"', html)
+    html = session.get(page, timeout=60, headers=UA).text
+    pat = rf'href="([^"]*{prefix}_(\d{{4}})[a-z]+\.csv)"'
+    links = [(urljoin(page, u), int(y)) for u, y in re.findall(pat, html)]
+    if links:
+        return links
+    subs = sorted({(urljoin(page, u), int(y)) for u, y in re.findall(r'href="([^"]*open\w*?-?(\d{4})\.html)"', html)
+                   if int(y) < datetime.date.today().year}, key=lambda t: t[1])
+    for sub, _ in reversed(subs):
+        h = session.get(sub, timeout=60, headers=UA).text
+        got = [(urljoin(sub, u), int(y)) for u, y in re.findall(pat, h)]
+        if got:
+            return got
+    return []
+
+
+def load_street_crime(session, cache: Path, pref: str, log=print):
+    """県警 犯罪オープンデータ（街頭犯罪7種、1件1行）を {市区町村名+町丁目: 件数} に集計する"""
+    import datetime
+
+    label, prefix, page = STREET_CRIME[pref]
+    links = _street_crime_links(session, page, prefix)
     if not links:
-        raise FileNotFoundError("長野県警のページに CSV が見つかりません")
-    years = sorted({int(y) for _, y in links if int(y) < datetime.date.today().year})
+        raise FileNotFoundError(f"{label}のページに CSV が見つかりません")
+    # 今年のファイルは年の途中までなので、確定した前年までの最新を使う
+    years = sorted({y for _, y in links if y < datetime.date.today().year})
     year = years[-1]
-    urls = [urljoin(NAGANO_CRIME_PAGE, u) for u, y in links if int(y) == year]
+    urls = [u for u, y in links if y == year]
     out: dict[str, int] = {}
     kinds = []
     for url in urls:
-        p = _get(session, url, cache / "crime-nagano" / url.rsplit("/", 1)[-1])
+        p = _get(session, url, cache / f"crime-{prefix}" / url.rsplit("/", 1)[-1])
         rows = list(csv.reader(io.StringIO(_decode(p.read_bytes()))))
         head = [nfkc(h) for h in rows[0]]
         ci = next(i for i, h in enumerate(head) if h.startswith("市区町村") and "コード" not in h)
@@ -192,9 +219,13 @@ def load_crime_nagano(session, cache: Path, log=print):
             out[key] = out.get(key, 0) + 1
             n += 1
         kinds.append(f"{url.rsplit('/', 1)[-1]} {n}件")
-        log(f"長野県警 {url.rsplit('/', 1)[-1]}: {n:,} 件、列 {head[ci]} / {head[ti]}")
-    log(f"長野県警の町丁目名の例: {list(out)[:8]}")
+        log(f"{label} {url.rsplit('/', 1)[-1]}: {n:,} 件、列 {head[ci]} / {head[ti]}")
+    log(f"{label}の町丁目名の例: {list(out)[:8]}")
     return out, year, kinds
+
+
+def load_crime_nagano(session, cache: Path, log=print):
+    return load_street_crime(session, cache, "20", log)
 
 
 def kanji_num(k: str) -> int:
