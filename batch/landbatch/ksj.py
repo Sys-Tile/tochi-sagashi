@@ -227,9 +227,16 @@ def read(path: Path, bbox=None, columns=None, where=None):
 
 
 def muni_name(f, sel) -> str:
-    """N03 の市区町村名。政令市の区は「横浜市中区」のように市の名前を付ける（中区・南区などが重なるため）"""
+    """N03 の市区町村名。政令市の区は「横浜市中区」のように市の名前を付ける（中区・南区などが重なるため）。
+    新しい N03 は N03_004=横浜市・N03_005=中区、古い N03 は N03_003=横浜市・N03_004=中区"""
     import numpy as np
 
-    n4 = next((v for v in np.asarray(f["N03_004"])[sel] if v), "")
-    n3 = next((v for v in np.asarray(f.get("N03_003", [None] * len(sel)), dtype=object)[sel] if v), "") or ""
+    def first(key):
+        if key not in f:
+            return ""
+        return next((v for v in np.asarray(f[key], dtype=object)[sel] if v), "") or ""
+
+    n3, n4, n5 = first("N03_003"), first("N03_004"), first("N03_005")
+    if n5 and n4.endswith("市"):
+        return n4 + n5
     return n3 + n4 if n3.endswith("市") and n4.endswith("区") else n4

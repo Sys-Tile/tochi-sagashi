@@ -22,6 +22,10 @@ def test_muni_name_designated_city_ward():
     assert ksj.muni_name(f, np.array([True, True, False, False])) == "横浜市中区"
     assert ksj.muni_name(f, np.array([False, False, True, False])) == "世田谷区"
     assert ksj.muni_name(f, np.array([False, False, False, True])) == "原村"
+    g = {"N03_003": np.array(["", "南秦野郡"], dtype=object), "N03_004": np.array(["横浜市", "原村"], dtype=object),
+         "N03_005": np.array(["中区", ""], dtype=object)}
+    assert ksj.muni_name(g, np.array([True, False])) == "横浜市中区"
+    assert ksj.muni_name(g, np.array([False, True])) == "原村"
 
 
 def test_street_crime_links_follow_year_page():
