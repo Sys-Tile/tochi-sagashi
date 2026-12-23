@@ -2,16 +2,15 @@
 
   # 対象の市区町村コードを n 組に分けて JSON で出す（Actions の matrix 用）
   python -m landbatch.many list --pref 13 --groups 4
-  # 1組ぶんを判定し、市区町村ごとに out/{code}.pkl と reports/{code}.md を書く
+  # 1組ぶんを判定し、市区町村ごとに out/{code}.npz・{code}.json と reports/{code}.md を書く
   python -m landbatch.many build --pref 13 --codes 13101,13102 --osm-src raw/osm/kanto-latest.osm.pbf --out parts
-  # 判定済みの .pkl を集めて1つの版として書き出す
+  # 判定済みの結果を集めて1つの版として書き出す
   python -m landbatch.many release --parts parts --out ../web/public/data --osm-date 2026-12-01
 """
 from __future__ import annotations
 
 import argparse
 import json
-import pickle
 import subprocess
 import sys
 import time
@@ -23,6 +22,7 @@ import shapely
 
 from . import ksj
 from . import real as R
+from .export import Muni
 
 # v1 では島しょ部（大島町〜小笠原村、コード 13360 以降）を対象外にする
 EXCLUDE_FROM = {"13": 13360}
@@ -65,6 +65,32 @@ def extract_osm(src: Path, bbox, dst: Path):
                    stdout=subprocess.DEVNULL)
 
 
+def _plain(v):
+    """json にできない numpy の値を Python の値にする"""
+    if isinstance(v, np.generic):
+        return v.item()
+    if isinstance(v, np.ndarray):
+        return v.tolist()
+    raise TypeError(type(v))
+
+
+def save_part(out: Path, muni: Muni, stats: dict):
+    """1市区町村の判定結果を書く。読むだけでコードが動く pickle は使わず、数値の配列と JSON に分ける"""
+    np.savez_compressed(out / f"{muni.code}.npz", **muni.columns)
+    meta = {"code": muni.code, "name": muni.name, "pref": muni.pref, "area": muni.area, "poi": muni.poi, "stats": stats}
+    (out / f"{muni.code}.json").write_text(json.dumps(meta, ensure_ascii=False, default=_plain), encoding="utf-8")
+
+
+def load_part(path: Path) -> tuple[Muni, dict]:
+    meta = json.loads(path.with_suffix(".json").read_text(encoding="utf-8"))
+    code = ksj.muni_code(meta["code"])
+    if code != path.stem:
+        raise ValueError(f"{path.name}: 中身の市区町村コードが {code} です")
+    with np.load(path, allow_pickle=False) as z:
+        cols = {k: z[k] for k in z.files}
+    return Muni(code, meta["name"], meta["pref"], cols, meta["area"], meta["poi"]), meta["stats"]
+
+
 def cmd_list(a):
     ms = municipalities(a.pref, Path(a.cache), log=lambda *x: print(*x, file=sys.stderr))
     if a.only:
@@ -99,8 +125,7 @@ def cmd_build(a):
                 extract_osm(Path(a.osm_src), info[code]["bbox"], osm)
             muni, stats = R.build(a.pref, code, Path(a.cache), lambda *x: print(*x, flush=True), osm_pbf=osm)
             stats["seconds"] = round(time.time() - t0)
-            with open(out / f"{code}.pkl", "wb") as fh:
-                pickle.dump((muni, stats), fh)
+            save_part(out, muni, stats)
             (rep / f"{code}.md").write_text(R.report(muni, stats), encoding="utf-8")
             if osm:
                 osm.unlink(missing_ok=True)
@@ -121,11 +146,10 @@ def cmd_build(a):
 
 
 def cmd_release(a):
-    parts = sorted(Path(a.parts).rglob("*.pkl"))
+    parts = sorted(Path(a.parts).rglob("*.npz"))
     munis, stats = [], []
     for p in parts:
-        with open(p, "rb") as fh:
-            m, st = pickle.load(fh)
+        m, st = load_part(p)
         if m.code.endswith("000"):  # 所属未定地は市区町村ではないので載せない
             continue
         munis.append(m)
@@ -156,14 +180,14 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(required=True)
     p = sub.add_parser("list")
-    p.add_argument("--pref", default="13")
+    p.add_argument("--pref", type=ksj.pref_code, default="13")
     p.add_argument("--cache", default="raw/ksj")
     p.add_argument("--groups", type=int, default=4)
     p.add_argument("--only", default="", help="カンマ区切りで市区町村コードを絞る（試験用）")
     p.set_defaults(fn=cmd_list)
     p = sub.add_parser("build")
-    p.add_argument("--pref", default="13")
-    p.add_argument("--codes", required=True)
+    p.add_argument("--pref", type=ksj.pref_code, default="13")
+    p.add_argument("--codes", type=ksj.muni_codes, required=True)
     p.add_argument("--cache", default="raw/ksj")
     p.add_argument("--osm-src", default=None)
     p.add_argument("--out", required=True)

@@ -4,7 +4,7 @@ import { Detail, type Row } from './Detail'
 import { fmt } from './format'
 import { HAZARD_LAYERS, MapView } from './MapView'
 import { About, Terms } from './Pages'
-import { decodeState, encodeState } from './query'
+import { decodeState, encodeState, fitQuery } from './query'
 import { MuniPicker } from './MuniPicker'
 import { areaOf, defaultQueryFor, sameQuery } from './regions'
 import type { Manifest, Query } from './types'
@@ -63,6 +63,9 @@ export default function App() {
     fetch(`${DATA}/manifest.json`, { cache: 'no-cache' })
       .then(r => { if (!r.ok) throw new Error(String(r.status)); return r.json() })
       .then((m: Manifest) => {
+        // 共有URLの条件と市区町村を、実際にあるものだけにする
+        setQuery(q => fitQuery(q, m))
+        setMunis(ms => ms.filter(c => m.munis.some(x => x.code === c)))
         // 徒歩分（OSM）がまだ入っていないデータでは、既定の条件を直線距離に置き換える
         if (!new URLSearchParams(location.search).get('q') && m.munis.every(x => (x.nodata?.walk_station ?? 0) > 0.99)) {
           setQuery(q => ({ ...q, groups: q.groups.map(g => ({ ...g, conds: g.conds.map(c => c.key === 'walk_station' ? { ...c, key: 'station_m', value: 800 } : c) })),

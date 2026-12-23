@@ -9,11 +9,13 @@
 from __future__ import annotations
 
 import re
+import shutil
+import tempfile
 import time
 import zipfile
 from dataclasses import dataclass
 from pathlib import Path
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlsplit
 
 BASE = "https://nlftp.mlit.go.jp/ksj/"
 UA = {"User-Agent": "tochi-sagashi-batch/0.1 (+https://github.com/Sys-Tile/tochi-sagashi)"}
@@ -46,6 +48,36 @@ DATASETS = [
 BY_CODE = {d.code: d for d in DATASETS}
 
 
+# ページから拾ったリンクのうち、取りに行ってよい相手（官公庁のドメインだけ）
+ALLOWED_HOSTS = (".go.jp", ".lg.jp", ".pref.kanagawa.jp")
+
+
+def safe_url(base: str, href: str) -> str | None:
+    """リンク先を絶対URLにする。許可した相手でなければ None。http は https に読み替える"""
+    u = urlsplit(urljoin(base, href))
+    if u.scheme not in ("http", "https") or not (u.hostname or "").endswith(ALLOWED_HOSTS) or u.port or "@" in u.netloc:
+        return None
+    return u._replace(scheme="https").geturl()
+
+
+def pref_code(s: str) -> str:
+    """引数の検査: 都道府県コード（2桁）"""
+    if not re.fullmatch(r"[0-9]{2}", s):
+        raise ValueError(s)
+    return s
+
+
+def muni_code(s: str) -> str:
+    """引数の検査: 市区町村コード（5桁）。ファイル名やパスに使うため、数字以外を通さない"""
+    if not re.fullmatch(r"[0-9]{5}", s):
+        raise ValueError(s)
+    return s
+
+
+def muni_codes(s: str) -> str:
+    return ",".join(muni_code(c) for c in s.split(","))
+
+
 def _session():
     import requests
 
@@ -70,7 +102,7 @@ def find_pages(session, code: str) -> list[str]:
     """トップページから、そのデータのダウンロードページ（全年度）のURLを返す。新しい順。"""
     html = _get(session, urljoin(BASE, "index.html")).text
     links = set(re.findall(r'href="([^"]*KsjTmplt-%s(?:-v?\d[^"]*)?\.html)"' % re.escape(code), html))
-    pages = sorted({urljoin(BASE, l) for l in links}, key=_year_key, reverse=True)
+    pages = sorted({u for l in links if (u := safe_url(BASE, l))}, key=_year_key, reverse=True)
     if not pages:
         # トップページに直接の案内が無いデータ（L03-b 土地利用細分メッシュなど）は、よくある名前を順に試す
         import datetime
@@ -175,11 +207,26 @@ def fetch(code: str, pref: str | None, cache_dir: Path, session=None, log=print,
     raise FileNotFoundError(f"{code}: ダウンロードできるファイルが見つかりません")
 
 
+MIN_FREE = 1_000_000_000  # 展開後も残しておく空き容量（バイト）
+
+
 def extract(zip_path: Path) -> Path:
     out = zip_path.with_suffix("")
     if not out.exists():
         with zipfile.ZipFile(zip_path) as z:
-            z.extractall(out)
+            # 展開後の大きさを先に確かめ、ディスクを使い切る zip は開かない
+            size, free = sum(i.file_size for i in z.infolist()), shutil.disk_usage(zip_path.parent).free
+            if size > free - MIN_FREE:
+                raise RuntimeError(f"{zip_path.name}: 展開すると {size / 1e9:.1f}GB になり、空き {free / 1e9:.1f}GB に収まりません")
+            # 途中で失敗しても中途半端なフォルダを残さないよう、別名に展開してから置き換える
+            tmp = Path(tempfile.mkdtemp(prefix=".extract-", dir=zip_path.parent))
+            try:
+                z.extractall(tmp)
+                tmp.chmod(0o755)
+                tmp.rename(out)
+            except BaseException:
+                shutil.rmtree(tmp, ignore_errors=True)
+                raise
     return out
 
 

@@ -50,7 +50,7 @@ API 利用約款の確認（加工値を静的ファイルで公開してよい�
 ```bash
 # バッチ
 python -m venv .venv && . .venv/bin/activate
-pip install -r batch/requirements.txt
+pip install -r batch/requirements.txt   # 版とハッシュを固定したもの
 cd batch && python -m pytest -q tests
 python -m landbatch demo --out ../web/public/data   # デモデータを作り直す
 
@@ -60,6 +60,14 @@ npm run dev          # http://localhost:5173
 npx vitest run       # 絞り込みエンジンのテスト
 npm run build
 ```
+
+### 依存とセキュリティ
+
+- Python の依存は `batch/requirements.in` に書き、次のコマンドで `batch/requirements.txt`（版とハッシュを固定）を作り直します。
+  `cd batch && uv pip compile requirements.in -o requirements.txt --generate-hashes --python-version 3.13 --python-platform linux`
+- GitHub Actions はコミット SHA で固定し、更新は Dependabot が月1回 PR にします（`.github/dependabot.yml`）。
+- 書き込み用のトークンは、結果をコミットする手順（`.github/scripts/commit-and-push.sh`）にだけ渡します。
+- 画面のセキュリティヘッダーは `web/public/_headers` にあります。地図タイルなど外部の取得先を増やすときは、CSP の `img-src` と `connect-src` にも足してください。
 
 ## ライセンス
 

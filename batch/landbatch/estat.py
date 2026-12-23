@@ -18,9 +18,10 @@ import time
 import unicodedata
 import zipfile
 from pathlib import Path
-from urllib.parse import urljoin
 
 import numpy as np
+
+from . import ksj
 
 UA = {"User-Agent": "tochi-sagashi-batch/0.1 (+https://github.com/Sys-Tile/tochi-sagashi)"}
 MESH_URL = "https://www.e-stat.go.jp/gis/statmap-search/data?statsId=T001142&code={code}&downloadType=2"
@@ -110,8 +111,6 @@ def load_mesh_pop(session, mesh1: list[str], cache: Path, log=print):
 def load_areas(session, pref: str, cache: Path):
     """町丁・字等の境界。(geoms, names[市区町村名+町丁名], city_codes, jinko, water)
     water は水面調査区（HCODE 8154、川や池）。人も犯罪もない区域として扱う。"""
-    from . import ksj
-
     z = _get(session, AREA_URL.format(code=pref), cache / "estat" / f"A002005212020_{pref}.zip")
     d = ksj.extract(z)
     shp = next(iter(sorted(d.rglob("*.shp"))))
@@ -128,7 +127,7 @@ def load_areas(session, pref: str, cache: Path):
 def load_crime(session, cache: Path, log=print):
     """{市区町村名+町丁名: 件数（住まいに関わる罪種の合計）}, 年, 使った列"""
     html = session.get(CRIME_PAGE, timeout=60, headers=UA).text
-    links = re.findall(r'href="([^"]+\.csv)"', html)
+    links = [u for h in re.findall(r'href="([^"]+\.csv)"', html) if (u := ksj.safe_url(CRIME_PAGE, h))]
     if not links:
         raise FileNotFoundError("警視庁のページに CSV が見つかりません")
 
@@ -139,7 +138,7 @@ def load_crime(session, cache: Path, log=print):
     # 今年のファイルは年の途中までの件数なので、確定した前年までの最新を使う
     import datetime
     done = [u for u in links if 0 < year_key(u) < datetime.date.today().year] or links
-    url = urljoin(CRIME_PAGE, max(done, key=year_key))
+    url = max(done, key=year_key)
     p = _get(session, url, cache / "crime" / url.rsplit("/", 1)[-1])
     rows = list(csv.reader(io.StringIO(_decode(p.read_bytes()))))
     head = [nfkc(h) for h in rows[0]]
@@ -178,14 +177,14 @@ def _street_crime_links(session, page: str, prefix: str):
 
     html = session.get(page, timeout=60, headers=UA).text
     pat = rf'href="([^"]*{prefix}_(\d{{4}})[a-z]+\.csv)"'
-    links = [(urljoin(page, u), int(y)) for u, y in re.findall(pat, html)]
+    links = [(u, int(y)) for h, y in re.findall(pat, html) if (u := ksj.safe_url(page, h))]
     if links:
         return links
-    subs = sorted({(urljoin(page, u), int(y)) for u, y in re.findall(r'href="([^"]*open\w*?-?(\d{4})\.html)"', html)
-                   if int(y) < datetime.date.today().year}, key=lambda t: t[1])
+    subs = sorted({(u, int(y)) for h, y in re.findall(r'href="([^"]*open\w*?-?(\d{4})\.html)"', html)
+                   if int(y) < datetime.date.today().year and (u := ksj.safe_url(page, h))}, key=lambda t: t[1])
     for sub, _ in reversed(subs):
         h = session.get(sub, timeout=60, headers=UA).text
-        got = [(urljoin(sub, u), int(y)) for u, y in re.findall(pat, h)]
+        got = [(u, int(y)) for href, y in re.findall(pat, h) if (u := ksj.safe_url(sub, href))]
         if got:
             return got
     return []

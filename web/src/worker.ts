@@ -47,6 +47,7 @@ async function fetchArrow(url: string, onBytes: (n: number) => void) {
 }
 
 async function loadMuni(code: string, onBytes: (n: number) => void) {
+  if (!manifest.munis.some(m => m.code === code)) throw new Error('対象外の市区町村です')
   const hit = cache.get(code)
   if (hit) return hit
   const [a, b] = await Promise.all([
