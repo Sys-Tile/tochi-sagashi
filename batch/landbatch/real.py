@@ -557,8 +557,8 @@ def release(out, munis: list[Muni], stats: list[dict], osm_date: str = "", force
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("--pref", default="13")
-    ap.add_argument("--code", default="13112")
+    ap.add_argument("--pref", type=ksj.pref_code, default="13")
+    ap.add_argument("--code", type=ksj.muni_code, default="13112")
     ap.add_argument("--cache", default="raw/ksj")
     ap.add_argument("--out", required=True)
     ap.add_argument("--report", required=True)

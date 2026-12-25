@@ -9,15 +9,20 @@ on:
     paths: ['batch/landbatch/**', '.github/workflows/build-real.yml']
 permissions:
   contents: write
+env:
+  CODE: ${{ inputs.code || '13112' }}
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: 入力の確認
+        run: '[[ "$CODE" =~ ^[0-9]{5}$ ]] || { echo "市区町村コードは5桁の数字で指定してください" >&2; exit 1; }'
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with: { python-version: '3.13' }
       - run: pip install -r batch/requirements.txt
-      - uses: actions/cache@v4
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: batch/raw
           key: ksj-raw-v2-${{ github.run_id }}
@@ -36,21 +41,19 @@ jobs:
           echo "date=$(osmium fileinfo -g header.option.osmosis_replication_timestamp kanto-latest.osm.pbf | cut -c1-10)" >> "$GITHUB_OUTPUT"
       - name: 市区町村の周辺5kmを切り出す
         run: |
-          CODE=${{ inputs.code || '13112' }}
-          BBOX=$(python3 -c "import json;m=json.load(open('web/public/data/manifest.json'));b=next(x['bbox'] for x in m['munis'] if x['code']=='$CODE');print(f'{b[1]-0.06},{b[0]-0.05},{b[3]+0.06},{b[2]+0.05}')")
+          BBOX=$(python3 -c "import json,os;m=json.load(open('web/public/data/manifest.json'));b=next(x['bbox'] for x in m['munis'] if x['code']==os.environ['CODE']);print(f'{b[1]-0.06},{b[0]-0.05},{b[3]+0.06},{b[2]+0.05}')")
           echo "bbox=$BBOX"
           osmium extract -b "$BBOX" batch/raw/osm/kanto-latest.osm.pbf -o batch/raw/osm/area.osm.pbf --overwrite
           ls -la batch/raw/osm
       - name: 判定
         working-directory: batch
-        run: python -m landbatch.real --pref 13 --code ${{ inputs.code || '13112' }} --cache raw/ksj --osm raw/osm/area.osm.pbf --osm-date "${{ steps.osm.outputs.date }}" --out ../web/public/data --report ../reports/${{ inputs.code || '13112' }}.md
+        env:
+          OSM_DATE: ${{ steps.osm.outputs.date }}
+        run: python -m landbatch.real --pref 13 --code "$CODE" --cache raw/ksj --osm raw/osm/area.osm.pbf --osm-date "$OSM_DATE" --out ../web/public/data --report "../reports/$CODE.md"
       - name: ハザードマップポータルとの照合
         working-directory: batch
-        run: python -m landbatch.verify_tiles --data ../web/public/data --code ${{ inputs.code || '13112' }} --report ../reports/flood-check-${{ inputs.code || '13112' }}.md
+        run: python -m landbatch.verify_tiles --data ../web/public/data --code "$CODE" --report "../reports/flood-check-$CODE.md"
       - name: 結果をコミット
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A web/public/data reports
-          git commit -m "実データを更新（${{ inputs.code || '13112' }}） [skip ci]" || exit 0
-          git pull --rebase && git push
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .github/scripts/commit-and-push.sh "実データを更新（$CODE） [skip ci]" web/public/data reports

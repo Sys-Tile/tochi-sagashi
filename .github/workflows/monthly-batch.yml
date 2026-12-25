@@ -15,13 +15,16 @@ permissions:
 jobs:
   when:
     runs-on: ubuntu-latest
+    permissions: {}
     outputs:
       quarter: ${{ steps.q.outputs.quarter }}
     steps:
       - id: q
+        env:
+          QUARTERLY: ${{ inputs.quarterly }}
         run: |
           M=$(TZ=Asia/Tokyo date +%-m)
-          if [ "${{ inputs.quarterly }}" = "true" ] || { [ "${{ github.event_name }}" = "schedule" ] && [ $((M % 3)) -eq 1 ]; }; then
+          if [ "$QUARTERLY" = "true" ] || { [ "$GITHUB_EVENT_NAME" = "schedule" ] && [ $((M % 3)) -eq 1 ]; }; then
             echo "quarter=true" >> "$GITHUB_OUTPUT"
           else
             echo "quarter=false" >> "$GITHUB_OUTPUT"

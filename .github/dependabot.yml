@@ -1,0 +1,18 @@
+# 依存の更新を月1回、まとめて PR にする（公開直後の版は7日待つ）
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /web
+    schedule: { interval: monthly }
+    cooldown: { default-days: 7 }
+    groups: { web: { patterns: ['*'], update-types: [minor, patch] } }
+  - package-ecosystem: pip
+    directory: /batch
+    schedule: { interval: monthly }
+    cooldown: { default-days: 7 }
+    groups: { batch: { patterns: ['*'], update-types: [minor, patch] } }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    cooldown: { default-days: 7 }
+    groups: { actions: { patterns: ['*'] } }

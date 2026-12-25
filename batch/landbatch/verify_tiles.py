@@ -23,6 +23,7 @@ from pathlib import Path
 import numpy as np
 import pyarrow as pa
 
+from . import ksj
 from . import mesh as M
 
 BASE = "https://disaportaldata.gsi.go.jp/raster/"
@@ -122,7 +123,7 @@ def load(data: Path, code: str):
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", required=True)
-    ap.add_argument("--code", default="13112")
+    ap.add_argument("--code", type=ksj.muni_code, default="13112")
     ap.add_argument("--cache", default="raw/tiles")
     ap.add_argument("--report", required=True)
     a = ap.parse_args(argv)
