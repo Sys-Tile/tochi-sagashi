@@ -111,11 +111,12 @@ def make_demo(seed: int = 20261220) -> list[Muni]:
                              "lon": round(float(lon[s]), 5), "users": int(users[i])} for i, s in enumerate(si)]}
         # 施設
         for key, k in [("hospital", 6), ("clinic", 60), ("elem", 25), ("junior", 12), ("nursery", 50), ("kinder", 20),
-                       ("super", 30), ("conv", 90)]:
+                       ("super", 30), ("conv", 90),
+                       ("shrine", 40), ("temple", 50), ("cafe", 60), ("book", 12), ("library", 8)]:
             k = k if a["pref"] == "東京都" else max(2, k // 3)
             fi = rng.choice(n, k, replace=False)
             d, _, dm = _nearest(px, py, px[fi], py[fi])
-            if key in ("super", "conv"):
+            if key in ("super", "conv", "shrine", "temple", "cafe", "book", "library"):
                 c[f"{key}_n1k"] = (dm <= 1000).sum(axis=1)
             else:
                 c[f"{key}_m"] = d.round()

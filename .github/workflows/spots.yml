@@ -1,0 +1,48 @@
+# 公開済みの全市区町村に、近所の施設（神社・寺・喫茶店・本屋・図書館）の列だけを計算し直して入れる。
+# 数時間かかる build-pref を動かさずに、施設のデータだけを更新するためのもの。ほかの列は前の版のまま残す。
+# 作業用のブランチでは、このファイルを変えて push すると動く
+name: spots
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths: ['.github/workflows/spots.yml']
+permissions:
+  contents: read
+concurrency:
+  group: spots-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  spots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with: { python-version: '3.13' }
+      - run: |
+          pip install -r batch/requirements.txt
+          sudo apt-get install -y -qq osmium-tool >/dev/null
+      - name: OSM（Geofabrik）を取得
+        id: osm
+        run: |
+          mkdir -p osm && cd osm
+          for R in kanto chubu; do
+            curl -sSfL --retry 6 --retry-delay 30 --retry-all-errors -o $R.osm.pbf https://download.geofabrik.de/asia/japan/$R-latest.osm.pbf
+          done
+          echo "date=$(osmium fileinfo -g header.option.osmosis_replication_timestamp kanto.osm.pbf | cut -c1-10)" >> "$GITHUB_OUTPUT"
+          ls -la
+      - name: 施設の列を計算して書き出す
+        working-directory: batch
+        env:
+          OSM_DATE: ${{ steps.osm.outputs.date }}
+        run: |
+          python -m landbatch.many spots --osm 東京都=../osm/kanto.osm.pbf --osm 神奈川県=../osm/kanto.osm.pbf \
+            --osm 埼玉県=../osm/kanto.osm.pbf --osm 長野県=../osm/chubu.osm.pbf --out ../web/public/data --osm-date "$OSM_DATE"
+      - name: 結果をコミット
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .github/scripts/commit-and-push.sh "近所の施設のデータを更新 [skip ci]" web/public/data reports

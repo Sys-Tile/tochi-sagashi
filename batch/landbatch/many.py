@@ -6,6 +6,8 @@
   python -m landbatch.many build --pref 13 --codes 13101,13102 --osm-src raw/osm/kanto-latest.osm.pbf --out parts
   # 判定済みの結果を集めて1つの版として書き出す
   python -m landbatch.many release --parts parts --out ../web/public/data --osm-date 2026-12-01
+  # 公開済みの版に、近所の施設（神社・寺・喫茶店・本屋・図書館）の列だけを計算し直して入れる
+  python -m landbatch.many spots --osm 東京都=kanto.osm.pbf --osm 長野県=chubu.osm.pbf --out ../web/public/data --osm-date 2026-12-01
 """
 from __future__ import annotations
 
@@ -13,16 +15,20 @@ import argparse
 import json
 import subprocess
 import sys
+import tempfile
 import time
 import traceback
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
 import shapely
 
-from . import ksj
+from . import ksj, schema
+from . import mesh as M
+from . import osm as O
 from . import real as R
-from .export import Muni
+from .export import Muni, load_muni, write_release
 
 # v1 では島しょ部（大島町〜小笠原村、コード 13360 以降）を対象外にする
 EXCLUDE_FROM = {"13": 13360}
@@ -176,6 +182,49 @@ def cmd_release(a):
     print("\n".join(lines))
 
 
+def _spots_one(job) -> tuple[Muni, dict]:
+    out, base, entry, src = job
+    muni = load_muni(out, base, entry)
+    centers = np.array([M.cell(int(c)).center for c in muni.columns["mesh"]])
+    so, w, no, e = entry["bbox"]
+    with tempfile.TemporaryDirectory() as tmp:
+        pbf = Path(tmp) / "area.osm.pbf"
+        extract_osm(Path(src), (w, so, e, no), pbf)
+        od = O.load(str(pbf), centers[:, 0].mean(), centers[:, 1].mean())
+    muni.columns.update(O.spot_columns(O.Network(od), centers[:, 0], centers[:, 1]))
+    print(f"{muni.code} {muni.name}: { {k: len(v) for k, v in od.spots.items()} }", flush=True)
+    return muni, {k: len(v) for k, v in od.spots.items()}
+
+
+def cmd_spots(a):
+    man = json.loads((Path(a.out) / "manifest.json").read_text(encoding="utf-8"))
+    src = dict(x.split("=", 1) for x in a.osm)
+    missing = {m["pref"] for m in man["munis"]} - set(src)
+    if missing:
+        sys.exit(f"OSM のファイルが指定されていない都県: {sorted(missing)}")
+    with tempfile.TemporaryDirectory() as tmp, ProcessPoolExecutor(a.jobs) as ex:
+        # 先に都県ごとの範囲へ切り出しておく（市区町村ごとに地方全体のファイルを読まないため）
+        cut = {}
+        for i, pref in enumerate(sorted({m["pref"] for m in man["munis"]})):
+            bb = np.array([m["bbox"] for m in man["munis"] if m["pref"] == pref])
+            (so, w), (no, e) = bb[:, :2].min(axis=0), bb[:, 2:].max(axis=0)
+            cut[pref] = Path(tmp) / f"{i}.osm.pbf"
+            extract_osm(Path(src[pref]), (w, so, e, no), cut[pref])
+        # 1つでも失敗したら、何も書き出さずに止まる
+        done = list(ex.map(_spots_one, [(a.out, man["base"], m, cut[m["pref"]]) for m in man["munis"]]))
+    write_release(a.out, [m for m, _ in done], column_sources=R.COLUMN_SOURCES,
+                  data_dates={**man["data_dates"], "osm_spots": a.osm_date})
+    labels = dict(schema.SPOTS)
+    lines = ["# 近所の施設の集計\n", f"- OpenStreetMap のデータ: {a.osm_date}",
+             "- 施設の数は、市区町村を囲む四角形とその周辺約5kmの中の数です。徒歩10分以内は、判定したメッシュのうちの割合です\n",
+             "| コード | 名前 | " + " | ".join(f"{v}の数 | {v}が徒歩10分以内" for v in labels.values()) + " |",
+             "|---|---|" + "---|" * (2 * len(labels))]
+    for m, n in done:
+        lines.append(f"| {m.code} | {m.name} | " + " | ".join(
+            f"{n[k]:,} | {np.mean(m.columns[f'walk_{k}'] <= 10):.0%}" for k in labels) + " |")
+    Path(a.report).write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(required=True)
@@ -199,6 +248,13 @@ def main(argv=None):
     p.add_argument("--osm-date", default="")
     p.add_argument("--summary", default="../reports/summary.md")
     p.set_defaults(fn=cmd_release)
+    p = sub.add_parser("spots")
+    p.add_argument("--osm", action="append", required=True, help="都県名=PBF のパス（都県ごとに繰り返す）")
+    p.add_argument("--out", required=True)
+    p.add_argument("--osm-date", required=True)
+    p.add_argument("--jobs", type=int, default=4)
+    p.add_argument("--report", default="../reports/spots.md")
+    p.set_defaults(fn=cmd_spots)
     a = ap.parse_args(argv)
     a.fn(a)
 

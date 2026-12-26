@@ -35,6 +35,12 @@ https://tochi-sagashi.sys-tile.workers.dev で公開しています（main へ�
 
 毎月2日 3:00（日本時間）に `.github/workflows/monthly-batch.yml` が東京都→長野県の順に build-pref を呼び出し、判定結果を main に積みます。埼玉県・神奈川県は3か月に1回（1・4・7・10月）、続けて神奈川県→埼玉県の順に判定します（両県とも住める土地だけ）。公開ページは Cloudflare Workers Builds が main への push を拾って更新します。
 
+### 近所の施設（神社・寺・喫茶店・本屋・図書館）
+
+OpenStreetMap のタグから施設を拾い、徒歩分と半径1km以内の数を列にしています（タグの対応は `batch/landbatch/osm.py` の `SPOTS`）。
+毎月の判定で一緒に更新されます。施設を増やしたときなど、施設の列だけをすぐ入れ直したい場合は `.github/workflows/spots.yml` を動かします
+（公開済みの版を読み、ほかの列はそのまま残します）。集計は `reports/spots.md` に出ます。
+
 ### 不動産情報ライブラリ API の差し替えやすさ
 
 API 利用約款の確認（加工値を静的ファイルで公開してよいか）が未了のため、取得元は差し替え式にしています。

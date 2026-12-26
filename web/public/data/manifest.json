@@ -1,8 +1,8 @@
 {
- "version": "202612212256",
- "created": "2026-12-21T22:56+09:00",
+ "version": "202612261318",
+ "created": "2026-12-26T13:18+09:00",
  "demo": false,
- "base": "v202612212256",
+ "base": "v202612261318",
  "columns": [
   {
    "key": "mesh",
@@ -1066,6 +1066,71 @@
    "source": "osm"
   },
   {
+   "key": "walk_shrine",
+   "label": "神社まで徒歩",
+   "group": "徒歩",
+   "file": "osm",
+   "type": "uint8",
+   "nodata": 255,
+   "kind": "number",
+   "unit": "分",
+   "scale": 1,
+   "better": "low",
+   "source": "osm_spots"
+  },
+  {
+   "key": "walk_temple",
+   "label": "寺まで徒歩",
+   "group": "徒歩",
+   "file": "osm",
+   "type": "uint8",
+   "nodata": 255,
+   "kind": "number",
+   "unit": "分",
+   "scale": 1,
+   "better": "low",
+   "source": "osm_spots"
+  },
+  {
+   "key": "walk_cafe",
+   "label": "喫茶店・カフェまで徒歩",
+   "group": "徒歩",
+   "file": "osm",
+   "type": "uint8",
+   "nodata": 255,
+   "kind": "number",
+   "unit": "分",
+   "scale": 1,
+   "better": "low",
+   "source": "osm_spots"
+  },
+  {
+   "key": "walk_book",
+   "label": "本屋まで徒歩",
+   "group": "徒歩",
+   "file": "osm",
+   "type": "uint8",
+   "nodata": 255,
+   "kind": "number",
+   "unit": "分",
+   "scale": 1,
+   "better": "low",
+   "source": "osm_spots"
+  },
+  {
+   "key": "walk_library",
+   "label": "図書館まで徒歩",
+   "group": "徒歩",
+   "file": "osm",
+   "type": "uint8",
+   "nodata": 255,
+   "kind": "number",
+   "unit": "分",
+   "scale": 1,
+   "better": "low",
+   "source": "osm_spots"
+  },
+  {
    "key": "super_n1k",
    "label": "半径1km以内のスーパーの数",
    "group": "周辺施設",
@@ -1090,6 +1155,71 @@
    "scale": 1,
    "better": "high",
    "source": "osm"
+  },
+  {
+   "key": "shrine_n1k",
+   "label": "半径1km以内の神社の数",
+   "group": "周辺施設",
+   "file": "osm",
+   "type": "uint16",
+   "nodata": 65535,
+   "kind": "number",
+   "unit": "件",
+   "scale": 1,
+   "better": "high",
+   "source": "osm_spots"
+  },
+  {
+   "key": "temple_n1k",
+   "label": "半径1km以内の寺の数",
+   "group": "周辺施設",
+   "file": "osm",
+   "type": "uint16",
+   "nodata": 65535,
+   "kind": "number",
+   "unit": "件",
+   "scale": 1,
+   "better": "high",
+   "source": "osm_spots"
+  },
+  {
+   "key": "cafe_n1k",
+   "label": "半径1km以内の喫茶店・カフェの数",
+   "group": "周辺施設",
+   "file": "osm",
+   "type": "uint16",
+   "nodata": 65535,
+   "kind": "number",
+   "unit": "件",
+   "scale": 1,
+   "better": "high",
+   "source": "osm_spots"
+  },
+  {
+   "key": "book_n1k",
+   "label": "半径1km以内の本屋の数",
+   "group": "周辺施設",
+   "file": "osm",
+   "type": "uint16",
+   "nodata": 65535,
+   "kind": "number",
+   "unit": "件",
+   "scale": 1,
+   "better": "high",
+   "source": "osm_spots"
+  },
+  {
+   "key": "library_n1k",
+   "label": "半径1km以内の図書館の数",
+   "group": "周辺施設",
+   "file": "osm",
+   "type": "uint16",
+   "nodata": 65535,
+   "kind": "number",
+   "unit": "件",
+   "scale": 1,
+   "better": "high",
+   "source": "osm_spots"
   },
   {
    "key": "park",
@@ -1186,7 +1316,8 @@
   "police": "警視庁 区市町村の町丁別、罪種別及び手口別認知件数",
   "police_nagano": "長野県警察・埼玉県警察・神奈川県警察 犯罪オープンデータ（街頭犯罪7種）",
   "estat_mesh": "総務省統計局 国勢調査 地域メッシュ統計（e-Stat）",
-  "osm": "© OpenStreetMap contributors（ODbL 1.0）"
+  "osm": "© OpenStreetMap contributors（ODbL 1.0）",
+  "osm_spots": "© OpenStreetMap contributors（近所の施設、ODbL 1.0）"
  },
  "data_dates": {
   "built": "2026-12-21",
@@ -1194,7 +1325,8 @@
   "police": "2025年",
   "estat_mesh": "令和2年国勢調査",
   "police_20": "2025年",
-  "police_14": "2025年"
+  "police_14": "2025年",
+  "osm_spots": "2026-12-25"
  },
  "munis": [
   {
@@ -1208,7 +1340,7 @@
     35.705,
     139.7825
    ],
-   "bytes": 46272,
+   "bytes": 53534,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.012,
@@ -1264,8 +1396,18 @@
     "walk_kinder": 0.0783,
     "walk_super": 0.0783,
     "walk_conv": 0.0783,
+    "walk_shrine": 0.0737,
+    "walk_temple": 0.0783,
+    "walk_cafe": 0.0783,
+    "walk_book": 0.0783,
+    "walk_library": 0.0774,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -1280,7 +1422,7 @@
     35.696666666666665,
     139.7925
    ],
-   "bytes": 41015,
+   "bytes": 46943,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0021,
@@ -1336,8 +1478,18 @@
     "walk_kinder": 0.0147,
     "walk_super": 0.0147,
     "walk_conv": 0.0136,
+    "walk_shrine": 0.0147,
+    "walk_temple": 0.0147,
+    "walk_cafe": 0.0136,
+    "walk_book": 0.0136,
+    "walk_library": 0.0147,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -1352,7 +1504,7 @@
     35.6825,
     139.7825
    ],
-   "bytes": 80157,
+   "bytes": 91882,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -1408,8 +1560,18 @@
     "walk_kinder": 0.0136,
     "walk_super": 0.0146,
     "walk_conv": 0.0146,
+    "walk_shrine": 0.0146,
+    "walk_temple": 0.0141,
+    "walk_cafe": 0.0136,
+    "walk_book": 0.0136,
+    "walk_library": 0.0146,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -1424,7 +1586,7 @@
     35.729166666666664,
     139.74625
    ],
-   "bytes": 69899,
+   "bytes": 80010,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -1480,8 +1642,18 @@
     "walk_kinder": 0.0097,
     "walk_super": 0.0097,
     "walk_conv": 0.0097,
+    "walk_shrine": 0.0097,
+    "walk_temple": 0.0097,
+    "walk_cafe": 0.0092,
+    "walk_book": 0.0097,
+    "walk_library": 0.0075,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -1496,7 +1668,7 @@
     35.73583333333333,
     139.7725
    ],
-   "bytes": 44882,
+   "bytes": 52033,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -1552,8 +1724,18 @@
     "walk_kinder": 0.014,
     "walk_super": 0.014,
     "walk_conv": 0.014,
+    "walk_shrine": 0.014,
+    "walk_temple": 0.014,
+    "walk_cafe": 0.0131,
+    "walk_book": 0.014,
+    "walk_library": 0.014,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -1568,7 +1750,7 @@
     35.73083333333334,
     139.81
    ],
-   "bytes": 41140,
+   "bytes": 47785,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0103,
@@ -1624,8 +1806,18 @@
     "walk_kinder": 0.0072,
     "walk_super": 0.0072,
     "walk_conv": 0.0072,
+    "walk_shrine": 0.0072,
+    "walk_temple": 0.0062,
+    "walk_cafe": 0.0062,
+    "walk_book": 0.0072,
+    "walk_library": 0.0062,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -1640,7 +1832,7 @@
     35.74333333333333,
     139.84125
    ],
-   "bytes": 52890,
+   "bytes": 60138,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0409,
@@ -1696,8 +1888,18 @@
     "walk_kinder": 0.0038,
     "walk_super": 0.0038,
     "walk_conv": 0.0038,
+    "walk_shrine": 0.003,
+    "walk_temple": 0.003,
+    "walk_cafe": 0.0038,
+    "walk_book": 0.0038,
+    "walk_library": 0.0038,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -1712,7 +1914,7 @@
     35.7075,
     139.8475
    ],
-   "bytes": 147873,
+   "bytes": 165446,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -1768,8 +1970,18 @@
     "walk_kinder": 0.0195,
     "walk_super": 0.0195,
     "walk_conv": 0.0195,
+    "walk_shrine": 0.0195,
+    "walk_temple": 0.0195,
+    "walk_cafe": 0.019,
+    "walk_book": 0.0195,
+    "walk_library": 0.0195,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -1784,7 +1996,7 @@
     35.641666666666666,
     139.77375
    ],
-   "bytes": 85651,
+   "bytes": 96157,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -1840,8 +2052,18 @@
     "walk_kinder": 0.0879,
     "walk_super": 0.0884,
     "walk_conv": 0.0865,
+    "walk_shrine": 0.0884,
+    "walk_temple": 0.0884,
+    "walk_cafe": 0.0884,
+    "walk_book": 0.0884,
+    "walk_library": 0.0884,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -1856,7 +2078,7 @@
     35.66416666666667,
     139.7175
    ],
-   "bytes": 55355,
+   "bytes": 62636,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -1912,8 +2134,18 @@
     "walk_kinder": 0.0057,
     "walk_super": 0.005,
     "walk_conv": 0.0057,
+    "walk_shrine": 0.0057,
+    "walk_temple": 0.0057,
+    "walk_cafe": 0.0036,
+    "walk_book": 0.0057,
+    "walk_library": 0.0057,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -1928,7 +2160,7 @@
     35.61333333333334,
     139.82625000000002
    ],
-   "bytes": 194459,
+   "bytes": 217178,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -1984,8 +2216,18 @@
     "walk_kinder": 0.1476,
     "walk_super": 0.1476,
     "walk_conv": 0.1464,
+    "walk_shrine": 0.1474,
+    "walk_temple": 0.1472,
+    "walk_cafe": 0.1459,
+    "walk_book": 0.1476,
+    "walk_library": 0.1476,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -2000,7 +2242,7 @@
     35.6825,
     139.68625
    ],
-   "bytes": 193652,
+   "bytes": 215575,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -2056,8 +2298,18 @@
     "walk_kinder": 0.0027,
     "walk_super": 0.0027,
     "walk_conv": 0.0025,
+    "walk_shrine": 0.0027,
+    "walk_temple": 0.0027,
+    "walk_cafe": 0.0023,
+    "walk_book": 0.0025,
+    "walk_library": 0.0027,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -2072,7 +2324,7 @@
     35.69166666666667,
     139.72375
    ],
-   "bytes": 58706,
+   "bytes": 67129,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -2128,8 +2380,18 @@
     "walk_kinder": 0.0145,
     "walk_super": 0.0145,
     "walk_conv": 0.0139,
+    "walk_shrine": 0.0145,
+    "walk_temple": 0.0145,
+    "walk_cafe": 0.0132,
+    "walk_book": 0.0145,
+    "walk_library": 0.0145,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -2144,7 +2406,7 @@
     35.735,
     139.69375
    ],
-   "bytes": 57646,
+   "bytes": 65057,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -2200,8 +2462,18 @@
     "walk_kinder": 0.0027,
     "walk_super": 0.0027,
     "walk_conv": 0.0027,
+    "walk_shrine": 0.0027,
+    "walk_temple": 0.0027,
+    "walk_cafe": 0.0027,
+    "walk_book": 0.0027,
+    "walk_library": 0.0027,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -2216,7 +2488,7 @@
     35.73083333333334,
     139.6675
    ],
-   "bytes": 116139,
+   "bytes": 129903,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -2272,8 +2544,18 @@
     "walk_kinder": 0.0034,
     "walk_super": 0.0034,
     "walk_conv": 0.0034,
+    "walk_shrine": 0.0034,
+    "walk_temple": 0.0031,
+    "walk_cafe": 0.0034,
+    "walk_book": 0.0034,
+    "walk_library": 0.0034,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -2288,7 +2570,7 @@
     35.74583333333333,
     139.7525
    ],
-   "bytes": 51395,
+   "bytes": 58638,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0614,
@@ -2344,8 +2626,18 @@
     "walk_kinder": 0.004,
     "walk_super": 0.004,
     "walk_conv": 0.004,
+    "walk_shrine": 0.004,
+    "walk_temple": 0.004,
+    "walk_cafe": 0.0032,
+    "walk_book": 0.004,
+    "walk_library": 0.004,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -2360,7 +2652,7 @@
     35.799166666666665,
     139.77125
    ],
-   "bytes": 77255,
+   "bytes": 86791,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -2416,8 +2708,18 @@
     "walk_kinder": 0.0086,
     "walk_super": 0.0081,
     "walk_conv": 0.0086,
+    "walk_shrine": 0.0086,
+    "walk_temple": 0.0086,
+    "walk_cafe": 0.0086,
+    "walk_book": 0.0086,
+    "walk_library": 0.0086,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -2432,7 +2734,7 @@
     35.755,
     139.815
    ],
-   "bytes": 39972,
+   "bytes": 45523,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -2488,8 +2790,18 @@
     "walk_kinder": 0.0072,
     "walk_super": 0.0072,
     "walk_conv": 0.0072,
+    "walk_shrine": 0.0072,
+    "walk_temple": 0.0062,
+    "walk_cafe": 0.0072,
+    "walk_book": 0.0072,
+    "walk_library": 0.0072,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -2504,7 +2816,7 @@
     35.80083333333334,
     139.7225
    ],
-   "bytes": 113240,
+   "bytes": 125272,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0003,
@@ -2560,8 +2872,18 @@
     "walk_kinder": 0.0084,
     "walk_super": 0.0084,
     "walk_conv": 0.0084,
+    "walk_shrine": 0.0084,
+    "walk_temple": 0.0068,
+    "walk_cafe": 0.0084,
+    "walk_book": 0.0084,
+    "walk_library": 0.0084,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -2576,7 +2898,7 @@
     35.778333333333336,
     139.68125
    ],
-   "bytes": 159038,
+   "bytes": 176111,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -2632,8 +2954,18 @@
     "walk_kinder": 0.0024,
     "walk_super": 0.0024,
     "walk_conv": 0.0024,
+    "walk_shrine": 0.0022,
+    "walk_temple": 0.0022,
+    "walk_cafe": 0.0022,
+    "walk_book": 0.0024,
+    "walk_library": 0.0024,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -2648,7 +2980,7 @@
     35.8175,
     139.85875
    ],
-   "bytes": 177361,
+   "bytes": 196117,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -2704,8 +3036,18 @@
     "walk_kinder": 0.0022,
     "walk_super": 0.0024,
     "walk_conv": 0.0024,
+    "walk_shrine": 0.0024,
+    "walk_temple": 0.0024,
+    "walk_cafe": 0.0024,
+    "walk_book": 0.0024,
+    "walk_library": 0.0024,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -2720,7 +3062,7 @@
     35.7975,
     139.895
    ],
-   "bytes": 121863,
+   "bytes": 135957,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -2776,8 +3118,18 @@
     "walk_kinder": 0.0051,
     "walk_super": 0.0051,
     "walk_conv": 0.0048,
+    "walk_shrine": 0.0048,
+    "walk_temple": 0.0051,
+    "walk_cafe": 0.0051,
+    "walk_book": 0.0051,
+    "walk_library": 0.0051,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -2792,7 +3144,7 @@
     35.75083333333333,
     139.91875
    ],
-   "bytes": 163398,
+   "bytes": 181093,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -2848,8 +3200,18 @@
     "walk_kinder": 0.0077,
     "walk_super": 0.0077,
     "walk_conv": 0.0077,
+    "walk_shrine": 0.0077,
+    "walk_temple": 0.0071,
+    "walk_cafe": 0.0075,
+    "walk_book": 0.0077,
+    "walk_library": 0.0077,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -2864,7 +3226,7 @@
     35.719166666666666,
     139.43
    ],
-   "bytes": 533319,
+   "bytes": 598396,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -2920,8 +3282,18 @@
     "walk_kinder": 0.0359,
     "walk_super": 0.0359,
     "walk_conv": 0.0359,
+    "walk_shrine": 0.0361,
+    "walk_temple": 0.0363,
+    "walk_cafe": 0.0363,
+    "walk_book": 0.0363,
+    "walk_library": 0.0363,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -2936,7 +3308,7 @@
     35.74333333333333,
     139.44625
    ],
-   "bytes": 85622,
+   "bytes": 94741,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -2992,8 +3364,18 @@
     "walk_kinder": 0.0077,
     "walk_super": 0.0073,
     "walk_conv": 0.0077,
+    "walk_shrine": 0.0077,
+    "walk_temple": 0.0077,
+    "walk_cafe": 0.0077,
+    "walk_book": 0.0077,
+    "walk_library": 0.0077,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -3008,7 +3390,7 @@
     35.721666666666664,
     139.595
    ],
-   "bytes": 42025,
+   "bytes": 47488,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -3064,8 +3446,18 @@
     "walk_kinder": 0.0086,
     "walk_super": 0.0086,
     "walk_conv": 0.0086,
+    "walk_shrine": 0.0086,
+    "walk_temple": 0.0086,
+    "walk_cafe": 0.0086,
+    "walk_book": 0.0086,
+    "walk_library": 0.0086,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -3080,7 +3472,7 @@
     35.70666666666666,
     139.59375
    ],
-   "bytes": 60270,
+   "bytes": 67557,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -3136,8 +3528,18 @@
     "walk_kinder": 0.0006,
     "walk_super": 0.0006,
     "walk_conv": 0.0006,
+    "walk_shrine": 0.0006,
+    "walk_temple": 0.0006,
+    "walk_cafe": 0.0006,
+    "walk_book": 0.0006,
+    "walk_library": 0.0006,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -3152,7 +3554,7 @@
     35.850833333333334,
     139.32999999999998
    ],
-   "bytes": 285439,
+   "bytes": 322395,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.2972,
@@ -3208,8 +3610,18 @@
     "walk_kinder": 0.0222,
     "walk_super": 0.0222,
     "walk_conv": 0.0222,
+    "walk_shrine": 0.0222,
+    "walk_temple": 0.0216,
+    "walk_cafe": 0.022,
+    "walk_book": 0.0222,
+    "walk_library": 0.022,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -3224,7 +3636,7 @@
     35.7,
     139.52625
    ],
-   "bytes": 100550,
+   "bytes": 111337,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -3280,8 +3692,18 @@
     "walk_kinder": 0.0078,
     "walk_super": 0.0078,
     "walk_conv": 0.0078,
+    "walk_shrine": 0.0078,
+    "walk_temple": 0.0078,
+    "walk_cafe": 0.0078,
+    "walk_book": 0.0078,
+    "walk_library": 0.0078,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -3296,7 +3718,7 @@
     35.72666666666667,
     139.39875
    ],
-   "bytes": 60583,
+   "bytes": 67335,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -3352,8 +3774,18 @@
     "walk_kinder": 0.0078,
     "walk_super": 0.0078,
     "walk_conv": 0.0078,
+    "walk_shrine": 0.0078,
+    "walk_temple": 0.0078,
+    "walk_cafe": 0.0078,
+    "walk_book": 0.0078,
+    "walk_library": 0.0078,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -3368,7 +3800,7 @@
     35.68833333333333,
     139.5925
    ],
-   "bytes": 77546,
+   "bytes": 86930,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -3424,8 +3856,18 @@
     "walk_kinder": 0.0034,
     "walk_super": 0.0029,
     "walk_conv": 0.0034,
+    "walk_shrine": 0.0034,
+    "walk_temple": 0.0029,
+    "walk_cafe": 0.0034,
+    "walk_book": 0.0034,
+    "walk_library": 0.0034,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -3440,7 +3882,7 @@
     35.623333333333335,
     139.5075
    ],
-   "bytes": 217458,
+   "bytes": 242860,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -3496,8 +3938,18 @@
     "walk_kinder": 0.0032,
     "walk_super": 0.0032,
     "walk_conv": 0.0032,
+    "walk_shrine": 0.0032,
+    "walk_temple": 0.0032,
+    "walk_cafe": 0.0032,
+    "walk_book": 0.0032,
+    "walk_library": 0.0032,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -3512,7 +3964,7 @@
     35.719166666666666,
     139.53375
    ],
-   "bytes": 41704,
+   "bytes": 46767,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -3568,8 +4020,18 @@
     "walk_kinder": 0.0019,
     "walk_super": 0.0019,
     "walk_conv": 0.0019,
+    "walk_shrine": 0.0009,
+    "walk_temple": 0.0019,
+    "walk_cafe": 0.0019,
+    "walk_book": 0.0019,
+    "walk_library": 0.0019,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -3584,7 +4046,7 @@
     35.74583333333333,
     139.525
    ],
-   "bytes": 71988,
+   "bytes": 80109,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -3640,8 +4102,18 @@
     "walk_kinder": 0.0081,
     "walk_super": 0.0081,
     "walk_conv": 0.0081,
+    "walk_shrine": 0.0081,
+    "walk_temple": 0.0081,
+    "walk_cafe": 0.0081,
+    "walk_book": 0.0081,
+    "walk_library": 0.0081,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -3656,7 +4128,7 @@
     35.69166666666667,
     139.44125
    ],
-   "bytes": 92924,
+   "bytes": 102589,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -3712,8 +4184,18 @@
     "walk_kinder": 0.003,
     "walk_super": 0.0027,
     "walk_conv": 0.003,
+    "walk_shrine": 0.003,
+    "walk_temple": 0.003,
+    "walk_cafe": 0.003,
+    "walk_book": 0.003,
+    "walk_library": 0.003,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -3728,7 +4210,7 @@
     35.781666666666666,
     139.505
    ],
-   "bytes": 60503,
+   "bytes": 66971,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -3784,8 +4266,18 @@
     "walk_kinder": 0.0,
     "walk_super": 0.0,
     "walk_conv": 0.0,
+    "walk_shrine": 0.0,
+    "walk_temple": 0.0,
+    "walk_cafe": 0.0,
+    "walk_book": 0.0,
+    "walk_library": 0.0,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -3800,7 +4292,7 @@
     35.7225,
     139.49125
    ],
-   "bytes": 42993,
+   "bytes": 48083,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -3856,8 +4348,18 @@
     "walk_kinder": 0.0009,
     "walk_super": 0.0009,
     "walk_conv": 0.0009,
+    "walk_shrine": 0.0009,
+    "walk_temple": 0.0009,
+    "walk_cafe": 0.0009,
+    "walk_book": 0.0009,
+    "walk_library": 0.0009,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -3872,7 +4374,7 @@
     35.704166666666666,
     139.46
    ],
-   "bytes": 31151,
+   "bytes": 34699,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -3928,8 +4430,18 @@
     "walk_kinder": 0.0089,
     "walk_super": 0.0089,
     "walk_conv": 0.0089,
+    "walk_shrine": 0.0089,
+    "walk_temple": 0.0089,
+    "walk_cafe": 0.0089,
+    "walk_book": 0.0089,
+    "walk_library": 0.0089,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -3944,7 +4456,7 @@
     35.755,
     139.36
    ],
-   "bytes": 36699,
+   "bytes": 41449,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.228,
@@ -4000,8 +4512,18 @@
     "walk_kinder": 0.0301,
     "walk_super": 0.0301,
     "walk_conv": 0.0301,
+    "walk_shrine": 0.0301,
+    "walk_temple": 0.0301,
+    "walk_cafe": 0.0301,
+    "walk_book": 0.0301,
+    "walk_library": 0.0301,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -4016,7 +4538,7 @@
     35.65083333333333,
     139.59375
    ],
-   "bytes": 25634,
+   "bytes": 28444,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -4072,8 +4594,18 @@
     "walk_kinder": 0.0066,
     "walk_super": 0.0066,
     "walk_conv": 0.0016,
+    "walk_shrine": 0.0066,
+    "walk_temple": 0.0049,
+    "walk_cafe": 0.0066,
+    "walk_book": 0.0066,
+    "walk_library": 0.0066,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -4088,7 +4620,7 @@
     35.76916666666666,
     139.45125000000002
    ],
-   "bytes": 47557,
+   "bytes": 52942,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -4144,8 +4676,18 @@
     "walk_kinder": 0.0327,
     "walk_super": 0.0327,
     "walk_conv": 0.0327,
+    "walk_shrine": 0.0327,
+    "walk_temple": 0.0327,
+    "walk_cafe": 0.0327,
+    "walk_book": 0.0327,
+    "walk_library": 0.0327,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -4160,7 +4702,7 @@
     35.8075,
     139.5475
    ],
-   "bytes": 36973,
+   "bytes": 41519,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -4216,8 +4758,18 @@
     "walk_kinder": 0.001,
     "walk_super": 0.001,
     "walk_conv": 0.001,
+    "walk_shrine": 0.001,
+    "walk_temple": 0.001,
+    "walk_cafe": 0.001,
+    "walk_book": 0.001,
+    "walk_library": 0.001,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -4232,7 +4784,7 @@
     35.774166666666666,
     139.5475
    ],
-   "bytes": 47571,
+   "bytes": 52924,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -4288,8 +4840,18 @@
     "walk_kinder": 0.0016,
     "walk_super": 0.0016,
     "walk_conv": 0.0016,
+    "walk_shrine": 0.0016,
+    "walk_temple": 0.0016,
+    "walk_cafe": 0.0016,
+    "walk_book": 0.0016,
+    "walk_library": 0.0016,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -4304,7 +4866,7 @@
     35.774166666666666,
     139.41375
    ],
-   "bytes": 53886,
+   "bytes": 59758,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0469,
@@ -4360,8 +4922,18 @@
     "walk_kinder": 0.0238,
     "walk_super": 0.0238,
     "walk_conv": 0.0238,
+    "walk_shrine": 0.0238,
+    "walk_temple": 0.0238,
+    "walk_cafe": 0.0238,
+    "walk_book": 0.0238,
+    "walk_library": 0.0238,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -4376,7 +4948,7 @@
     35.65833333333333,
     139.47375
    ],
-   "bytes": 72870,
+   "bytes": 80898,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -4432,8 +5004,18 @@
     "walk_kinder": 0.0353,
     "walk_super": 0.0353,
     "walk_conv": 0.0353,
+    "walk_shrine": 0.0353,
+    "walk_temple": 0.0353,
+    "walk_cafe": 0.0353,
+    "walk_book": 0.0353,
+    "walk_library": 0.0353,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -4448,7 +5030,7 @@
     35.6525,
     139.525
    ],
-   "bytes": 61212,
+   "bytes": 68017,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -4504,8 +5086,18 @@
     "walk_kinder": 0.0723,
     "walk_super": 0.0723,
     "walk_conv": 0.0723,
+    "walk_shrine": 0.0723,
+    "walk_temple": 0.0723,
+    "walk_cafe": 0.0723,
+    "walk_book": 0.0723,
+    "walk_library": 0.0723,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -4520,7 +5112,7 @@
     35.780833333333334,
     139.3425
    ],
-   "bytes": 35858,
+   "bytes": 40522,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0847,
@@ -4576,8 +5168,18 @@
     "walk_kinder": 0.0317,
     "walk_super": 0.0381,
     "walk_conv": 0.0381,
+    "walk_shrine": 0.037,
+    "walk_temple": 0.0381,
+    "walk_cafe": 0.0381,
+    "walk_book": 0.0381,
+    "walk_library": 0.0381,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -4592,7 +5194,7 @@
     35.778333333333336,
     139.33125
    ],
-   "bytes": 202229,
+   "bytes": 228436,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -4648,8 +5250,18 @@
     "walk_kinder": 0.081,
     "walk_super": 0.0808,
     "walk_conv": 0.081,
+    "walk_shrine": 0.0831,
+    "walk_temple": 0.0831,
+    "walk_cafe": 0.0831,
+    "walk_book": 0.0831,
+    "walk_library": 0.0831,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -4664,7 +5276,7 @@
     35.76166666666666,
     139.56875
    ],
-   "bytes": 57085,
+   "bytes": 63108,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -4720,8 +5332,18 @@
     "walk_kinder": 0.004,
     "walk_super": 0.004,
     "walk_conv": 0.004,
+    "walk_shrine": 0.004,
+    "walk_temple": 0.004,
+    "walk_cafe": 0.004,
+    "walk_book": 0.004,
+    "walk_library": 0.004,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -4736,7 +5358,7 @@
     35.79666666666667,
     139.38125
    ],
-   "bytes": 54060,
+   "bytes": 60336,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.1077,
@@ -4792,8 +5414,18 @@
     "walk_kinder": 0.1071,
     "walk_super": 0.1071,
     "walk_conv": 0.1071,
+    "walk_shrine": 0.1071,
+    "walk_temple": 0.1071,
+    "walk_cafe": 0.1071,
+    "walk_book": 0.1071,
+    "walk_library": 0.1071,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -4808,7 +5440,7 @@
     35.78916666666667,
     139.285
    ],
-   "bytes": 81567,
+   "bytes": 91246,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0724,
@@ -4864,8 +5496,18 @@
     "walk_kinder": 0.0422,
     "walk_super": 0.0422,
     "walk_conv": 0.0422,
+    "walk_shrine": 0.0422,
+    "walk_temple": 0.0422,
+    "walk_cafe": 0.0422,
+    "walk_book": 0.0422,
+    "walk_library": 0.0422,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -4880,7 +5522,7 @@
     35.77916666666667,
     139.1725
    ],
-   "bytes": 214736,
+   "bytes": 245024,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -4936,8 +5578,18 @@
     "walk_kinder": 1.0,
     "walk_super": 0.2346,
     "walk_conv": 0.2346,
+    "walk_shrine": 0.2346,
+    "walk_temple": 0.2346,
+    "walk_cafe": 0.2346,
+    "walk_book": 0.2346,
+    "walk_library": 0.2346,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -4952,7 +5604,7 @@
     35.89833333333333,
     139.17875
    ],
-   "bytes": 477948,
+   "bytes": 539500,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0776,
@@ -5008,8 +5660,18 @@
     "walk_kinder": 0.3059,
     "walk_super": 0.3059,
     "walk_conv": 0.3059,
+    "walk_shrine": 0.3059,
+    "walk_temple": 0.3059,
+    "walk_cafe": 0.3059,
+    "walk_book": 0.3059,
+    "walk_library": 0.3059,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -5024,7 +5686,7 @@
     35.54083333333333,
     139.725
    ],
-   "bytes": 95745,
+   "bytes": 106260,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.3359,
@@ -5080,8 +5742,18 @@
     "walk_kinder": 0.089,
     "walk_super": 0.089,
     "walk_conv": 0.0827,
+    "walk_shrine": 0.089,
+    "walk_temple": 0.089,
+    "walk_cafe": 0.086,
+    "walk_book": 0.089,
+    "walk_library": 0.089,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -5096,7 +5768,7 @@
     35.505833333333335,
     139.66875
    ],
-   "bytes": 78285,
+   "bytes": 87529,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -5152,8 +5824,18 @@
     "walk_kinder": 0.0163,
     "walk_super": 0.0163,
     "walk_conv": 0.0163,
+    "walk_shrine": 0.0163,
+    "walk_temple": 0.0163,
+    "walk_cafe": 0.0163,
+    "walk_book": 0.0163,
+    "walk_library": 0.0163,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -5168,7 +5850,7 @@
     35.471666666666664,
     139.63875000000002
    ],
-   "bytes": 27741,
+   "bytes": 31549,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -5224,8 +5906,18 @@
     "walk_kinder": 0.0094,
     "walk_super": 0.0094,
     "walk_conv": 0.0094,
+    "walk_shrine": 0.0079,
+    "walk_temple": 0.0094,
+    "walk_cafe": 0.0094,
+    "walk_book": 0.0094,
+    "walk_library": 0.0094,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -5240,7 +5932,7 @@
     35.45666666666666,
     139.69375
    ],
-   "bytes": 62835,
+   "bytes": 70924,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -5296,8 +5988,18 @@
     "walk_kinder": 0.0232,
     "walk_super": 0.0232,
     "walk_conv": 0.0232,
+    "walk_shrine": 0.0232,
+    "walk_temple": 0.0232,
+    "walk_cafe": 0.0232,
+    "walk_book": 0.0232,
+    "walk_library": 0.0232,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -5312,7 +6014,7 @@
     35.44416666666667,
     139.64
    ],
-   "bytes": 45367,
+   "bytes": 51460,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -5368,8 +6070,18 @@
     "walk_kinder": 0.0,
     "walk_super": 0.0,
     "walk_conv": 0.0,
+    "walk_shrine": 0.0,
+    "walk_temple": 0.0,
+    "walk_cafe": 0.0,
+    "walk_book": 0.0,
+    "walk_library": 0.0,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -5384,7 +6096,7 @@
     35.4975,
     139.60750000000002
    ],
-   "bytes": 69056,
+   "bytes": 77495,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -5440,8 +6152,18 @@
     "walk_kinder": 0.0119,
     "walk_super": 0.0119,
     "walk_conv": 0.0119,
+    "walk_shrine": 0.0119,
+    "walk_temple": 0.0119,
+    "walk_cafe": 0.0119,
+    "walk_book": 0.0119,
+    "walk_library": 0.0119,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -5456,7 +6178,7 @@
     35.4275,
     139.645
    ],
-   "bytes": 58216,
+   "bytes": 65330,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -5512,8 +6234,18 @@
     "walk_kinder": 0.0306,
     "walk_super": 0.0306,
     "walk_conv": 0.0306,
+    "walk_shrine": 0.0306,
+    "walk_temple": 0.0306,
+    "walk_cafe": 0.0306,
+    "walk_book": 0.0306,
+    "walk_library": 0.0306,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -5528,7 +6260,7 @@
     35.3875,
     139.6575
    ],
-   "bytes": 79551,
+   "bytes": 88802,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -5584,8 +6316,18 @@
     "walk_kinder": 0.0159,
     "walk_super": 0.0159,
     "walk_conv": 0.0159,
+    "walk_shrine": 0.0159,
+    "walk_temple": 0.0159,
+    "walk_cafe": 0.0159,
+    "walk_book": 0.0159,
+    "walk_library": 0.0159,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -5600,7 +6342,7 @@
     35.5625,
     139.65875
    ],
-   "bytes": 97865,
+   "bytes": 109001,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -5656,8 +6398,18 @@
     "walk_kinder": 0.0059,
     "walk_super": 0.0059,
     "walk_conv": 0.0059,
+    "walk_shrine": 0.0059,
+    "walk_temple": 0.0059,
+    "walk_cafe": 0.0059,
+    "walk_book": 0.0059,
+    "walk_library": 0.0059,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -5672,7 +6424,7 @@
     35.4475,
     139.57625000000002
    ],
-   "bytes": 100117,
+   "bytes": 111511,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -5728,8 +6480,18 @@
     "walk_kinder": 0.0092,
     "walk_super": 0.0092,
     "walk_conv": 0.0092,
+    "walk_shrine": 0.0092,
+    "walk_temple": 0.0092,
+    "walk_cafe": 0.0092,
+    "walk_book": 0.0092,
+    "walk_library": 0.0092,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -5744,7 +6506,7 @@
     35.4225,
     139.60875
    ],
-   "bytes": 65770,
+   "bytes": 73312,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -5800,8 +6562,18 @@
     "walk_kinder": 0.0044,
     "walk_super": 0.0044,
     "walk_conv": 0.0044,
+    "walk_shrine": 0.0044,
+    "walk_temple": 0.0044,
+    "walk_cafe": 0.0044,
+    "walk_book": 0.0044,
+    "walk_library": 0.0044,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -5816,7 +6588,7 @@
     35.509166666666665,
     139.56875
    ],
-   "bytes": 90501,
+   "bytes": 100158,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -5872,8 +6644,18 @@
     "walk_kinder": 0.0031,
     "walk_super": 0.0031,
     "walk_conv": 0.0031,
+    "walk_shrine": 0.0031,
+    "walk_temple": 0.0031,
+    "walk_cafe": 0.0031,
+    "walk_book": 0.0031,
+    "walk_library": 0.0031,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -5888,7 +6670,7 @@
     35.53916666666667,
     139.58625
    ],
-   "bytes": 73485,
+   "bytes": 82297,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -5944,8 +6726,18 @@
     "walk_kinder": 0.0025,
     "walk_super": 0.0025,
     "walk_conv": 0.0025,
+    "walk_shrine": 0.0025,
+    "walk_temple": 0.0025,
+    "walk_cafe": 0.0025,
+    "walk_book": 0.0025,
+    "walk_library": 0.0025,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -5960,7 +6752,7 @@
     35.50416666666667,
     139.51125
    ],
-   "bytes": 55584,
+   "bytes": 61563,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -6016,8 +6808,18 @@
     "walk_kinder": 0.0204,
     "walk_super": 0.0204,
     "walk_conv": 0.0204,
+    "walk_shrine": 0.0211,
+    "walk_temple": 0.0211,
+    "walk_cafe": 0.0211,
+    "walk_book": 0.0211,
+    "walk_library": 0.0211,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -6032,7 +6834,7 @@
     35.38333333333333,
     139.59125
    ],
-   "bytes": 54292,
+   "bytes": 60678,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -6088,8 +6890,18 @@
     "walk_kinder": 0.0028,
     "walk_super": 0.0028,
     "walk_conv": 0.0028,
+    "walk_shrine": 0.0028,
+    "walk_temple": 0.0028,
+    "walk_cafe": 0.0028,
+    "walk_book": 0.0028,
+    "walk_library": 0.0028,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -6104,7 +6916,7 @@
     35.44916666666666,
     139.53125
    ],
-   "bytes": 73348,
+   "bytes": 81407,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -6160,8 +6972,18 @@
     "walk_kinder": 0.0024,
     "walk_super": 0.0024,
     "walk_conv": 0.0024,
+    "walk_shrine": 0.0024,
+    "walk_temple": 0.0024,
+    "walk_cafe": 0.0024,
+    "walk_book": 0.0024,
+    "walk_library": 0.0024,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -6176,7 +6998,7 @@
     35.5925,
     139.5675
    ],
-   "bytes": 102366,
+   "bytes": 113902,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -6232,8 +7054,18 @@
     "walk_kinder": 0.0028,
     "walk_super": 0.0028,
     "walk_conv": 0.0028,
+    "walk_shrine": 0.0028,
+    "walk_temple": 0.0028,
+    "walk_cafe": 0.0028,
+    "walk_book": 0.0028,
+    "walk_library": 0.0028,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -6248,7 +7080,7 @@
     35.571666666666665,
     139.61375
    ],
-   "bytes": 86482,
+   "bytes": 95815,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -6304,8 +7136,18 @@
     "walk_kinder": 0.0021,
     "walk_super": 0.0021,
     "walk_conv": 0.0021,
+    "walk_shrine": 0.0021,
+    "walk_temple": 0.0021,
+    "walk_cafe": 0.0021,
+    "walk_book": 0.0021,
+    "walk_library": 0.0021,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -6320,7 +7162,7 @@
     35.545,
     139.79500000000002
    ],
-   "bytes": 98744,
+   "bytes": 110145,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.4569,
@@ -6376,8 +7218,18 @@
     "walk_kinder": 0.141,
     "walk_super": 0.141,
     "walk_conv": 0.141,
+    "walk_shrine": 0.141,
+    "walk_temple": 0.141,
+    "walk_cafe": 0.141,
+    "walk_book": 0.141,
+    "walk_library": 0.141,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -6392,7 +7244,7 @@
     35.56166666666667,
     139.70375
    ],
-   "bytes": 34556,
+   "bytes": 38911,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -6448,8 +7300,18 @@
     "walk_kinder": 0.0108,
     "walk_super": 0.0108,
     "walk_conv": 0.0108,
+    "walk_shrine": 0.0108,
+    "walk_temple": 0.0108,
+    "walk_cafe": 0.0108,
+    "walk_book": 0.0108,
+    "walk_library": 0.0108,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -6464,7 +7326,7 @@
     35.59583333333333,
     139.6825
    ],
-   "bytes": 48279,
+   "bytes": 54618,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0331,
@@ -6520,8 +7382,18 @@
     "walk_kinder": 0.0226,
     "walk_super": 0.0226,
     "walk_conv": 0.0194,
+    "walk_shrine": 0.0226,
+    "walk_temple": 0.0226,
+    "walk_cafe": 0.0226,
+    "walk_book": 0.0226,
+    "walk_library": 0.0226,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -6536,7 +7408,7 @@
     35.61833333333333,
     139.64125
    ],
-   "bytes": 51256,
+   "bytes": 57725,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -6592,8 +7464,18 @@
     "walk_kinder": 0.0155,
     "walk_super": 0.0155,
     "walk_conv": 0.0155,
+    "walk_shrine": 0.0155,
+    "walk_temple": 0.0155,
+    "walk_cafe": 0.0147,
+    "walk_book": 0.0155,
+    "walk_library": 0.0155,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -6608,7 +7490,7 @@
     35.641666666666666,
     139.6
    ],
-   "bytes": 58204,
+   "bytes": 65173,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -6664,8 +7546,18 @@
     "walk_kinder": 0.019,
     "walk_super": 0.017,
     "walk_conv": 0.019,
+    "walk_shrine": 0.019,
+    "walk_temple": 0.019,
+    "walk_cafe": 0.019,
+    "walk_book": 0.0183,
+    "walk_library": 0.019,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -6680,7 +7572,7 @@
     35.6075,
     139.62
    ],
-   "bytes": 61921,
+   "bytes": 68655,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -6736,8 +7628,18 @@
     "walk_kinder": 0.0206,
     "walk_super": 0.0206,
     "walk_conv": 0.02,
+    "walk_shrine": 0.0206,
+    "walk_temple": 0.0206,
+    "walk_cafe": 0.0206,
+    "walk_book": 0.0206,
+    "walk_library": 0.0206,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -6752,7 +7654,7 @@
     35.625,
     139.53125
    ],
-   "bytes": 66732,
+   "bytes": 74666,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -6808,8 +7710,18 @@
     "walk_kinder": 0.0148,
     "walk_super": 0.0142,
     "walk_conv": 0.0142,
+    "walk_shrine": 0.0148,
+    "walk_temple": 0.0148,
+    "walk_cafe": 0.0148,
+    "walk_book": 0.0148,
+    "walk_library": 0.0148,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -6824,7 +7736,7 @@
     35.656666666666666,
     139.36124999999998
    ],
-   "bytes": 149458,
+   "bytes": 169408,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -6880,8 +7792,18 @@
     "walk_kinder": 0.0108,
     "walk_super": 0.0108,
     "walk_conv": 0.0108,
+    "walk_shrine": 0.0108,
+    "walk_temple": 0.0108,
+    "walk_cafe": 0.0108,
+    "walk_book": 0.0108,
+    "walk_library": 0.0108,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -6896,7 +7818,7 @@
     35.59916666666667,
     139.4175
    ],
-   "bytes": 114378,
+   "bytes": 126637,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -6952,8 +7874,18 @@
     "walk_kinder": 0.0224,
     "walk_super": 0.0224,
     "walk_conv": 0.0224,
+    "walk_shrine": 0.0224,
+    "walk_temple": 0.0224,
+    "walk_cafe": 0.0224,
+    "walk_book": 0.0224,
+    "walk_library": 0.0224,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -6968,7 +7900,7 @@
     35.56166666666667,
     139.45875
    ],
-   "bytes": 108798,
+   "bytes": 120870,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -7024,8 +7956,18 @@
     "walk_kinder": 0.0157,
     "walk_super": 0.0157,
     "walk_conv": 0.0154,
+    "walk_shrine": 0.0157,
+    "walk_temple": 0.0157,
+    "walk_cafe": 0.0157,
+    "walk_book": 0.0157,
+    "walk_library": 0.0154,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -7040,7 +7982,7 @@
     35.32666666666667,
     139.74375
    ],
-   "bytes": 189480,
+   "bytes": 212932,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -7096,8 +8038,18 @@
     "walk_kinder": 0.0322,
     "walk_super": 0.0322,
     "walk_conv": 0.032,
+    "walk_shrine": 0.0309,
+    "walk_temple": 0.0322,
+    "walk_cafe": 0.0322,
+    "walk_book": 0.0322,
+    "walk_library": 0.0322,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -7112,7 +8064,7 @@
     35.40416666666667,
     139.375
    ],
-   "bytes": 183684,
+   "bytes": 202563,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -7168,8 +8120,18 @@
     "walk_kinder": 0.0031,
     "walk_super": 0.0031,
     "walk_conv": 0.0024,
+    "walk_shrine": 0.0031,
+    "walk_temple": 0.0031,
+    "walk_cafe": 0.0031,
+    "walk_book": 0.0031,
+    "walk_library": 0.0031,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -7184,7 +8146,7 @@
     35.3675,
     139.59125
    ],
-   "bytes": 92183,
+   "bytes": 104445,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -7240,8 +8202,18 @@
     "walk_kinder": 0.031,
     "walk_super": 0.0298,
     "walk_conv": 0.0306,
+    "walk_shrine": 0.0306,
+    "walk_temple": 0.0298,
+    "walk_cafe": 0.031,
+    "walk_book": 0.0306,
+    "walk_library": 0.031,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -7256,7 +8228,7 @@
     35.42916666666667,
     139.51625
    ],
-   "bytes": 198521,
+   "bytes": 219678,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -7312,8 +8284,18 @@
     "walk_kinder": 0.0046,
     "walk_super": 0.0046,
     "walk_conv": 0.0046,
+    "walk_shrine": 0.0046,
+    "walk_temple": 0.0046,
+    "walk_cafe": 0.0046,
+    "walk_book": 0.0046,
+    "walk_library": 0.0046,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -7328,7 +8310,7 @@
     35.33,
     139.2375
    ],
-   "bytes": 190817,
+   "bytes": 214808,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0659,
@@ -7384,8 +8366,18 @@
     "walk_kinder": 0.0047,
     "walk_super": 0.0047,
     "walk_conv": 0.0038,
+    "walk_shrine": 0.0047,
+    "walk_temple": 0.0047,
+    "walk_cafe": 0.0047,
+    "walk_book": 0.0047,
+    "walk_library": 0.0047,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -7400,7 +8392,7 @@
     35.385,
     139.44375
    ],
-   "bytes": 101378,
+   "bytes": 112162,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -7456,8 +8448,18 @@
     "walk_kinder": 0.0086,
     "walk_super": 0.0086,
     "walk_conv": 0.0065,
+    "walk_shrine": 0.0086,
+    "walk_temple": 0.0086,
+    "walk_cafe": 0.0086,
+    "walk_book": 0.0086,
+    "walk_library": 0.0079,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -7472,7 +8474,7 @@
     35.31666666666667,
     139.62375
    ],
-   "bytes": 29137,
+   "bytes": 32879,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -7528,8 +8530,18 @@
     "walk_kinder": 0.0112,
     "walk_super": 0.0112,
     "walk_conv": 0.0112,
+    "walk_shrine": 0.0112,
+    "walk_temple": 0.0112,
+    "walk_cafe": 0.0112,
+    "walk_book": 0.0112,
+    "walk_library": 0.0112,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -7544,7 +8556,7 @@
     35.20916666666667,
     139.68125
    ],
-   "bytes": 71291,
+   "bytes": 80471,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -7600,8 +8612,18 @@
     "walk_kinder": 0.0005,
     "walk_super": 0.0005,
     "walk_conv": 0.0005,
+    "walk_shrine": 0.0005,
+    "walk_temple": 0.0005,
+    "walk_cafe": 0.0005,
+    "walk_book": 0.0005,
+    "walk_library": 0.0005,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -7616,7 +8638,7 @@
     35.4575,
     139.2925
    ],
-   "bytes": 126889,
+   "bytes": 141966,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -7672,8 +8694,18 @@
     "walk_kinder": 0.0041,
     "walk_super": 0.0041,
     "walk_conv": 0.0041,
+    "walk_shrine": 0.0041,
+    "walk_temple": 0.0041,
+    "walk_cafe": 0.0041,
+    "walk_book": 0.0041,
+    "walk_library": 0.0041,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -7688,7 +8720,7 @@
     35.525,
     139.38
    ],
-   "bytes": 174399,
+   "bytes": 196660,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0474,
@@ -7744,8 +8776,18 @@
     "walk_kinder": 0.0085,
     "walk_super": 0.0085,
     "walk_conv": 0.0079,
+    "walk_shrine": 0.0083,
+    "walk_temple": 0.0085,
+    "walk_cafe": 0.0085,
+    "walk_book": 0.0085,
+    "walk_library": 0.0083,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -7760,7 +8802,7 @@
     35.52,
     139.48
    ],
-   "bytes": 85490,
+   "bytes": 95102,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -7816,8 +8858,18 @@
     "walk_kinder": 0.0109,
     "walk_super": 0.0096,
     "walk_conv": 0.0109,
+    "walk_shrine": 0.0109,
+    "walk_temple": 0.0109,
+    "walk_cafe": 0.0096,
+    "walk_book": 0.0109,
+    "walk_library": 0.0109,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -7832,7 +8884,7 @@
     35.43666666666667,
     139.35750000000002
    ],
-   "bytes": 99330,
+   "bytes": 111597,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -7888,8 +8940,18 @@
     "walk_kinder": 0.0164,
     "walk_super": 0.0164,
     "walk_conv": 0.0164,
+    "walk_shrine": 0.0164,
+    "walk_temple": 0.0157,
+    "walk_cafe": 0.0164,
+    "walk_book": 0.0164,
+    "walk_library": 0.0164,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -7904,7 +8966,7 @@
     35.4775,
     139.43625
    ],
-   "bytes": 74764,
+   "bytes": 84103,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0427,
@@ -7960,8 +9022,18 @@
     "walk_kinder": 0.0037,
     "walk_super": 0.0018,
     "walk_conv": 0.0037,
+    "walk_shrine": 0.0037,
+    "walk_temple": 0.0037,
+    "walk_cafe": 0.0018,
+    "walk_book": 0.0037,
+    "walk_library": 0.0037,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -7976,7 +9048,7 @@
     35.515,
     139.43875
    ],
-   "bytes": 55992,
+   "bytes": 62172,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.1377,
@@ -8032,8 +9104,18 @@
     "walk_kinder": 0.0013,
     "walk_super": 0.0013,
     "walk_conv": 0.0013,
+    "walk_shrine": 0.0013,
+    "walk_temple": 0.0013,
+    "walk_cafe": 0.0013,
+    "walk_book": 0.0013,
+    "walk_library": 0.0013,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -8048,7 +9130,7 @@
     35.3525,
     139.1375
    ],
-   "bytes": 66570,
+   "bytes": 74037,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -8104,8 +9186,18 @@
     "walk_kinder": 0.0,
     "walk_super": 0.0,
     "walk_conv": 0.0,
+    "walk_shrine": 0.0,
+    "walk_temple": 0.0,
+    "walk_cafe": 0.0,
+    "walk_book": 0.0,
+    "walk_library": 0.0,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -8120,7 +9212,7 @@
     35.4675,
     139.45625
    ],
-   "bytes": 67339,
+   "bytes": 75026,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -8176,8 +9268,18 @@
     "walk_kinder": 0.1138,
     "walk_super": 0.1138,
     "walk_conv": 0.1138,
+    "walk_shrine": 0.1138,
+    "walk_temple": 0.1138,
+    "walk_cafe": 0.1138,
+    "walk_book": 0.1138,
+    "walk_library": 0.1138,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -8192,7 +9294,7 @@
     35.291666666666664,
     139.64125
    ],
-   "bytes": 22984,
+   "bytes": 25929,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -8248,8 +9350,18 @@
     "walk_kinder": 0.0052,
     "walk_super": 0.0052,
     "walk_conv": 0.0052,
+    "walk_shrine": 0.0052,
+    "walk_temple": 0.0052,
+    "walk_cafe": 0.0052,
+    "walk_book": 0.0052,
+    "walk_library": 0.0052,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -8264,7 +9376,7 @@
     35.40083333333333,
     139.405
    ],
-   "bytes": 36014,
+   "bytes": 40567,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -8320,8 +9432,18 @@
     "walk_kinder": 0.001,
     "walk_super": 0.001,
     "walk_conv": 0.001,
+    "walk_shrine": 0.001,
+    "walk_temple": 0.001,
+    "walk_cafe": 0.001,
+    "walk_book": 0.001,
+    "walk_library": 0.001,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -8336,7 +9458,7 @@
     35.33416666666667,
     139.33375
    ],
-   "bytes": 31832,
+   "bytes": 36311,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -8392,8 +9514,18 @@
     "walk_kinder": 0.0036,
     "walk_super": 0.0036,
     "walk_conv": 0.0012,
+    "walk_shrine": 0.0036,
+    "walk_temple": 0.0036,
+    "walk_cafe": 0.0036,
+    "walk_book": 0.0036,
+    "walk_library": 0.0036,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -8408,7 +9540,7 @@
     35.3275,
     139.26875
    ],
-   "bytes": 23822,
+   "bytes": 26724,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -8464,8 +9596,18 @@
     "walk_kinder": 0.0016,
     "walk_super": 0.0016,
     "walk_conv": 0.0016,
+    "walk_shrine": 0.0016,
+    "walk_temple": 0.0016,
+    "walk_cafe": 0.0016,
+    "walk_book": 0.0016,
+    "walk_library": 0.0016,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -8480,7 +9622,7 @@
     35.36083333333333,
     139.25
    ],
-   "bytes": 37186,
+   "bytes": 42520,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -8536,8 +9678,18 @@
     "walk_kinder": 0.0173,
     "walk_super": 0.0173,
     "walk_conv": 0.0173,
+    "walk_shrine": 0.0163,
+    "walk_temple": 0.0173,
+    "walk_cafe": 0.0173,
+    "walk_book": 0.0173,
+    "walk_library": 0.0173,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -8552,7 +9704,7 @@
     35.35583333333334,
     139.1925
    ],
-   "bytes": 32843,
+   "bytes": 36996,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -8608,8 +9760,18 @@
     "walk_kinder": 0.0,
     "walk_super": 0.0,
     "walk_conv": 0.0,
+    "walk_shrine": 0.0,
+    "walk_temple": 0.0,
+    "walk_cafe": 0.0,
+    "walk_book": 0.0,
+    "walk_library": 0.0,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -8624,7 +9786,7 @@
     35.41,
     139.1625
    ],
-   "bytes": 19197,
+   "bytes": 21409,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -8680,8 +9842,18 @@
     "walk_kinder": 0.017,
     "walk_super": 0.017,
     "walk_conv": 0.017,
+    "walk_shrine": 0.017,
+    "walk_temple": 0.017,
+    "walk_cafe": 0.017,
+    "walk_book": 0.017,
+    "walk_library": 0.017,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -8696,7 +9868,7 @@
     35.48,
     139.1225
    ],
-   "bytes": 34320,
+   "bytes": 39519,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -8752,8 +9924,18 @@
     "walk_kinder": 0.042,
     "walk_super": 0.042,
     "walk_conv": 0.041,
+    "walk_shrine": 0.042,
+    "walk_temple": 0.042,
+    "walk_cafe": 0.041,
+    "walk_book": 0.042,
+    "walk_library": 0.042,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -8768,7 +9950,7 @@
     35.3525,
     139.14125
    ],
-   "bytes": 21356,
+   "bytes": 23573,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -8824,8 +10006,18 @@
     "walk_kinder": 0.0,
     "walk_super": 0.0,
     "walk_conv": 0.0,
+    "walk_shrine": 0.0,
+    "walk_temple": 0.0,
+    "walk_cafe": 0.0,
+    "walk_book": 0.0,
+    "walk_library": 0.0,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -8840,7 +10032,7 @@
     35.2775,
     139.12125
    ],
-   "bytes": 34458,
+   "bytes": 40526,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -8896,8 +10088,18 @@
     "walk_kinder": 0.0236,
     "walk_super": 0.0236,
     "walk_conv": 0.0236,
+    "walk_shrine": 0.0236,
+    "walk_temple": 0.0236,
+    "walk_cafe": 0.0193,
+    "walk_book": 0.0236,
+    "walk_library": 0.0236,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -8912,7 +10114,7 @@
     35.178333333333335,
     139.155
    ],
-   "bytes": 10531,
+   "bytes": 11660,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -8968,8 +10170,18 @@
     "walk_kinder": 0.0,
     "walk_super": 0.0,
     "walk_conv": 0.0,
+    "walk_shrine": 0.0,
+    "walk_temple": 0.0,
+    "walk_cafe": 0.0,
+    "walk_book": 1.0,
+    "walk_library": 0.0,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -8984,7 +10196,7 @@
     35.1825,
     139.1375
    ],
-   "bytes": 23378,
+   "bytes": 25616,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -9040,8 +10252,18 @@
     "walk_kinder": 0.0032,
     "walk_super": 0.0032,
     "walk_conv": 0.0032,
+    "walk_shrine": 0.0032,
+    "walk_temple": 0.0032,
+    "walk_cafe": 0.0032,
+    "walk_book": 1.0,
+    "walk_library": 0.0032,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -9056,7 +10278,7 @@
     35.55,
     139.355
    ],
-   "bytes": 49314,
+   "bytes": 56328,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -9112,8 +10334,18 @@
     "walk_kinder": 0.0064,
     "walk_super": 0.0064,
     "walk_conv": 0.0064,
+    "walk_shrine": 0.0064,
+    "walk_temple": 0.0064,
+    "walk_cafe": 0.0064,
+    "walk_book": 0.0064,
+    "walk_library": 0.0064,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -9128,7 +10360,7 @@
     35.535833333333336,
     139.2975
    ],
-   "bytes": 8658,
+   "bytes": 9922,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -9184,8 +10416,18 @@
     "walk_kinder": 0.01,
     "walk_super": 0.01,
     "walk_conv": 0.01,
+    "walk_shrine": 0.01,
+    "walk_temple": 0.01,
+    "walk_cafe": 0.01,
+    "walk_book": 0.01,
+    "walk_library": 0.01,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -9200,7 +10442,7 @@
     36.111666666666665,
     138.1975
    ],
-   "bytes": 82097,
+   "bytes": 92213,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0636,
@@ -9256,8 +10498,18 @@
     "walk_kinder": 0.0112,
     "walk_super": 0.0112,
     "walk_conv": 0.0112,
+    "walk_shrine": 0.0108,
+    "walk_temple": 0.0112,
+    "walk_cafe": 0.0112,
+    "walk_book": 0.0112,
+    "walk_library": 0.0112,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -9272,7 +10524,7 @@
     35.971666666666664,
     138.1725
    ],
-   "bytes": 284773,
+   "bytes": 321249,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0274,
@@ -9328,8 +10580,18 @@
     "walk_kinder": 0.0159,
     "walk_super": 0.0159,
     "walk_conv": 0.0158,
+    "walk_shrine": 0.0158,
+    "walk_temple": 0.0159,
+    "walk_cafe": 0.0159,
+    "walk_book": 0.0159,
+    "walk_library": 0.0159,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -9344,7 +10606,7 @@
     36.10666666666667,
     138.32625000000002
    ],
-   "bytes": 178335,
+   "bytes": 200618,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.2505,
@@ -9400,8 +10662,18 @@
     "walk_kinder": 0.0045,
     "walk_super": 0.0045,
     "walk_conv": 0.0045,
+    "walk_shrine": 0.0045,
+    "walk_temple": 0.0045,
+    "walk_cafe": 0.0045,
+    "walk_book": 0.0045,
+    "walk_library": 0.0045,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -9416,7 +10688,7 @@
     35.965,
     138.32375
    ],
-   "bytes": 101129,
+   "bytes": 114649,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.1418,
@@ -9472,8 +10744,18 @@
     "walk_kinder": 0.0039,
     "walk_super": 0.0039,
     "walk_conv": 0.0039,
+    "walk_shrine": 0.0039,
+    "walk_temple": 0.0039,
+    "walk_cafe": 0.0039,
+    "walk_book": 0.0039,
+    "walk_library": 0.0039,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   },
@@ -9488,7 +10770,7 @@
     35.985,
     138.30875
    ],
-   "bytes": 67014,
+   "bytes": 75579,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.917,
@@ -9544,8 +10826,18 @@
     "walk_kinder": 0.0018,
     "walk_super": 0.0018,
     "walk_conv": 0.0018,
+    "walk_shrine": 0.0018,
+    "walk_temple": 0.0018,
+    "walk_cafe": 0.0018,
+    "walk_book": 0.0018,
+    "walk_library": 0.0018,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   }

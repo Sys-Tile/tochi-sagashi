@@ -65,3 +65,4 @@ h2{font-size:20px;margin:4px 0 8px}h3{font-size:16px;margin:18px 0 6px}
 .pickbar input[type=search]{flex:1 1 220px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-size:16px}
 button.sub{min-height:40px;font-size:14px}
 button.go{width:100%;margin-top:8px;background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700}
+.nearby{border-top:1px dashed var(--line);padding:10px 0 2px;display:grid;gap:6px}.nearby .chip{min-height:44px;padding:0 14px}
