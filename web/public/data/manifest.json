@@ -1,8 +1,8 @@
 {
- "version": "202612212256",
- "created": "2026-12-21T22:56+09:00",
+ "version": "202612261242",
+ "created": "2026-12-26T12:42+09:00",
  "demo": false,
- "base": "v202612212256",
+ "base": "v202612261242",
  "columns": [
   {
    "key": "mesh",
@@ -1066,6 +1066,71 @@
    "source": "osm"
   },
   {
+   "key": "walk_shrine",
+   "label": "神社まで徒歩",
+   "group": "徒歩",
+   "file": "osm",
+   "type": "uint8",
+   "nodata": 255,
+   "kind": "number",
+   "unit": "分",
+   "scale": 1,
+   "better": "low",
+   "source": "osm_spots"
+  },
+  {
+   "key": "walk_temple",
+   "label": "寺まで徒歩",
+   "group": "徒歩",
+   "file": "osm",
+   "type": "uint8",
+   "nodata": 255,
+   "kind": "number",
+   "unit": "分",
+   "scale": 1,
+   "better": "low",
+   "source": "osm_spots"
+  },
+  {
+   "key": "walk_cafe",
+   "label": "喫茶店・カフェまで徒歩",
+   "group": "徒歩",
+   "file": "osm",
+   "type": "uint8",
+   "nodata": 255,
+   "kind": "number",
+   "unit": "分",
+   "scale": 1,
+   "better": "low",
+   "source": "osm_spots"
+  },
+  {
+   "key": "walk_book",
+   "label": "本屋まで徒歩",
+   "group": "徒歩",
+   "file": "osm",
+   "type": "uint8",
+   "nodata": 255,
+   "kind": "number",
+   "unit": "分",
+   "scale": 1,
+   "better": "low",
+   "source": "osm_spots"
+  },
+  {
+   "key": "walk_library",
+   "label": "図書館まで徒歩",
+   "group": "徒歩",
+   "file": "osm",
+   "type": "uint8",
+   "nodata": 255,
+   "kind": "number",
+   "unit": "分",
+   "scale": 1,
+   "better": "low",
+   "source": "osm_spots"
+  },
+  {
    "key": "super_n1k",
    "label": "半径1km以内のスーパーの数",
    "group": "周辺施設",
@@ -1090,6 +1155,71 @@
    "scale": 1,
    "better": "high",
    "source": "osm"
+  },
+  {
+   "key": "shrine_n1k",
+   "label": "半径1km以内の神社の数",
+   "group": "周辺施設",
+   "file": "osm",
+   "type": "uint16",
+   "nodata": 65535,
+   "kind": "number",
+   "unit": "件",
+   "scale": 1,
+   "better": "high",
+   "source": "osm_spots"
+  },
+  {
+   "key": "temple_n1k",
+   "label": "半径1km以内の寺の数",
+   "group": "周辺施設",
+   "file": "osm",
+   "type": "uint16",
+   "nodata": 65535,
+   "kind": "number",
+   "unit": "件",
+   "scale": 1,
+   "better": "high",
+   "source": "osm_spots"
+  },
+  {
+   "key": "cafe_n1k",
+   "label": "半径1km以内の喫茶店・カフェの数",
+   "group": "周辺施設",
+   "file": "osm",
+   "type": "uint16",
+   "nodata": 65535,
+   "kind": "number",
+   "unit": "件",
+   "scale": 1,
+   "better": "high",
+   "source": "osm_spots"
+  },
+  {
+   "key": "book_n1k",
+   "label": "半径1km以内の本屋の数",
+   "group": "周辺施設",
+   "file": "osm",
+   "type": "uint16",
+   "nodata": 65535,
+   "kind": "number",
+   "unit": "件",
+   "scale": 1,
+   "better": "high",
+   "source": "osm_spots"
+  },
+  {
+   "key": "library_n1k",
+   "label": "半径1km以内の図書館の数",
+   "group": "周辺施設",
+   "file": "osm",
+   "type": "uint16",
+   "nodata": 65535,
+   "kind": "number",
+   "unit": "件",
+   "scale": 1,
+   "better": "high",
+   "source": "osm_spots"
   },
   {
    "key": "park",
@@ -1186,15 +1316,17 @@
   "police": "警視庁 区市町村の町丁別、罪種別及び手口別認知件数",
   "police_nagano": "長野県警察・埼玉県警察・神奈川県警察 犯罪オープンデータ（街頭犯罪7種）",
   "estat_mesh": "総務省統計局 国勢調査 地域メッシュ統計（e-Stat）",
-  "osm": "© OpenStreetMap contributors（ODbL 1.0）"
+  "osm": "© OpenStreetMap contributors（ODbL 1.0）",
+  "osm_spots": "© OpenStreetMap contributors（ODbL 1.0。神社・寺・喫茶店・本屋・図書館）"
  },
  "data_dates": {
-  "built": "2026-12-21",
-  "osm": "2026-12-20",
+  "built": "2026-12-26",
+  "osm": "2026-12-25",
   "police": "2025年",
   "estat_mesh": "令和2年国勢調査",
   "police_20": "2025年",
-  "police_14": "2025年"
+  "police_14": "2025年",
+  "osm_spots": "2026-12-25"
  },
  "munis": [
   {
@@ -1208,7 +1340,7 @@
     35.705,
     139.7825
    ],
-   "bytes": 46272,
+   "bytes": 47093,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.012,
@@ -1280,7 +1412,7 @@
     35.696666666666665,
     139.7925
    ],
-   "bytes": 41015,
+   "bytes": 41815,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0021,
@@ -1352,7 +1484,7 @@
     35.6825,
     139.7825
    ],
-   "bytes": 80157,
+   "bytes": 80832,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -1424,7 +1556,7 @@
     35.729166666666664,
     139.74625
    ],
-   "bytes": 69899,
+   "bytes": 70532,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -1496,7 +1628,7 @@
     35.73583333333333,
     139.7725
    ],
-   "bytes": 44882,
+   "bytes": 45717,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -1568,7 +1700,7 @@
     35.73083333333334,
     139.81
    ],
-   "bytes": 41140,
+   "bytes": 41929,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0103,
@@ -1640,7 +1772,7 @@
     35.74333333333333,
     139.84125
    ],
-   "bytes": 52890,
+   "bytes": 53738,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0409,
@@ -1712,7 +1844,7 @@
     35.7075,
     139.8475
    ],
-   "bytes": 147873,
+   "bytes": 148688,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -1784,7 +1916,7 @@
     35.641666666666666,
     139.77375
    ],
-   "bytes": 85651,
+   "bytes": 86322,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -1856,7 +1988,7 @@
     35.66416666666667,
     139.7175
    ],
-   "bytes": 55355,
+   "bytes": 56222,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -1928,7 +2060,7 @@
     35.61333333333334,
     139.82625000000002
    ],
-   "bytes": 194459,
+   "bytes": 195467,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -2000,7 +2132,7 @@
     35.6825,
     139.68625
    ],
-   "bytes": 193652,
+   "bytes": 194596,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -2072,7 +2204,7 @@
     35.69166666666667,
     139.72375
    ],
-   "bytes": 58706,
+   "bytes": 59285,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -2144,7 +2276,7 @@
     35.735,
     139.69375
    ],
-   "bytes": 57646,
+   "bytes": 58250,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -2216,7 +2348,7 @@
     35.73083333333334,
     139.6675
    ],
-   "bytes": 116139,
+   "bytes": 116849,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -2288,7 +2420,7 @@
     35.74583333333333,
     139.7525
    ],
-   "bytes": 51395,
+   "bytes": 52246,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0614,
@@ -2360,7 +2492,7 @@
     35.799166666666665,
     139.77125
    ],
-   "bytes": 77255,
+   "bytes": 77906,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -2432,7 +2564,7 @@
     35.755,
     139.815
    ],
-   "bytes": 39972,
+   "bytes": 40795,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -2504,7 +2636,7 @@
     35.80083333333334,
     139.7225
    ],
-   "bytes": 113240,
+   "bytes": 113933,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0003,
@@ -2576,7 +2708,7 @@
     35.778333333333336,
     139.68125
    ],
-   "bytes": 159038,
+   "bytes": 159894,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -2648,7 +2780,7 @@
     35.8175,
     139.85875
    ],
-   "bytes": 177361,
+   "bytes": 178292,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -2720,7 +2852,7 @@
     35.7975,
     139.895
    ],
-   "bytes": 121863,
+   "bytes": 122607,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -2792,7 +2924,7 @@
     35.75083333333333,
     139.91875
    ],
-   "bytes": 163398,
+   "bytes": 164291,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -2864,7 +2996,7 @@
     35.719166666666666,
     139.43
    ],
-   "bytes": 533319,
+   "bytes": 534805,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -2936,7 +3068,7 @@
     35.74333333333333,
     139.44625
    ],
-   "bytes": 85622,
+   "bytes": 86348,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -3008,7 +3140,7 @@
     35.721666666666664,
     139.595
    ],
-   "bytes": 42025,
+   "bytes": 42848,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -3080,7 +3212,7 @@
     35.70666666666666,
     139.59375
    ],
-   "bytes": 60270,
+   "bytes": 60878,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -3152,7 +3284,7 @@
     35.850833333333334,
     139.32999999999998
    ],
-   "bytes": 285439,
+   "bytes": 286651,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.2972,
@@ -3224,7 +3356,7 @@
     35.7,
     139.52625
    ],
-   "bytes": 100550,
+   "bytes": 101320,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -3296,7 +3428,7 @@
     35.72666666666667,
     139.39875
    ],
-   "bytes": 60583,
+   "bytes": 61200,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -3368,7 +3500,7 @@
     35.68833333333333,
     139.5925
    ],
-   "bytes": 77546,
+   "bytes": 78208,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -3440,7 +3572,7 @@
     35.623333333333335,
     139.5075
    ],
-   "bytes": 217458,
+   "bytes": 218370,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -3512,7 +3644,7 @@
     35.719166666666666,
     139.53375
    ],
-   "bytes": 41704,
+   "bytes": 42538,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -3584,7 +3716,7 @@
     35.74583333333333,
     139.525
    ],
-   "bytes": 71988,
+   "bytes": 72652,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -3656,7 +3788,7 @@
     35.69166666666667,
     139.44125
    ],
-   "bytes": 92924,
+   "bytes": 93654,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -3728,7 +3860,7 @@
     35.781666666666666,
     139.505
    ],
-   "bytes": 60503,
+   "bytes": 61110,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -3800,7 +3932,7 @@
     35.7225,
     139.49125
    ],
-   "bytes": 42993,
+   "bytes": 43815,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -3872,7 +4004,7 @@
     35.704166666666666,
     139.46
    ],
-   "bytes": 31151,
+   "bytes": 31521,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -3944,7 +4076,7 @@
     35.755,
     139.36
    ],
-   "bytes": 36699,
+   "bytes": 37539,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.228,
@@ -4016,7 +4148,7 @@
     35.65083333333333,
     139.59375
    ],
-   "bytes": 25634,
+   "bytes": 25974,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -4088,7 +4220,7 @@
     35.76916666666666,
     139.45125000000002
    ],
-   "bytes": 47557,
+   "bytes": 48425,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -4160,7 +4292,7 @@
     35.8075,
     139.5475
    ],
-   "bytes": 36973,
+   "bytes": 37808,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -4232,7 +4364,7 @@
     35.774166666666666,
     139.5475
    ],
-   "bytes": 47571,
+   "bytes": 48438,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -4304,7 +4436,7 @@
     35.774166666666666,
     139.41375
    ],
-   "bytes": 53886,
+   "bytes": 54473,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0469,
@@ -4376,7 +4508,7 @@
     35.65833333333333,
     139.47375
    ],
-   "bytes": 72870,
+   "bytes": 73551,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -4448,7 +4580,7 @@
     35.6525,
     139.525
    ],
-   "bytes": 61212,
+   "bytes": 61848,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -4520,7 +4652,7 @@
     35.780833333333334,
     139.3425
    ],
-   "bytes": 35858,
+   "bytes": 36692,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0847,
@@ -4592,7 +4724,7 @@
     35.778333333333336,
     139.33125
    ],
-   "bytes": 202229,
+   "bytes": 203182,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -4664,7 +4796,7 @@
     35.76166666666666,
     139.56875
    ],
-   "bytes": 57085,
+   "bytes": 57683,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -4736,7 +4868,7 @@
     35.79666666666667,
     139.38125
    ],
-   "bytes": 54060,
+   "bytes": 54670,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.1077,
@@ -4808,7 +4940,7 @@
     35.78916666666667,
     139.285
    ],
-   "bytes": 81567,
+   "bytes": 82190,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0724,
@@ -4880,7 +5012,7 @@
     35.77916666666667,
     139.1725
    ],
-   "bytes": 214736,
+   "bytes": 215765,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -4952,7 +5084,7 @@
     35.89833333333333,
     139.17875
    ],
-   "bytes": 477948,
+   "bytes": 479051,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0776,
@@ -5024,7 +5156,7 @@
     35.54083333333333,
     139.725
    ],
-   "bytes": 95745,
+   "bytes": 96377,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.3359,
@@ -5096,7 +5228,7 @@
     35.505833333333335,
     139.66875
    ],
-   "bytes": 78285,
+   "bytes": 78982,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -5168,7 +5300,7 @@
     35.471666666666664,
     139.63875000000002
    ],
-   "bytes": 27741,
+   "bytes": 28091,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -5240,7 +5372,7 @@
     35.45666666666666,
     139.69375
    ],
-   "bytes": 62835,
+   "bytes": 63471,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -5312,7 +5444,7 @@
     35.44416666666667,
     139.64
    ],
-   "bytes": 45367,
+   "bytes": 46195,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -5384,7 +5516,7 @@
     35.4975,
     139.60750000000002
    ],
-   "bytes": 69056,
+   "bytes": 69721,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -5456,7 +5588,7 @@
     35.4275,
     139.645
    ],
-   "bytes": 58216,
+   "bytes": 58818,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -5528,7 +5660,7 @@
     35.3875,
     139.6575
    ],
-   "bytes": 79551,
+   "bytes": 80248,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -5600,7 +5732,7 @@
     35.5625,
     139.65875
    ],
-   "bytes": 97865,
+   "bytes": 98609,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -5672,7 +5804,7 @@
     35.4475,
     139.57625000000002
    ],
-   "bytes": 100117,
+   "bytes": 100793,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -5744,7 +5876,7 @@
     35.4225,
     139.60875
    ],
-   "bytes": 65770,
+   "bytes": 66405,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -5816,7 +5948,7 @@
     35.509166666666665,
     139.56875
    ],
-   "bytes": 90501,
+   "bytes": 91250,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -5888,7 +6020,7 @@
     35.53916666666667,
     139.58625
    ],
-   "bytes": 73485,
+   "bytes": 74162,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -5960,7 +6092,7 @@
     35.50416666666667,
     139.51125
    ],
-   "bytes": 55584,
+   "bytes": 56163,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -6032,7 +6164,7 @@
     35.38333333333333,
     139.59125
    ],
-   "bytes": 54292,
+   "bytes": 54855,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -6104,7 +6236,7 @@
     35.44916666666666,
     139.53125
    ],
-   "bytes": 73348,
+   "bytes": 74039,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -6176,7 +6308,7 @@
     35.5925,
     139.5675
    ],
-   "bytes": 102366,
+   "bytes": 103020,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -6248,7 +6380,7 @@
     35.571666666666665,
     139.61375
    ],
-   "bytes": 86482,
+   "bytes": 87211,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -6320,7 +6452,7 @@
     35.545,
     139.79500000000002
    ],
-   "bytes": 98744,
+   "bytes": 99404,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.4569,
@@ -6392,7 +6524,7 @@
     35.56166666666667,
     139.70375
    ],
-   "bytes": 34556,
+   "bytes": 35335,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -6464,7 +6596,7 @@
     35.59583333333333,
     139.6825
    ],
-   "bytes": 48279,
+   "bytes": 49154,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0331,
@@ -6536,7 +6668,7 @@
     35.61833333333333,
     139.64125
    ],
-   "bytes": 51256,
+   "bytes": 52132,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -6608,7 +6740,7 @@
     35.641666666666666,
     139.6
    ],
-   "bytes": 58204,
+   "bytes": 58813,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -6680,7 +6812,7 @@
     35.6075,
     139.62
    ],
-   "bytes": 61921,
+   "bytes": 62544,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -6752,7 +6884,7 @@
     35.625,
     139.53125
    ],
-   "bytes": 66732,
+   "bytes": 67383,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -6824,7 +6956,7 @@
     35.656666666666666,
     139.36124999999998
    ],
-   "bytes": 149458,
+   "bytes": 150273,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -6896,7 +7028,7 @@
     35.59916666666667,
     139.4175
    ],
-   "bytes": 114378,
+   "bytes": 115095,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -6968,7 +7100,7 @@
     35.56166666666667,
     139.45875
    ],
-   "bytes": 108798,
+   "bytes": 109452,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -7040,7 +7172,7 @@
     35.32666666666667,
     139.74375
    ],
-   "bytes": 189480,
+   "bytes": 190182,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -7112,7 +7244,7 @@
     35.40416666666667,
     139.375
    ],
-   "bytes": 183684,
+   "bytes": 184641,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -7184,7 +7316,7 @@
     35.3675,
     139.59125
    ],
-   "bytes": 92183,
+   "bytes": 92788,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -7256,7 +7388,7 @@
     35.42916666666667,
     139.51625
    ],
-   "bytes": 198521,
+   "bytes": 199554,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -7328,7 +7460,7 @@
     35.33,
     139.2375
    ],
-   "bytes": 190817,
+   "bytes": 191612,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0659,
@@ -7400,7 +7532,7 @@
     35.385,
     139.44375
    ],
-   "bytes": 101378,
+   "bytes": 102014,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -7472,7 +7604,7 @@
     35.31666666666667,
     139.62375
    ],
-   "bytes": 29137,
+   "bytes": 29514,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -7544,7 +7676,7 @@
     35.20916666666667,
     139.68125
    ],
-   "bytes": 71291,
+   "bytes": 71992,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -7616,7 +7748,7 @@
     35.4575,
     139.2925
    ],
-   "bytes": 126889,
+   "bytes": 127678,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -7688,7 +7820,7 @@
     35.525,
     139.38
    ],
-   "bytes": 174399,
+   "bytes": 175342,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0474,
@@ -7760,7 +7892,7 @@
     35.52,
     139.48
    ],
-   "bytes": 85490,
+   "bytes": 86219,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -7832,7 +7964,7 @@
     35.43666666666667,
     139.35750000000002
    ],
-   "bytes": 99330,
+   "bytes": 99980,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -7904,7 +8036,7 @@
     35.4775,
     139.43625
    ],
-   "bytes": 74764,
+   "bytes": 75444,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0427,
@@ -7976,7 +8108,7 @@
     35.515,
     139.43875
    ],
-   "bytes": 55992,
+   "bytes": 56595,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.1377,
@@ -8048,7 +8180,7 @@
     35.3525,
     139.1375
    ],
-   "bytes": 66570,
+   "bytes": 67222,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -8120,7 +8252,7 @@
     35.4675,
     139.45625
    ],
-   "bytes": 67339,
+   "bytes": 67989,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -8192,7 +8324,7 @@
     35.291666666666664,
     139.64125
    ],
-   "bytes": 22984,
+   "bytes": 23312,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -8264,7 +8396,7 @@
     35.40083333333333,
     139.405
    ],
-   "bytes": 36014,
+   "bytes": 36851,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -8336,7 +8468,7 @@
     35.33416666666667,
     139.33375
    ],
-   "bytes": 31832,
+   "bytes": 32649,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -8408,7 +8540,7 @@
     35.3275,
     139.26875
    ],
-   "bytes": 23822,
+   "bytes": 24151,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -8480,7 +8612,7 @@
     35.36083333333333,
     139.25
    ],
-   "bytes": 37186,
+   "bytes": 38031,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -8552,7 +8684,7 @@
     35.35583333333334,
     139.1925
    ],
-   "bytes": 32843,
+   "bytes": 33637,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -8624,7 +8756,7 @@
     35.41,
     139.1625
    ],
-   "bytes": 19197,
+   "bytes": 19522,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -8696,7 +8828,7 @@
     35.48,
     139.1225
    ],
-   "bytes": 34320,
+   "bytes": 35092,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -8768,7 +8900,7 @@
     35.3525,
     139.14125
    ],
-   "bytes": 21356,
+   "bytes": 21697,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -8840,7 +8972,7 @@
     35.2775,
     139.12125
    ],
-   "bytes": 34458,
+   "bytes": 35256,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -8912,7 +9044,7 @@
     35.178333333333335,
     139.155
    ],
-   "bytes": 10531,
+   "bytes": 10845,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -8984,7 +9116,7 @@
     35.1825,
     139.1375
    ],
-   "bytes": 23378,
+   "bytes": 23731,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -9056,7 +9188,7 @@
     35.55,
     139.355
    ],
-   "bytes": 49314,
+   "bytes": 50155,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -9128,7 +9260,7 @@
     35.535833333333336,
     139.2975
    ],
-   "bytes": 8658,
+   "bytes": 8931,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -9200,7 +9332,7 @@
     36.111666666666665,
     138.1975
    ],
-   "bytes": 82097,
+   "bytes": 82702,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0636,
@@ -9272,7 +9404,7 @@
     35.971666666666664,
     138.1725
    ],
-   "bytes": 284773,
+   "bytes": 285971,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0274,
@@ -9344,7 +9476,7 @@
     36.10666666666667,
     138.32625000000002
    ],
-   "bytes": 178335,
+   "bytes": 179148,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.2505,
@@ -9416,7 +9548,7 @@
     35.965,
     138.32375
    ],
-   "bytes": 101129,
+   "bytes": 101830,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.1418,
@@ -9488,7 +9620,7 @@
     35.985,
     138.30875
    ],
-   "bytes": 67014,
+   "bytes": 75574,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.917,
@@ -9544,8 +9676,18 @@
     "walk_kinder": 0.0018,
     "walk_super": 0.0018,
     "walk_conv": 0.0018,
+    "walk_shrine": 0.0018,
+    "walk_temple": 0.0018,
+    "walk_cafe": 0.0018,
+    "walk_book": 0.0018,
+    "walk_library": 0.0018,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
+    "shrine_n1k": 0.0,
+    "temple_n1k": 0.0,
+    "cafe_n1k": 0.0,
+    "book_n1k": 0.0,
+    "library_n1k": 0.0,
     "park": 0.0
    }
   }
