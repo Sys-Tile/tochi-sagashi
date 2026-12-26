@@ -1,3 +1,4 @@
+import { hasNearby, nearbyOf, NEARBY_MIN, toggleNearby } from './nearby'
 import type { Column, Cond, Group, Manifest, Query } from './types'
 
 interface Props { manifest: Manifest; query: Query; onChange: (q: Query) => void }
@@ -66,6 +67,7 @@ export function CondBuilder({ manifest, query, onChange }: Props) {
   const empty = new Set(cols.filter(c => manifest.munis.length > 0 && manifest.munis.every(m => (m.nodata?.[c.key] ?? 0) > 0.99)).map(c => c.key))
   const setGroup = (i: number, g: Group) => onChange({ ...query, groups: query.groups.map((x, j) => (j === i ? g : x)) })
   const sortable = [{ key: '_score', label: 'ハザードスコア' }, { key: '_matches', label: '条件一致数' }, ...cols.filter(c => c.kind === 'number' || c.kind === 'rank').map(c => ({ key: c.key, label: c.label }))]
+  const nearby = nearbyOf(manifest)
   const hazards = manifest.columns.filter(c => c.points)
   return (
     <div className="builder">
@@ -80,6 +82,17 @@ export function CondBuilder({ manifest, query, onChange }: Props) {
               onChange={nc => setGroup(i, { ...g, conds: g.conds.map((x, k) => (k === j ? nc : x)) })}
               onRemove={() => setGroup(i, { ...g, conds: g.conds.filter((_, k) => k !== j) })} />
           ))}
+          {nearby.length > 0 && (
+            <div className="nearby" role="group" aria-label={`グループ${i + 1}に近所の施設を追加`}>
+              <span className="small">近所にほしい施設（徒歩{NEARBY_MIN}分以内）</span>
+              <div className="chips">
+                {nearby.map(n => {
+                  const on = hasNearby(g, n.key)
+                  return <button type="button" key={n.key} className={on ? 'chip on' : 'chip'} aria-pressed={on} onClick={() => setGroup(i, toggleNearby(g, n.key))}>{n.label}</button>
+                })}
+              </div>
+            </div>
+          )}
           <div className="row">
             <button type="button" onClick={() => setGroup(i, { ...g, conds: [...g.conds, defaultCond(cols.find(c => c.key === 'flood_depth') ?? cols[0])] })}>＋ 条件を追加</button>
             <button type="button" className="link" onClick={() => onChange({ ...query, groups: query.groups.filter((_, k) => k !== i) })}>グループを削除</button>

@@ -149,5 +149,5 @@ SOURCES = {
     "police_nagano": "長野県警察・埼玉県警察・神奈川県警察 犯罪オープンデータ（街頭犯罪7種）",
     "estat_mesh": "総務省統計局 国勢調査 地域メッシュ統計（e-Stat）",
     "osm": "© OpenStreetMap contributors（ODbL 1.0）",
-    "osm_spots": "© OpenStreetMap contributors（ODbL 1.0。神社・寺・喫茶店・本屋・図書館）",
+    "osm_spots": "© OpenStreetMap contributors（近所の施設、ODbL 1.0）",
 }

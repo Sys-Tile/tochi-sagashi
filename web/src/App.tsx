@@ -4,6 +4,7 @@ import { Detail, type Row } from './Detail'
 import { fmt } from './format'
 import { HAZARD_LAYERS, MapView } from './MapView'
 import { About, Terms } from './Pages'
+import { nearbyInQuery } from './nearby'
 import { decodeState, encodeState, fitQuery } from './query'
 import { MuniPicker } from './MuniPicker'
 import { areaOf, defaultQueryFor, sameQuery } from './regions'
@@ -140,6 +141,9 @@ export default function App() {
   // 並べ替えの2番目のキー（1番目がスコアのとき）も一覧に出す。例: 長野の初期条件の「スーパーまで徒歩」
   const sub = sortCol === '_score' ? query.sort[1]?.key : undefined
 
+  // 条件に入れた近所の施設までの徒歩分も一覧に出す（並べ替えで出るものは除く）
+  const near = nearbyInQuery(query).filter(k => k !== sub && k !== sortCol && byKey[k])
+
   return (
     <div className="app">
       <header className="top">
@@ -188,6 +192,7 @@ export default function App() {
                           <span className="kv">{extra[r.muni]?.poi?.stations?.find((x: any) => x.id === r.values.station)?.name ?? '最寄駅'}{r.values.walk_station !== byKey.walk_station?.nodata
                             ? ` 徒歩 ${fmt(byKey.walk_station, r.values.walk_station)}` : ` 直線 ${fmt(byKey.station_m, r.values.station_m)}`}</span>
                           {sub && sub !== 'walk_station' && byKey[sub] && <span className="kv">{byKey[sub].label} {fmt(byKey[sub], r.values[sub])}</span>}
+                          {near.map(k => <span key={k} className="kv">{byKey[k].label} {fmt(byKey[k], r.values[k])}</span>)}
                           <span className="kv">スコア {r.score}</span>
                           {more > 0 && <span className="kv">同じ町丁目にあと{more}か所</span>}
                           {!r.full && <span className="kv">条件 {r.matches}/{result.condCount} 一致</span>}

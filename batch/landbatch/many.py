@@ -202,9 +202,16 @@ def cmd_spots(a):
     missing = {m["pref"] for m in man["munis"]} - set(src)
     if missing:
         sys.exit(f"OSM のファイルが指定されていない都県: {sorted(missing)}")
-    jobs = [(a.out, man["base"], m, src[m["pref"]]) for m in man["munis"]]
-    with ProcessPoolExecutor(a.jobs) as ex:  # 1つでも失敗したら、何も書き出さずに止まる
-        done = list(ex.map(_spots_one, jobs))
+    with tempfile.TemporaryDirectory() as tmp, ProcessPoolExecutor(a.jobs) as ex:
+        # 先に都県ごとの範囲へ切り出しておく（市区町村ごとに地方全体のファイルを読まないため）
+        cut = {}
+        for i, pref in enumerate(sorted({m["pref"] for m in man["munis"]})):
+            bb = np.array([m["bbox"] for m in man["munis"] if m["pref"] == pref])
+            (so, w), (no, e) = bb[:, :2].min(axis=0), bb[:, 2:].max(axis=0)
+            cut[pref] = Path(tmp) / f"{i}.osm.pbf"
+            extract_osm(Path(src[pref]), (w, so, e, no), cut[pref])
+        # 1つでも失敗したら、何も書き出さずに止まる
+        done = list(ex.map(_spots_one, [(a.out, man["base"], m, cut[m["pref"]]) for m in man["munis"]]))
     write_release(a.out, [m for m, _ in done], column_sources=R.COLUMN_SOURCES,
                   data_dates={**man["data_dates"], "osm_spots": a.osm_date})
     labels = dict(schema.SPOTS)
