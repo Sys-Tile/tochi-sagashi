@@ -1,4 +1,4 @@
-"""OpenStreetMap（ODbL）から、歩行ネットワークの徒歩分、スーパー・コンビニ、公園を作る。
+"""OpenStreetMap（ODbL）から、歩行ネットワークの徒歩分、スーパー・コンビニ、神社・寺などの近所の施設、公園を作る。
 
 - 歩ける道（highway=*、高速道路や歩行禁止を除く）をグラフにし、施設をすべて起点にした
   多始点ダイクストラ法で、各道路ノードまでの最短距離を求める（技術設計書「徒歩分の計算」）
@@ -20,6 +20,14 @@ WALKABLE = {
     "track", "cycleway", "road", "corridor", "crossing",
 }
 NO_FOOT = {"no", "private"}
+# 近所の施設: 列のキー → 該当する OSM のタグか
+SPOTS = {
+    "shrine": lambda t: t.get("amenity") == "place_of_worship" and t.get("religion") == "shinto",
+    "temple": lambda t: t.get("amenity") == "place_of_worship" and t.get("religion") == "buddhist",
+    "cafe": lambda t: t.get("amenity") == "cafe",
+    "book": lambda t: t.get("shop") == "books",
+    "library": lambda t: t.get("amenity") == "library" and t.get("access") not in NO_FOOT,
+}
 MAX_SNAP_M = 300  # これ以上道路から離れたメッシュ・施設は「データなし」
 
 
@@ -33,6 +41,7 @@ class OsmData:
     supermarkets: list = field(default_factory=list)  # (lat, lon)
     convenience: list = field(default_factory=list)
     parks: list = field(default_factory=list)  # shapely Polygon/MultiPolygon（経緯度）
+    spots: dict = field(default_factory=dict)  # SPOTS のキー → [(lat, lon)]
 
 
 def to_xy(lat, lon, lat0, lon0):
@@ -51,6 +60,29 @@ def walkable(tags) -> bool:
     return True
 
 
+def spot_kinds(tags) -> list[str]:
+    return [k for k, pred in SPOTS.items() if pred(tags)]
+
+
+def merge_spots(points: list, polys: list) -> list:
+    """同じ種類の施設を1か所にまとめる。境内の敷地と本堂の建物、建物と入口の点のように、
+    1つの施設が重ねて登録されていることがあるため、ほかの面の中にある点と面は数えない"""
+    import shapely
+
+    polys = sorted(polys, key=lambda g: -g.area)
+    kept: list = []
+    for g in polys:
+        c = g.representative_point()
+        if not any(k.covers(c) for k in kept):
+            kept.append(g)
+    out = [(c.y, c.x) for c in (g.representative_point() for g in kept)]
+    if points and kept:
+        tree = shapely.STRtree(kept)
+        inside = set(tree.query(shapely.points([(lo, la) for la, lo in points]), predicate="intersects")[0].tolist())
+        points = [p for i, p in enumerate(points) if i not in inside]
+    return out + points
+
+
 def load(path: str, lat0: float, lon0: float) -> OsmData:
     import osmium
     import shapely.wkb
@@ -63,6 +95,8 @@ def load(path: str, lat0: float, lon0: float) -> OsmData:
     sup: list = []
     conv: list = []
     parks: list = []
+    spot_pts: dict[str, list] = {k: [] for k in SPOTS}
+    spot_polys: dict[str, list] = {k: [] for k in SPOTS}
     wkb = osmium.geom.WKBFactory()
 
     def nid(n):
@@ -84,6 +118,9 @@ def load(path: str, lat0: float, lon0: float) -> OsmData:
         def node(self, n):
             if "shop" in n.tags and n.location.valid():
                 shop(n.tags, n.location.lat, n.location.lon)
+            if ("amenity" in n.tags or "shop" in n.tags) and n.location.valid():
+                for k in spot_kinds(n.tags):
+                    spot_pts[k].append((n.location.lat, n.location.lon))
 
         def way(self, w):
             if not walkable(w.tags):
@@ -101,11 +138,14 @@ def load(path: str, lat0: float, lon0: float) -> OsmData:
 
         def area(self, a):
             tags = a.tags
-            if tags.get("shop") in ("supermarket", "convenience") or tags.get("leisure") == "park":
+            kinds = spot_kinds(tags)
+            if kinds or tags.get("shop") in ("supermarket", "convenience") or tags.get("leisure") == "park":
                 try:
                     g = shapely.wkb.loads(wkb.create_multipolygon(a), hex=True)
                 except Exception:
                     return
+                for k in kinds:
+                    spot_polys[k].append(g)
                 if tags.get("leisure") == "park":
                     parks.append(g)
                 else:
@@ -116,7 +156,8 @@ def load(path: str, lat0: float, lon0: float) -> OsmData:
     xy = to_xy(lats, lons, lat0, lon0) if lats else np.zeros((0, 2))
     edges = np.array([ea, eb], dtype=np.int64).T if ea else np.zeros((0, 2), np.int64)
     length = np.hypot(*(xy[edges[:, 0]] - xy[edges[:, 1]]).T) if len(edges) else np.zeros(0)
-    return OsmData(lat0, lon0, xy, edges, length, sup, conv, parks)
+    return OsmData(lat0, lon0, xy, edges, length, sup, conv, parks,
+                   {k: merge_spots(spot_pts[k], spot_polys[k]) for k in SPOTS})
 
 
 class Network:
@@ -153,3 +194,19 @@ def walk_minutes(net: Network, cell_lat, cell_lon, node_dist: np.ndarray) -> np.
     m = np.ceil(total / 80)
     ok = np.isfinite(total) & (sd <= MAX_SNAP_M)
     return np.where(ok, np.clip(m, 1, 254), 255).astype(np.uint8)
+
+
+def spot_columns(net: Network, cell_lat, cell_lon) -> dict[str, np.ndarray]:
+    """近所の施設の列（徒歩分と、半径1km以内の数）を作る"""
+    from scipy.spatial import cKDTree
+
+    d = net.d
+    cells = to_xy(cell_lat, cell_lon, d.lat0, d.lon0)
+    cols: dict[str, np.ndarray] = {}
+    for k in SPOTS:
+        pts = np.array(d.spots.get(k) or np.zeros((0, 2)), dtype=float)
+        cols[f"walk_{k}"] = walk_minutes(net, cell_lat, cell_lon, net.distance_from(pts[:, 0], pts[:, 1]))
+        n = cKDTree(to_xy(pts[:, 0], pts[:, 1], d.lat0, d.lon0)).query_ball_point(cells, r=1000, return_length=True) \
+            if len(pts) else np.zeros(len(cells))
+        cols[f"{k}_n1k"] = np.asarray(n, dtype=np.uint16)
+    return cols

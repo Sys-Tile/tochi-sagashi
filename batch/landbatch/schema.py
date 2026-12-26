@@ -35,6 +35,9 @@ def num(key, label, group, unit, source, type="uint16", file="mesh", scale=1, be
 DEPTH = ["浸水なし", "0.5m未満", "0.5〜3m", "3〜5m", "5m以上"]
 DEPTH_PTS = [0, 1, 2, 3, 3]
 
+# 近所の施設（OSM のどのタグを数えるかは osm.py の SPOTS）
+SPOTS = [("shrine", "神社"), ("temple", "寺"), ("cafe", "喫茶店・カフェ"), ("book", "本屋"), ("library", "図書館")]
+
 COLUMNS: list[dict] = [
     # 識別
     dict(key="mesh", label="メッシュコード", group="id", file="mesh", type="float64", kind="id"),
@@ -93,8 +96,10 @@ COLUMNS: list[dict] = [
     *[num(f"walk_{k}", f"{l}まで徒歩", "徒歩", "分", "osm", type="uint8", file="osm")
       for k, l in [("station", "最寄駅"), ("hospital", "病院"), ("clinic", "診療所"), ("elem", "小学校"),
                    ("junior", "中学校"), ("nursery", "保育園"), ("kinder", "幼稚園"), ("super", "スーパー"), ("conv", "コンビニ")]],
+    *[num(f"walk_{k}", f"{l}まで徒歩", "徒歩", "分", "osm_spots", type="uint8", file="osm") for k, l in SPOTS],
     num("super_n1k", "半径1km以内のスーパーの数", "周辺施設", "件", "osm", file="osm", better="high"),
     num("conv_n1k", "半径1km以内のコンビニの数", "周辺施設", "件", "osm", file="osm", better="high"),
+    *[num(f"{k}_n1k", f"半径1km以内の{l}の数", "周辺施設", "件", "osm_spots", file="osm", better="high") for k, l in SPOTS],
     flag("park", "公園", "除外", "osm", file="osm", yes="公園", no="公園以外"),
 ]
 
@@ -144,4 +149,5 @@ SOURCES = {
     "police_nagano": "長野県警察・埼玉県警察・神奈川県警察 犯罪オープンデータ（街頭犯罪7種）",
     "estat_mesh": "総務省統計局 国勢調査 地域メッシュ統計（e-Stat）",
     "osm": "© OpenStreetMap contributors（ODbL 1.0）",
+    "osm_spots": "© OpenStreetMap contributors（ODbL 1.0。神社・寺・喫茶店・本屋・図書館）",
 }

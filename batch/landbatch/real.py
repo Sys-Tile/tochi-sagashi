@@ -355,7 +355,8 @@ def build(pref: str, code: str, cache: Path, log, use_portal: bool = True, osm_p
         net = O.Network(od)
         log(f"OSM: ノード {len(od.node_xy):,}、辺 {len(od.edges):,}、スーパー {len(od.supermarkets)}、コンビニ {len(od.convenience)}、公園 {len(od.parks)}")
         stats["osm"] = {"nodes": len(od.node_xy), "edges": len(od.edges), "supermarkets": len(od.supermarkets),
-                        "convenience": len(od.convenience), "parks": len(od.parks)}
+                        "convenience": len(od.convenience), "parks": len(od.parks),
+                        **{k: len(v) for k, v in od.spots.items()}}
         sources = {"station": (np.array([x["lat"] for x in stations]), np.array([x["lon"] for x in stations])), **fac_pts}
         for key, lst in (("super", od.supermarkets), ("conv", od.convenience)):
             arr = np.array(lst) if lst else np.zeros((0, 2))
@@ -365,6 +366,7 @@ def build(pref: str, code: str, cache: Path, log, use_portal: bool = True, osm_p
             cols[f"{key}_n1k"] = cnt[1000].astype(np.uint16)
         for key, (la, lo) in sources.items():
             cols[f"walk_{key}"] = O.walk_minutes(net, centers[:, 0], centers[:, 1], net.distance_from(la, lo))
+        cols.update(O.spot_columns(net, centers[:, 0], centers[:, 1]))
         park = np.zeros(len(codes), np.uint8)
         if od.parks:
             ptree = STRtree(np.array(od.parks, dtype=object))
@@ -550,7 +552,7 @@ def release(out, munis: list[Muni], stats: list[dict], osm_date: str = "", force
     for st in stats:
         dates.update(st.get("data_dates", {}))
     write_release(out, munis, demo=False, force=force,
-                  data_dates={"built": date.today().isoformat(), **({"osm": osm_date} if osm_date else {}),
+                  data_dates={"built": date.today().isoformat(), **({"osm": osm_date, "osm_spots": osm_date} if osm_date else {}),
                               **dates, "estat_mesh": "令和2年国勢調査"},
                   column_sources=COLUMN_SOURCES, carry_over=carry_over)
 
