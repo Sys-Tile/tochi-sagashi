@@ -235,7 +235,17 @@ def build(pref: str, code: str, cache: Path, log, use_portal: bool = True, osm_p
     cols["sediment"] = judge_polys(cells, list(gg), [int(v) if int(v) in (1, 2) else None for v in ff["A33_002"]])
     for key, c in (("steep", "A47"), ("disaster_zone", "A48")):
         gs = []
-        for p in files(c):
+        try:
+            fs = files(c)
+        except FileNotFoundError as ex:
+            # 災害危険区域（A48）は、区域を指定していない県のファイルが無い（例: 埼玉県）。
+            # その県では「区域なし」として扱い、報告に残す
+            if c != "A48":
+                raise
+            log(f"{c}: この県のファイルが無いので、災害危険区域なしとして扱います（{ex}）")
+            stats["A48_no_file"] = True
+            fs = []
+        for p in fs:
             gg, _ = ksj.read(p, bbox=tight)
             gs += list(gg)
         cols[key] = judge_polys(cells, gs, [1] * len(gs))
