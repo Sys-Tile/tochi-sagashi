@@ -124,6 +124,25 @@ def load_areas(session, pref: str, cache: Path):
 
 # ---------- 犯罪 ----------
 
+def pick_crime_csv(links: list[str], this_year: int) -> tuple[str, int]:
+    """警視庁の CSV から、1年分が確定した最新の年のものを選ぶ。(URL, 年)
+    年のファイル（R8.csv）は年の途中から載り、12月分が入るのは翌年になってから。1月初めの「前年」はまだ途中の件数なので、
+    次の年のファイルが載った年か、おととし以前だけを確定とみなす。月ごとの途中経過（R8.10.csv）は使わない"""
+    years, latest = {}, 0
+    for u in links:
+        m = re.match(r"([RH])(\d+)(.*)", u.rsplit("/", 1)[-1])
+        if not m:
+            continue
+        y = (2018 if m.group(1) == "R" else 1988) + int(m.group(2))
+        latest = max(latest, y)
+        if m.group(3) == ".csv":
+            years.setdefault(y, u)
+    done = [y for y in years if y < latest or y <= this_year - 2]
+    if not done:
+        raise FileNotFoundError("警視庁のページに、1年分が確定した CSV が見つかりません")
+    return years[max(done)], max(done)
+
+
 def load_crime(session, cache: Path, log=print):
     """{市区町村名+町丁名: 件数（住まいに関わる罪種の合計）}, 年, 使った列"""
     html = session.get(CRIME_PAGE, timeout=60, headers=UA).text
@@ -131,14 +150,9 @@ def load_crime(session, cache: Path, log=print):
     if not links:
         raise FileNotFoundError("警視庁のページに CSV が見つかりません")
 
-    def year_key(u):
-        m = re.search(r"([RH])(\d+)", u.rsplit("/", 1)[-1])
-        return (2018 + int(m.group(2)) if m.group(1) == "R" else 1988 + int(m.group(2))) if m else 0
-
-    # 今年のファイルは年の途中までの件数なので、確定した前年までの最新を使う
     import datetime
-    done = [u for u in links if 0 < year_key(u) < datetime.date.today().year] or links
-    url = max(done, key=year_key)
+
+    url, year = pick_crime_csv(links, datetime.date.today().year)
     p = _get(session, url, cache / "crime" / url.rsplit("/", 1)[-1])
     rows = list(csv.reader(io.StringIO(_decode(p.read_bytes()))))
     head = [nfkc(h) for h in rows[0]]
@@ -158,7 +172,7 @@ def load_crime(session, cache: Path, log=print):
         out[name] = out.get(name, 0) + n
     samples = [k for k in out if "世田谷" in k][:5] or list(out)[:5]
     log(f"犯罪CSVの町丁目名の例: {samples}")
-    return out, year_key(url), [head[i] for i in use]
+    return out, year, [head[i] for i in use]
 
 
 # 県警の犯罪オープンデータ（警察庁の様式。街頭犯罪7種、1件1行）
