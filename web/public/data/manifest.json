@@ -1,8 +1,8 @@
 {
- "version": "202612261318",
- "created": "2026-12-26T13:18+09:00",
+ "version": "202612270055",
+ "created": "2026-12-27T00:55+09:00",
  "demo": false,
- "base": "v202612261318",
+ "base": "v202612270055",
  "columns": [
   {
    "key": "mesh",
@@ -1320,8 +1320,8 @@
   "osm_spots": "© OpenStreetMap contributors（近所の施設、ODbL 1.0）"
  },
  "data_dates": {
-  "built": "2026-12-21",
-  "osm": "2026-12-20",
+  "built": "2026-12-26",
+  "osm": "2026-12-25",
   "police": "2025年",
   "estat_mesh": "令和2年国勢調査",
   "police_20": "2025年",
@@ -10524,7 +10524,7 @@
     35.971666666666664,
     138.1725
    ],
-   "bytes": 321249,
+   "bytes": 321245,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0274,
@@ -10688,7 +10688,7 @@
     35.965,
     138.32375
    ],
-   "bytes": 114649,
+   "bytes": 114642,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.1418,
@@ -10770,7 +10770,7 @@
     35.985,
     138.30875
    ],
-   "bytes": 75579,
+   "bytes": 75574,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.917,
