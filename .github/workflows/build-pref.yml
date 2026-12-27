@@ -7,7 +7,7 @@ on:
     inputs:
       pref: { description: '都道府県コード（11 埼玉県 / 13 東京都 / 14 神奈川県 / 20 長野県）', default: '13' }
       only: { description: '市区町村コードか名前で絞る（カンマ区切り、空なら全部）', default: '' }
-      groups: { description: '並列数（空なら東京・長野は4、埼玉・神奈川は6）', default: '' }
+      groups: { description: '並列数（空なら東京・長野は4、神奈川は6、埼玉は16）', default: '' }
   # 毎月の自動更新（monthly-batch.yml）から呼ばれる。publish が true なら main に積んで公開まで進める
   workflow_call:
     inputs:
@@ -48,7 +48,7 @@ jobs:
         id: list
         working-directory: batch
         env:
-          GROUPS_N: ${{ inputs.groups || ((env.PREF == '11' || env.PREF == '14') && '6' || '4') }}
+          GROUPS_N: ${{ inputs.groups || (env.PREF == '11' && '16') || (env.PREF == '14' && '6') || '4' }}
         run: |
           OUT=$(python -m landbatch.many list --pref "$PREF" --groups "$GROUPS_N" --only "$ONLY")
           echo "$OUT"
