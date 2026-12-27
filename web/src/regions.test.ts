@@ -11,8 +11,8 @@ describe('regionOf', () => {
     expect(regionOf({ code: '20364', pref: '長野県', name: '富士見町' })).toBe('長野県')
     expect(regionOf({ code: '13206', pref: '東京都', name: '府中市' })).toBe('東京都 北多摩')
   })
-  it('公開データの神奈川県はすべて地域に入る', () => {
-    const left = manifest.munis.filter(m => m.pref === '神奈川県' && regionOf(m) === '神奈川県')
+  it('公開データの神奈川県・埼玉県はすべて地域に入る', () => {
+    const left = manifest.munis.filter(m => (m.pref === '神奈川県' || m.pref === '埼玉県') && regionOf(m) === m.pref)
     expect(left.map(m => m.name)).toEqual([])
   })
 })
