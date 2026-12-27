@@ -1,3 +1,4 @@
+import pytest
 from landbatch import estat
 
 
@@ -44,3 +45,18 @@ def test_spread_unmatched_prefix():
     counts, left = spread_unmatched(names, match_crime(names, crime), crime, [300, 100, 50, 10])
     assert counts == [3.0, 1.0, 2.0, 1.0]
     assert left == ["松本市中央"]
+
+
+def test_pick_crime_csv_uses_finished_year():
+    base = "https://www.keishicho.metro.tokyo.lg.jp/x/"
+    old = [base + f for f in ("R7.csv", "R6.csv", "H31.csv", "H30.csv")]
+    y2026 = [base + f for f in ("R8.10.csv", "R8.csv", "R8.1.csv")]
+    # 2026年の途中も、2027年1月に入って2027年のファイルがまだ無い間も、2025年分を使う
+    assert estat.pick_crime_csv(y2026 + old, 2026) == (base + "R7.csv", 2025)
+    assert estat.pick_crime_csv(y2026 + old, 2027) == (base + "R7.csv", 2025)
+    # 2027年のファイルが載ったら2026年分に切り替わる（月ごとのファイルは選ばない）
+    assert estat.pick_crime_csv([base + "R9.1.csv"] + y2026 + old, 2027) == (base + "R8.csv", 2026)
+    # H31（2019年）と R2（2020年）の並び
+    assert estat.pick_crime_csv([base + "R2.csv", base + "H31.csv"], 2020) == (base + "H31.csv", 2019)
+    with pytest.raises(FileNotFoundError):
+        estat.pick_crime_csv([base + "R8.csv"], 2027)
