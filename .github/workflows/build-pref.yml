@@ -115,8 +115,11 @@ jobs:
     permissions:
       contents: write
     steps:
+      # 実行を始めた時点のコミットではなく、ブランチの最新から書き出す。
+      # 毎月の自動更新では東京→長野→…の順に同じブランチへ積むので、前の県の更新を土台にしないと
+      # 版（manifest.json）がぶつかって push できない（2027-01-02 の定期実行で長野・神奈川が失敗）
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: { persist-credentials: false }
+        with: { persist-credentials: false, ref: '${{ github.ref_name }}' }
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with: { python-version: '3.13' }
       - run: pip install -r batch/requirements.txt
