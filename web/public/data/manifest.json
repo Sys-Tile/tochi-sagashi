@@ -1,8 +1,8 @@
 {
- "version": "202612271142",
- "created": "2026-12-27T11:42+09:00",
+ "version": "202701020936",
+ "created": "2027-01-02T09:36+09:00",
  "demo": false,
- "base": "v202612271142",
+ "base": "v202701020936",
  "columns": [
   {
    "key": "mesh",
@@ -1320,13 +1320,13 @@
   "osm_spots": "© OpenStreetMap contributors（近所の施設、ODbL 1.0）"
  },
  "data_dates": {
-  "built": "2026-12-27",
-  "osm": "2026-12-25",
+  "built": "2027-01-02",
+  "osm": "2026-12-31",
   "police": "2025年",
   "estat_mesh": "令和2年国勢調査",
   "police_20": "2025年",
   "police_14": "2025年",
-  "osm_spots": "2026-12-25",
+  "osm_spots": "2026-12-31",
   "police_11": "2025年"
  },
  "munis": [
@@ -7245,7 +7245,7 @@
     35.705,
     139.7825
    ],
-   "bytes": 53534,
+   "bytes": 53541,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.012,
@@ -7327,7 +7327,7 @@
     35.696666666666665,
     139.7925
    ],
-   "bytes": 46943,
+   "bytes": 46948,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0021,
@@ -7409,7 +7409,7 @@
     35.6825,
     139.7825
    ],
-   "bytes": 91882,
+   "bytes": 91885,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -7491,7 +7491,7 @@
     35.729166666666664,
     139.74625
    ],
-   "bytes": 80010,
+   "bytes": 80031,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -7573,7 +7573,7 @@
     35.73583333333333,
     139.7725
    ],
-   "bytes": 52033,
+   "bytes": 52034,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -7655,7 +7655,7 @@
     35.73083333333334,
     139.81
    ],
-   "bytes": 47785,
+   "bytes": 47781,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0103,
@@ -8065,7 +8065,7 @@
     35.61333333333334,
     139.82625000000002
    ],
-   "bytes": 217178,
+   "bytes": 217155,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -8112,20 +8112,20 @@
     "elder_pct": 0.0,
     "mean_age": 1.0,
     "price_m2": 1.0,
-    "walk_station": 0.1476,
-    "walk_hospital": 0.1474,
-    "walk_clinic": 0.1469,
-    "walk_elem": 0.1476,
-    "walk_junior": 0.1474,
-    "walk_nursery": 0.1476,
-    "walk_kinder": 0.1476,
-    "walk_super": 0.1476,
-    "walk_conv": 0.1464,
-    "walk_shrine": 0.1474,
-    "walk_temple": 0.1472,
-    "walk_cafe": 0.1459,
-    "walk_book": 0.1476,
-    "walk_library": 0.1476,
+    "walk_station": 0.1474,
+    "walk_hospital": 0.1472,
+    "walk_clinic": 0.1467,
+    "walk_elem": 0.1474,
+    "walk_junior": 0.1472,
+    "walk_nursery": 0.1474,
+    "walk_kinder": 0.1474,
+    "walk_super": 0.1474,
+    "walk_conv": 0.1462,
+    "walk_shrine": 0.1472,
+    "walk_temple": 0.147,
+    "walk_cafe": 0.1457,
+    "walk_book": 0.1474,
+    "walk_library": 0.1474,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
     "shrine_n1k": 0.0,
@@ -8147,7 +8147,7 @@
     35.6825,
     139.68625
    ],
-   "bytes": 215575,
+   "bytes": 215591,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -8229,7 +8229,7 @@
     35.69166666666667,
     139.72375
    ],
-   "bytes": 67129,
+   "bytes": 67119,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -8311,7 +8311,7 @@
     35.735,
     139.69375
    ],
-   "bytes": 65057,
+   "bytes": 65061,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -8393,7 +8393,7 @@
     35.73083333333334,
     139.6675
    ],
-   "bytes": 129903,
+   "bytes": 129905,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -8475,7 +8475,7 @@
     35.74583333333333,
     139.7525
    ],
-   "bytes": 58638,
+   "bytes": 58643,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0614,
@@ -8721,7 +8721,7 @@
     35.80083333333334,
     139.7225
    ],
-   "bytes": 125272,
+   "bytes": 125258,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0003,
@@ -8803,7 +8803,7 @@
     35.778333333333336,
     139.68125
    ],
-   "bytes": 176111,
+   "bytes": 176085,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -8967,7 +8967,7 @@
     35.7975,
     139.895
    ],
-   "bytes": 135957,
+   "bytes": 135956,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -9049,7 +9049,7 @@
     35.75083333333333,
     139.91875
    ],
-   "bytes": 181093,
+   "bytes": 181074,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -9131,7 +9131,7 @@
     35.719166666666666,
     139.43
    ],
-   "bytes": 598396,
+   "bytes": 598457,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -9178,15 +9178,15 @@
     "elder_pct": 0.0,
     "mean_age": 1.0,
     "price_m2": 1.0,
-    "walk_station": 0.0359,
-    "walk_hospital": 0.0359,
-    "walk_clinic": 0.0358,
-    "walk_elem": 0.0359,
-    "walk_junior": 0.0359,
-    "walk_nursery": 0.0359,
-    "walk_kinder": 0.0359,
-    "walk_super": 0.0359,
-    "walk_conv": 0.0359,
+    "walk_station": 0.0363,
+    "walk_hospital": 0.0363,
+    "walk_clinic": 0.0363,
+    "walk_elem": 0.0363,
+    "walk_junior": 0.0363,
+    "walk_nursery": 0.0363,
+    "walk_kinder": 0.0363,
+    "walk_super": 0.0363,
+    "walk_conv": 0.0363,
     "walk_shrine": 0.0361,
     "walk_temple": 0.0363,
     "walk_cafe": 0.0363,
@@ -9213,7 +9213,7 @@
     35.74333333333333,
     139.44625
    ],
-   "bytes": 94741,
+   "bytes": 94749,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -9377,7 +9377,7 @@
     35.70666666666666,
     139.59375
    ],
-   "bytes": 67557,
+   "bytes": 67553,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -9459,7 +9459,7 @@
     35.850833333333334,
     139.32999999999998
    ],
-   "bytes": 322395,
+   "bytes": 322375,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.2972,
@@ -9541,7 +9541,7 @@
     35.7,
     139.52625
    ],
-   "bytes": 111337,
+   "bytes": 111328,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -9705,7 +9705,7 @@
     35.68833333333333,
     139.5925
    ],
-   "bytes": 86930,
+   "bytes": 86940,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -9787,7 +9787,7 @@
     35.623333333333335,
     139.5075
    ],
-   "bytes": 242860,
+   "bytes": 242854,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -10033,7 +10033,7 @@
     35.69166666666667,
     139.44125
    ],
-   "bytes": 102589,
+   "bytes": 102597,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -10115,7 +10115,7 @@
     35.781666666666666,
     139.505
    ],
-   "bytes": 66971,
+   "bytes": 66974,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -10279,7 +10279,7 @@
     35.704166666666666,
     139.46
    ],
-   "bytes": 34699,
+   "bytes": 34686,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -10361,7 +10361,7 @@
     35.755,
     139.36
    ],
-   "bytes": 41449,
+   "bytes": 41444,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.228,
@@ -10525,7 +10525,7 @@
     35.76916666666666,
     139.45125000000002
    ],
-   "bytes": 52942,
+   "bytes": 52939,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -10689,7 +10689,7 @@
     35.774166666666666,
     139.5475
    ],
-   "bytes": 52924,
+   "bytes": 52923,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -10771,7 +10771,7 @@
     35.774166666666666,
     139.41375
    ],
-   "bytes": 59758,
+   "bytes": 59752,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0469,
@@ -10853,7 +10853,7 @@
     35.65833333333333,
     139.47375
    ],
-   "bytes": 80898,
+   "bytes": 80894,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -10935,7 +10935,7 @@
     35.6525,
     139.525
    ],
-   "bytes": 68017,
+   "bytes": 68021,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -11099,7 +11099,7 @@
     35.778333333333336,
     139.33125
    ],
-   "bytes": 228436,
+   "bytes": 228371,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -11146,15 +11146,15 @@
     "elder_pct": 0.0,
     "mean_age": 1.0,
     "price_m2": 1.0,
-    "walk_station": 0.081,
-    "walk_hospital": 0.081,
-    "walk_clinic": 0.081,
-    "walk_elem": 0.081,
-    "walk_junior": 0.081,
-    "walk_nursery": 0.081,
-    "walk_kinder": 0.081,
-    "walk_super": 0.0808,
-    "walk_conv": 0.081,
+    "walk_station": 0.0831,
+    "walk_hospital": 0.0831,
+    "walk_clinic": 0.0831,
+    "walk_elem": 0.0831,
+    "walk_junior": 0.0831,
+    "walk_nursery": 0.0831,
+    "walk_kinder": 0.0831,
+    "walk_super": 0.083,
+    "walk_conv": 0.0831,
     "walk_shrine": 0.0831,
     "walk_temple": 0.0831,
     "walk_cafe": 0.0831,
@@ -11181,7 +11181,7 @@
     35.76166666666666,
     139.56875
    ],
-   "bytes": 63108,
+   "bytes": 63107,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -11263,7 +11263,7 @@
     35.79666666666667,
     139.38125
    ],
-   "bytes": 60336,
+   "bytes": 60335,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.1077,
@@ -11345,7 +11345,7 @@
     35.78916666666667,
     139.285
    ],
-   "bytes": 91246,
+   "bytes": 91253,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0724,
@@ -11427,7 +11427,7 @@
     35.77916666666667,
     139.1725
    ],
-   "bytes": 245024,
+   "bytes": 245245,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0,
@@ -11474,20 +11474,20 @@
     "elder_pct": 0.0,
     "mean_age": 1.0,
     "price_m2": 1.0,
-    "walk_station": 0.2346,
-    "walk_hospital": 0.2346,
-    "walk_clinic": 0.2346,
-    "walk_elem": 0.2346,
-    "walk_junior": 0.2346,
-    "walk_nursery": 0.2346,
+    "walk_station": 0.2326,
+    "walk_hospital": 0.2326,
+    "walk_clinic": 0.2326,
+    "walk_elem": 0.2326,
+    "walk_junior": 0.2326,
+    "walk_nursery": 0.2326,
     "walk_kinder": 1.0,
-    "walk_super": 0.2346,
-    "walk_conv": 0.2346,
-    "walk_shrine": 0.2346,
-    "walk_temple": 0.2346,
-    "walk_cafe": 0.2346,
-    "walk_book": 0.2346,
-    "walk_library": 0.2346,
+    "walk_super": 0.2326,
+    "walk_conv": 0.2326,
+    "walk_shrine": 0.2326,
+    "walk_temple": 0.2326,
+    "walk_cafe": 0.2326,
+    "walk_book": 0.2326,
+    "walk_library": 0.2326,
     "super_n1k": 0.0,
     "conv_n1k": 0.0,
     "shrine_n1k": 0.0,
@@ -11509,7 +11509,7 @@
     35.89833333333333,
     139.17875
    ],
-   "bytes": 539500,
+   "bytes": 539499,
    "nodata": {
     "station_m": 0.0,
     "station_users": 0.0776,
